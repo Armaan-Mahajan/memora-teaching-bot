@@ -24,13 +24,15 @@ const vo = JSON.parse(fs.readFileSync(path.join(dir, 'vo.json'), 'utf8'));
 const line = id => { const l = vo.lines.find(l => l.id === id); if (!l) throw new Error(`script has no line "${id}"`); return l; };
 fs.mkdirSync(outDir, { recursive: true });
 
+// plan.sh sets REMOTION_BROWSER to the pre-installed headless shell (unset: Remotion downloads its own)
+const browserExecutable = process.env.REMOTION_BROWSER || null;
 const serveUrl = await bundle({ entryPoint: path.join(root, 'src', 'index.ts'), publicDir: path.join(root, 'public') });
-const comp = await selectComposition({ serveUrl, id: slug, inputProps: {} });
+const comp = await selectComposition({ serveUrl, id: slug, inputProps: {}, browserExecutable });
 const last = comp.durationInFrames - 1;
 const frameAt = s => Math.max(0, Math.min(last, Math.round(s * 30)));
 const shot = async (frame, file, inputProps = {}) => {
   const jpeg = file.endsWith('.jpg');
-  await renderStill({ composition: comp, serveUrl, frame, output: file, imageFormat: jpeg ? 'jpeg' : 'png', ...(jpeg ? { jpegQuality: 85 } : {}), inputProps });
+  await renderStill({ composition: comp, serveUrl, frame, output: file, imageFormat: jpeg ? 'jpeg' : 'png', ...(jpeg ? { jpegQuality: 85 } : {}), inputProps, browserExecutable });
 };
 const crop = (src, dst) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-vf', 'crop=1080:1350:0:200', dst]);
 

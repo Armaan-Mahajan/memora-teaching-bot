@@ -22,6 +22,12 @@ say() { echo "== $1" | tee -a "$LOG"; }
 need_slug() { [ -n "$SLUG" ] && [ -d "$RM/src/reels/$SLUG" ] || { echo "usage: plan.sh $PHASE <slug>   (no folder src/reels/$SLUG)"; exit 2; }; }
 quiet() { grep -v -e 'Detected differing memory' -e 'Memory reported by' -e 'inadvertently set the --memory' -e 'Using the lower amount' || true; }
 D="$RM/src/reels/$SLUG"
+# Chromium for Remotion: the pre-installed headless shell (the routine's network can't reach Remotion's browser download).
+# Image layouts differ, so try each; if none exists Remotion falls back to downloading its own (needs open network).
+CHROME_SHELL=$(ls -d /opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell \
+  /opt/pw-browsers/chromium_headless_shell-*/chrome-linux/headless_shell /opt/pw-browsers/headless_shell_as_downloaded/chrome-headless-shell 2>/dev/null | head -1 || true)
+export REMOTION_BROWSER="$CHROME_SHELL"
+BROWSER_ARG=(); [ -n "$CHROME_SHELL" ] && BROWSER_ARG=(--browser-executable="$CHROME_SHELL")
 
 validate() {
   say "validate $SLUG"
@@ -58,7 +64,7 @@ case "$PHASE" in
     need_slug; validate
     OUT="$WORK/out/$SLUG"; rm -rf "$OUT"; mkdir -p "$OUT"
     say "render $SLUG"
-    cd "$RM" && npx remotion render src/index.ts "$SLUG" "$OUT/raw.mp4" --concurrency="$(nproc)" --log=error 2>&1 | quiet
+    cd "$RM" && npx remotion render src/index.ts "$SLUG" "$OUT/raw.mp4" --concurrency="$(nproc)" --log=error "${BROWSER_ARG[@]}" 2>&1 | quiet
     python3 tools/finish_render.py "$OUT/raw.mp4" "$D" "$OUT/$SLUG.mp4" && rm -f "$OUT/raw.mp4"
     node tools/stills.mjs "$SLUG" "$OUT" all 2>&1 | quiet
     say "render $SLUG: $OUT" ;;
