@@ -1,5 +1,5 @@
--- PROPOSED, NOT APPLIED. Armaan runs this in the Supabase SQL editor (memora-outreach, dtyiuknezuzqohdxicbg) once he
--- approves it; the routine never applies schema changes.
+-- APPLIED 2026-12-03 by Armaan in the Supabase SQL editor (memora-outreach, dtyiuknezuzqohdxicbg). Kept as the record;
+-- the routine never applies schema changes.
 --
 -- Stores what each approved post was published with, per platform:
 --   {"instagram": {"cover_title": "...", "caption": "...", "hashtags": ["#...", ..., "#memora"]},

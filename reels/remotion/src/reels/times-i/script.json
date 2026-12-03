@@ -2,6 +2,7 @@
  "slug": "times-i",
  "subject": "Math",
  "level": "upper",
+ "shape": "build-up",
  "title": "Why does *i × i* = *−1*?",
  "reveal": "Multiplying by *i* = a _quarter turn_",
  "lines": [

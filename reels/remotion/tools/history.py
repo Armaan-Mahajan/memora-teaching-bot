@@ -12,7 +12,7 @@ Subcommands:
   assign   today's topics (deterministic; don't override it)
              history.py assign --posts posts.json --topics ../../topics.json --date 2026-12-04 [--n 2]
   check    a written script against earlier posts; exit 1 if it repeats one
-             history.py check <reel_dir> --posts posts.json
+             history.py check <reel_dir> --posts posts.json [--assignment assignment.json]   (also: the script's shape)
 
 Rules (why each exists):
   - A topic posted (status 'approved') in the last 180 days, or sent for review in the last 21, is skipped.
@@ -20,12 +20,15 @@ Rules (why each exists):
   - Subjects alternate Math / Physics across the day's picks, starting with whichever was used less recently, so the
     account reads as both.
   - Tiers alternate hook / curriculum the same way: a feed of only paradoxes, or only syllabus, both get old.
+  - Shapes rotate by date (SHAPES order, FORMAT.md "Shapes"): each post gets a "shape" and a fallback "shape_alt", never
+    the same as another post's today, so the feed doesn't settle into one arc. `check --assignment` holds the script to them.
   - A script fails `check` if its title matches an earlier title (normalised) or its voiceover shares ≥ 60% of its
     word set with an earlier post's (Jaccard): a different angle on a topic is fine, the same video twice is not.
 """
 import argparse, datetime as dt, json, os, re, sys
 
 POSTED_DAYS, SENT_DAYS = 180, 21
+SHAPES = ["puzzle", "build-up", "wrong-guess", "picture-first", "backwards"]   # FORMAT.md "Shapes"
 
 def day(s): return dt.date.fromisoformat(str(s)[:10])
 
@@ -58,7 +61,9 @@ def assign(a):
             or next((t for t in cands if t["subject"] == want_s), None) or (cands[0] if cands else None)
         if not best: break
         picks.append(best)
+    k0 = (today.toordinal() * max(1, a.n)) % len(SHAPES)
     out = [{"n": i + 1, **{k: t[k] for k in ("slug", "subject", "tier", "level", "visual", "formats", "topic", "claim")},
+            "shape": SHAPES[(k0 + i) % len(SHAPES)], "shape_alt": SHAPES[(k0 + i + len(picks)) % len(SHAPES)],
             **({"seen": t["seen"]} if t.get("seen") else {})} for i, t in enumerate(picks)]
     print(json.dumps({"date": a.date, "assignments": out}, indent=1, ensure_ascii=False))
 
@@ -73,12 +78,19 @@ def check(a):
         if r.get("vo_text"):
             o = words(r["vo_text"]); j = len(mine & o) / max(1, len(mine | o))
             if j >= 0.6: bad.append(f"voiceover overlaps {r.get('slug')} ({r.get('run_date')}) at {j:.0%}: find a new angle")
-    if bad: print("REPEAT"); [print("  - " + b) for b in bad]; sys.exit(1)
+    if a.assignment:
+        A = json.load(open(a.assignment)); topic = s.get("topic", s.get("slug"))
+        e = next((x for x in A.get("assignments", []) if x.get("slug") == topic), None)
+        if not e: bad.append(f"topic '{topic}' is not in today's assignment")
+        elif os.path.basename(os.path.normpath(a.reel_dir)) == topic: pass   # a pilot used as is keeps its own shape
+        elif e.get("shape") and s.get("shape") not in (e["shape"], e.get("shape_alt")):
+            bad.append(f"shape '{s.get('shape')}': today this post is assigned '{e['shape']}' (or, if the topic truly can't take it, '{e.get('shape_alt')}')")
+    if bad: print("REPEAT OR OFF-ASSIGNMENT"); [print("  - " + b) for b in bad]; sys.exit(1)
     print(f"no repeats against {len(posts)} earlier post(s)")
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     x = sub.add_parser("assign"); x.add_argument("--posts", required=True); x.add_argument("--topics", required=True)
     x.add_argument("--date", required=True); x.add_argument("--n", type=int, default=2)
-    y = sub.add_parser("check"); y.add_argument("reel_dir"); y.add_argument("--posts", required=True)
+    y = sub.add_parser("check"); y.add_argument("reel_dir"); y.add_argument("--posts", required=True); y.add_argument("--assignment")
     a = ap.parse_args(); assign(a) if a.cmd == "assign" else check(a)

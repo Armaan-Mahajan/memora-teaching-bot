@@ -26,7 +26,7 @@ What's here:
 - **`reels/`**: `plan.sh` (the phases), `config.json` (voices, length, loudness), `voice/` (ElevenLabs check and one-take
   synthesis), and `remotion/` (the kit, the reels and the tools).
 - **`supabase/teaching_posts_platforms.sql`**: adds a `platforms` column for each approved post's Instagram and YouTube
-  text. It is **proposed, not applied**: Armaan runs it himself, and the tools work with or without it.
+  text. Applied 2026-12-03 (the tools also work without it).
 - **`supabase/teaching_posts.sql`**: the schema of the history table `teaching_posts` (applied). Every post sent for
   review is recorded there, and the verdict and caption are added after review.
 
@@ -72,7 +72,8 @@ Tools (`reels/remotion/tools/`):
 - `thumb_check.py`: the thumbnail must survive Instagram's 3:4 grid crop.
 - `finish_render.py`: render checks and loudness.
 - `deliver.py`: files for review.
-- `history.py`: topic assignment and the repeat check.
+- `history.py`: topic and shape assignment, and the repeat check.
+- `voice_lint.py`: refuses the habits that make a script read as LLM-written (FORMAT.md "How it should sound"); used on scripts, captions and YouTube text.
 - `teach_sql.py`: the history SQL, including the per-platform text of approved posts.
 - `yt_meta.py`: checks a reel's YouTube Shorts title, description and tags against the limits.
 - `synth_sfx.py`: the four sound effects.

@@ -65,7 +65,9 @@ restore it in the Supabase dashboard, then run again." Never restore it yourself
    ```bash
    python3 ~/tb/reels/remotion/tools/history.py assign --posts ~/teach-run/posts.json --topics ~/tb/topics.json --date $(TZ=Asia/Kolkata date +%F) > ~/teach-run/assignment.json
    ```
-   **Use the assignment as given.** It skips recent topics and alternates Math and Physics, hook and curriculum.
+   **Use the assignment as given.** It skips recent topics, alternates Math and Physics, hook and curriculum, and gives each
+   post a `shape` (FORMAT.md "Shapes"). Write that shape; use `shape_alt` only if the topic truly can't take it, and say why
+   in the report.
 3. For each assigned topic, choose the folder:
    - If `src/reels/<topic>/` already exists (a pilot) and `posts.json` has no row for that topic, **use it as is**: skip
      stage 2 and go to stage 3 with that slug.
@@ -79,7 +81,7 @@ Before writing, read both pilots end to end, because they are the reference for 
 
 | file | what it holds |
 |---|---|
-| `script.json` | `slug`, `topic`, `subject`, `level`, `title`, `reveal`, `lines` [{id, text}], `carousel` [{line, at, plus}], `image`, `thumbnail` and optional `thumbnail_alt` (each {line, at, plus}) |
+| `script.json` | `slug`, `topic`, `subject`, `level`, `shape`, `title`, `reveal`, `lines` [{id, text}], `carousel` [{line, at, plus}], `image`, `thumbnail` and optional `thumbnail_alt` (each {line, at, plus}) |
 | `compute.py` | every number the post shows, and a `claim(...)` for every statement in the voice; it writes `data.json` only if all of them hold |
 | `Reel.tsx` | the scene, built from `../../kit` and wrapped in `<TeachShell>`; it exports `Reel`, `DURATION`, `END_AT` and `REVEAL_AT` (the reveal uses `at: REVEAL_AT`) |
 
@@ -117,17 +119,21 @@ below confident goes in the report.
 ### 3. Validate, voice, look
 ```bash
 bash ~/tb/reels/plan.sh validate <slug>
-python3 ~/tb/reels/remotion/tools/history.py check ~/tb/reels/remotion/src/reels/<slug> --posts ~/teach-run/posts.json
+python3 ~/tb/reels/remotion/tools/history.py check ~/tb/reels/remotion/src/reels/<slug> --posts ~/teach-run/posts.json --assignment ~/teach-run/assignment.json
 bash ~/tb/reels/plan.sh voice <slug> "<voice>"
 bash ~/tb/reels/plan.sh check <slug>
 ```
-- `validate` checks the script, runs compute.py (every claim), the type check and the lint. Fix until it passes.
-- `history.py check` refuses a title or voiceover that repeats an earlier post.
+- `validate` checks the script (including its shape and `voice_lint.py`: FORMAT.md "How it should sound"), runs
+  compute.py (every claim), the type check and the lint. Fix until it passes. When the voice lint flags a line, rewrite it
+  the way you'd say it out loud, not with a synonym.
+- `history.py check` refuses a title or voiceover that repeats an earlier post, and a shape that isn't today's.
 - `voice` makes one ElevenLabs take of the whole script and aligns every word. The picture follows the real timings
   with no edits. Male voices only: `reels/config.json` has Justin Case (calm, explanatory) and Lucan Rock
   (energetic). In a run of two, use one of each; otherwise use the one used least recently in `posts.json`. Never add a voice
   outside the roster.
-- `check` renders a contact sheet. **Read `~/teach-run/check/<slug>/sheet.jpg`** and look for: text overlapping text or
+- `check` renders a contact sheet, one frame 60% through each line. **Read `~/teach-run/check/<slug>/sheet.jpg`**. Each
+  frame must show what its line says (FORMAT.md "Narrate the screen"); a line about something not on screen gets rewritten
+  or its beat moved. Also look for: text overlapping text or
   the diagram, anything outside the frame, a label that names the wrong thing, a beat that lands on the wrong line, an
   empty or confusing frame. Look at single frames in `~/teach-run/check/<slug>/sheet/` when the sheet is too small to judge.
 
@@ -203,7 +209,10 @@ counts, no urgency, minor-safe.
 - *Tags:* one comma-separated line, specific tags first, broader ones after, `memora` last. At most 480 as YouTube
   counts them (YouTube's limit is 500).
 
-Before replying, write each reel's YouTube text to `~/teach-run/yt-<n>.json`
+Before replying, write each Instagram caption to `~/teach-run/caption-<n>.txt` and run
+`python3 ~/tb/reels/remotion/tools/voice_lint.py caption ~/teach-run/caption-<n>.txt`; rewrite until it passes (the same
+written-not-said habits as the scripts, FORMAT.md "How it should sound").
+Then write each reel's YouTube text to `~/teach-run/yt-<n>.json`
 (`{"title": "…", "description": "…", "tags": "a, b, …, memora"}`, exactly what will be pasted) and run
 `python3 ~/tb/reels/remotion/tools/yt_meta.py ~/teach-run/yt-<n>.json`. Fix whatever it flags and run it again until it
 passes.
@@ -242,8 +251,8 @@ whole set in `platforms` once that column exists (`platforms_column` in its resu
 - **Database:** only stage 0's `get_project`, stage 1's `select`, and the SQL `teach_sql.py` prints. No DDL (never create
   the table yourself), no DELETE, nothing on any other table or project.
 - **Secrets:** never read, print or write one. Never print the environment.
-- **Shell:** the lookup above; `bash ~/tb/reels/plan.sh …`; `python3 ~/tb/reels/remotion/tools/history.py|teach_sql.py|yt_meta.py …`;
+- **Shell:** the lookup above; `bash ~/tb/reels/plan.sh …`; `python3 ~/tb/reels/remotion/tools/history.py|teach_sql.py|yt_meta.py|voice_lint.py …`;
   `node ~/tb/reels/voice/check.mjs`; `python3 compute.py` inside a reel folder; `cp` into your scratchpad; `ls`, `cat`,
   `mkdir`, `readlink`. No curl, wget or package installs. Write files with the file tools.
 - **Posting:** none, anywhere: not Instagram, not YouTube. Armaan posts by hand.
-- **Schema:** never apply `supabase/*.sql` (e.g. the proposed `platforms` column); Armaan runs schema changes himself.
+- **Schema:** never apply `supabase/*.sql`: Armaan runs schema changes himself.

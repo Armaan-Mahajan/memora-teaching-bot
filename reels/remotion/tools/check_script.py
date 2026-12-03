@@ -2,9 +2,13 @@
 
 Checks: required fields; the topic (script "topic", default the slug) is in topics.json; unique, lowercase line ids; 85–130 words; estimated voice length inside config seconds
 (at the 2.4 words/s budget); title ≤ 52 characters with at least one highlighted word; markup balanced; carousel and
-image and thumbnail refer to real lines (a thumbnail is required); numbers spoken as words ("minus three", not "-3") so captions match the voice.
+image and thumbnail refer to real lines (a thumbnail is required); numbers spoken as words ("minus three", not "-3") so captions match the voice;
+a "shape" from FORMAT.md with its visible signature; and voice_lint.py (written-not-said habits) on the lines, title and reveal.
 """
 import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from voice_lint import lint
+from history import SHAPES
 
 d = sys.argv[1].rstrip("/"); p = []
 cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config.json")))
@@ -42,6 +46,21 @@ for c in stills:
     if c.get("line") not in ids: p.append(f"carousel/image/thumbnail refers to unknown line '{c.get('line')}'")
     if not 0 <= c.get("at", 0.95) <= 1: p.append(f"still on line '{c.get('line')}': at must be 0..1 (how far through the line)")
 if s.get("carousel") and not 5 <= len(s["carousel"]) + 1 <= 10: p.append("carousel: 5–10 slides including the end card")
+# shape (FORMAT.md "Shapes"): the ones with a visible signature are checked here; history.py check holds it to the assignment
+shape, L = s.get("shape"), [re.sub(r"[*_~]", "", l.get("text", "")) for l in s.get("lines", [])]
+if shape not in SHAPES: p.append(f"shape must be one of {SHAPES} (today's assignment names it)")
+elif L:
+    half = s.get("lines", [])[: max(1, len(L) // 2)]
+    if shape == "puzzle" and not L[0].rstrip().endswith("?") and not (len(L) > 1 and L[1].rstrip().endswith("?")):
+        p.append("shape puzzle: line 1 or 2 asks the question the picture then answers (ends with '?')")
+    if shape == "wrong-guess" and not any("~" in l.get("text", "") for l in half):
+        p.append("shape wrong-guess: say the tempting answer in the first half and mark it ~wrong~ when the picture kills it")
+    if shape == "picture-first" and len(" ".join(L[:2]).split()) > 12:
+        p.append(f"shape picture-first: the first two lines are the picture almost alone, ≤ 12 words (now {len(' '.join(L[:2]).split())})")
+    if shape == "backwards" and L[0].rstrip().endswith("?"):
+        p.append("shape backwards: line 1 states the surprising result as a fact (not a question); the rest works back to why")
+p += lint([l.get("text", "") for l in s.get("lines", [])], spoken=True, label=lambda i: f"line '{ids[i]}'")
+p += lint([s.get("title", ""), s.get("reveal", "")], spoken=False, label=lambda i: ("title", "reveal")[i])
 if p:
     print("SCRIPT CHECK FAILED"); [print("  - " + x) for x in p]; sys.exit(1)
 print(f"script ok: {words} words, ~{est:.0f} s spoken, {len(ids)} lines")

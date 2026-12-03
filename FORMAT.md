@@ -37,9 +37,45 @@ The caption and title use the same color as the thing they name, so the eye link
 - **35–50 s spoken, 85–130 words**, budgeted at 2.4 words/s.
 - **Line 1 is the hook**: a claim or question that's slightly absurd or contradicts what the viewer learned ("These two wheels travel the same distance, but one is half the size."). Never "In this video…".
 - **Write stage directions as narration.** Short imperatives the picture obeys: "Multiply by minus one." "Now lock them together." "Mark the bottom." Each line is one visual change.
-- **Twist at 40–60%.** "But…" / "So where did…" / "What's half of a half turn?"
+- **Twist at 40–60%** (puzzle, build-up, wrong-guess shapes). "But…" / "So where did…" / "What's half of a half turn?"
 - **End on the name or the rule**: the last words are the payoff ("Multiplying by i is just a rotation." / "The Möbius strip."). No CTA in the voice; Memora is in the corner and the end card.
 - **Spell numbers the way they're said** ("minus three", "three i"), and mark keywords: `*accent*`, `_brand_`, `~wrong~`.
+- **Narrate the screen.** Every line names something the viewer can see at that moment: the thing that just moved, the
+  number that just appeared, the ball that's ahead. Never a line about the topic in general, how useful it is, or how the
+  viewer will feel. The contact sheet (one frame 60% through each line) is where this gets checked: each frame shows what
+  its line says.
+
+### How it should sound
+
+Said, not written: a sharp student explaining it to a friend at a desk. Mostly short sentences, some very short ("A quarter
+turn."), the odd longer one; contractions; plain words; concrete nouns. Read every line out loud before running validate.
+`tools/voice_lint.py` (run by `validate` on the lines, title and reveal) refuses the habits that make a script read as
+LLM-made:
+- contrast framing: "not just X", "it's not X, it's Y";
+- set-ups and reveals: "here's the thing", "now the strange part", "the result? …", "honestly?", "but wait";
+- stock openers and presenter filler: "ever wondered", "did you know", "let's dive in", "let's break it down";
+- buzzwords and ad copy: unlock, game-changer, level up, seamless, "whether you're…", "no more…";
+- benefit claims instead of the screen: "makes it easier", "helps you understand", "in seconds";
+- slogan triplets ("Fast, simple, free.") and slogan fragments ("One idea. Two answers.");
+- dashes and colons in spoken lines (say it as two sentences), more than one "!";
+- even rhythm: six or more sentences all about the same length, or none of 4 words or fewer.
+When it flags a line, rewrite the line the way you'd say it; don't swap in a synonym for the flagged word.
+
+## Shapes
+
+Every post has a `"shape"` in `script.json`: the arc it takes. `history.py assign` rotates them by date and gives each post
+a shape and a fallback (`shape_alt`, only if the topic truly can't take the first); no two posts share one on a day, so the
+feed doesn't settle into one arc. All shapes keep the hook on line 1, the accuracy contract, and the ending on the name or
+the rule.
+
+| shape | the arc | checked |
+|---|---|---|
+| `puzzle` | A concrete set-up and a question ("Three ramps. Which ball wins?"); a beat to guess; the picture answers. (brachistochrone) | line 1 or 2 ends with "?" |
+| `build-up` | Start from something everyone accepts; add one step per line until the strange result falls out. (times-i) | — |
+| `wrong-guess` | Say the answer most people give, out loud; the picture shows it failing (`~wrong~`); then the real one. | `~wrong~` in the first half |
+| `picture-first` | The whole result plays out with almost no words; then walk back through why it works. | first two lines ≤ 12 words |
+| `backwards` | Line 1 states the surprising result as plain fact; the rest works back to why it has to be true. | line 1 isn't a question |
+
 
 ## Timing
 
