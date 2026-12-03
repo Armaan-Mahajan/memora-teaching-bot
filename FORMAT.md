@@ -1,0 +1,60 @@
+# FORMAT: what a Memora teaching reel is
+
+The brief for anyone, human or planner, writing a reel. The reasoning and sources are in RESEARCH.md.
+
+## The frame (1080×1920, 30 fps)
+
+```
+   y=0    ┌──────────────────────────┐
+          │   (Instagram top UI)     │
+   y=250  │   Hook title, held       │  ← Title: bold, 1–2 keywords colored; swaps to the answer/name at the end
+          │                          │
+   y=440  │ ┌──────────────────────┐ │
+          │ │                      │ │
+          │ │   ONE diagram on     │ │  ← the stage: faint grid, glowing strokes, numbers from compute.py
+          │ │   black              │ │
+          │ │                      │ │
+   y=1290 │ └──────────────────────┘ │
+   y=1400 │    caption phrase        │  ← ≤ 4 words, keywords in the diagram's colors
+   y=1525 │ ◎ Memora                 │  ← corner mark, the whole teaching part
+   y=1590 │   (Instagram bottom UI)  │
+          └──────────────────────────┘
+          last 2.8 s: end card (logo, "Learn it. Then actually remember it.", the-memora.com)
+```
+
+## Colors mean things
+
+- **Blue** (`C.blueL`): the object being followed.
+- **Amber** (`C.amber`): what changed, the answer, the payoff.
+- **Violet** (`C.violetL`): a second object, or Memora's own words (the title's answer line).
+- **Red**: wrong, or a contradiction.
+- **Green**: correct.
+
+The caption and title use the same color as the thing they name, so the eye links word to shape.
+
+## The script
+
+- **35–50 s spoken, 85–120 words**, budgeted at 2.4 words/s.
+- **Line 1 is the hook**: a claim or question that's slightly absurd or contradicts what the viewer learned ("These two wheels travel the same distance, but one is half the size."). Never "In this video…".
+- **Write stage directions as narration.** Short imperatives the picture obeys: "Multiply by minus one." "Now lock them together." "Mark the bottom." Each line is one visual change.
+- **Twist at 40–60%.** "But…" / "So where did…" / "What's half of a half turn?"
+- **End on the name or the rule**: the last words are the payoff ("Multiplying by i is just a rotation." / "The Möbius strip."). No CTA in the voice; Memora is in the corner and the end card.
+- **Spell numbers the way they're said** ("minus three", "three i"), and mark keywords: `*accent*`, `_brand_`, `~wrong~`.
+
+## Timing
+
+Scene code never uses hand-picked seconds for story beats. It asks the voiceover: `B.line('flip')` or `B.word('lands', 'minus')`. Until the ElevenLabs take exists these come from `tools/estimate_vo.py`; afterwards from the alignment, and the picture follows with no edits.
+
+## Accuracy contract
+
+1. `compute.py` produces every coordinate, angle, label and simulated path the scene shows, and asserts each claim in the script. If any claim fails, it exits non-zero and writes nothing.
+2. Labels are printed from values (`fmt(z)`), never typed in the scene.
+3. TeX only through `String.raw` and `<Tex>` (KaTeX in strict mode, so a bad string throws instead of rendering wrong).
+4. Dates, names and "N years" claims are checked by a fresh fact-check subagent against sources.
+5. Before delivery, a contact sheet of stills is looked at.
+
+## Formats from the same code
+
+- **Reel:** the composition.
+- **Carousel (7–10 slides):** stills of the same scene at its beats, one idea per slide; the cover is the hook title over the first diagram; the last slide is the end card.
+- **Single image:** one still, typically a proof without words or the final frame.

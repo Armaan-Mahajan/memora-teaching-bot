@@ -1,0 +1,96 @@
+{
+ "three": [
+  3.0,
+  0.0
+ ],
+ "flipped": [
+  -3.0,
+  0.0
+ ],
+ "up": [
+  0.0,
+  3.0
+ ],
+ "upAgain": [
+  -3.0,
+  0.0
+ ],
+ "p": [
+  3.0,
+  1.0
+ ],
+ "pTimesI": [
+  -1.0,
+  3.0
+ ],
+ "labels": {
+  "three": "3",
+  "flipped": "−3",
+  "up": "3i",
+  "upAgain": "−3",
+  "p": "3 + i",
+  "pTimesI": "−1 + 3i"
+ },
+ "angles": {
+  "half": 3.141592653589793,
+  "quarter": 1.5707963267948966
+ },
+ "claims": [
+  {
+   "claim": "3 × (−1) = −3 (line 'flip')",
+   "ok": true
+  },
+  {
+   "claim": "× (−1) is a rotation by π: |e^{iπ} − (−1)| ≈ 0 (line 'half')",
+   "ok": true
+  },
+  {
+   "claim": "× i rotates by π/2 (line 'quarter')",
+   "ok": true
+  },
+  {
+   "claim": "3 × i = 3i (line 'up')",
+   "ok": true
+  },
+  {
+   "claim": "3i × i = −3 (line 'lands')",
+   "ok": true
+  },
+  {
+   "claim": "i × i = −1 (line 'so')",
+   "ok": true
+  },
+  {
+   "claim": "(3 + i) × i = −1 + 3i (line 'any')",
+   "ok": true
+  },
+  {
+   "claim": "× i keeps the length: |3 + i| = |−1 + 3i|",
+   "ok": true
+  },
+  {
+   "claim": "× i turns 3 + i by exactly π/2",
+   "ok": true
+  },
+  {
+   "claim": "label up reads '3i'",
+   "ok": true
+  },
+  {
+   "claim": "label upAgain reads '−3'",
+   "ok": true
+  },
+  {
+   "claim": "label pTimesI reads '−1 + 3i'",
+   "ok": true
+  },
+  {
+   "claim": "label p reads '3 + i'",
+   "ok": true
+  },
+  {
+   "claim": "label flipped reads '−3'",
+   "ok": true
+  }
+ ]
+}

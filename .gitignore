@@ -1,0 +1,5 @@
+node_modules/
+reels/remotion/out/
+reels/remotion/public/vo/
+__pycache__/
+.env
