@@ -25,8 +25,8 @@ What's here:
 - **`topics.json`**: an allowlist of 44 topics (26 maths, 18 physics; hook and curriculum tiers; ages 13–18).
 - **`reels/`**: `plan.sh` (the phases), `config.json` (voices, length, loudness), `voice/` (ElevenLabs check and one-take
   synthesis), and `remotion/` (the kit, the reels and the tools).
-- **`supabase/teaching_posts.sql`**: the history table. It is **proposed, not applied**: until it exists, runs pass `[]`
-  as history and record nothing.
+- **`supabase/teaching_posts.sql`**: the schema of the history table `teaching_posts` (applied). Every post sent for
+  review is recorded there, and the verdict and caption are added after review.
 
 ## how a post is made
 

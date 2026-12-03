@@ -57,9 +57,9 @@ restore it in the Supabase dashboard, then run again." Never restore it yourself
    select run_date, slug, topic_slug, subject, level, tier, title, vo_text, status, created_at
    from public.teaching_posts order by created_at desc limit 400;
    ```
-   Save the rows as a plain JSON array to `~/teach-run/posts.json` with the file tool, exactly as returned. If the table
-   doesn't exist (`relation "public.teaching_posts" does not exist`: it's proposed in `supabase/teaching_posts.sql` and
-   applied only once Armaan approves it), write `[]` instead and say so in the report. Never create it yourself.
+   Save the rows as a plain JSON array to `~/teach-run/posts.json` with the file tool, exactly as returned (`[]` when it
+   returns no rows). If the query fails, stop and report the error word for word: without history, topics would repeat.
+   Never create, alter or recreate the table yourself (`supabase/teaching_posts.sql` is its schema).
 2. Run:
    ```bash
    python3 ~/tb/reels/remotion/tools/history.py assign --posts ~/teach-run/posts.json --topics ~/tb/topics.json --date $(TZ=Asia/Kolkata date +%F) > ~/teach-run/assignment.json
@@ -141,7 +141,7 @@ Send them **in this chat**: copy `~/teach-run/out/deliver/*` (names unchanged, e
 scratchpad directory, which is the only place the chat can open, and send them in **one** `SendUserFile` call
 (`status: proactive`, `display: render`). If the tool is only listed as deferred, load it with ToolSearch first.
 
-Then record what you sent, only if the table exists (stage 1):
+Then record what you sent:
 ```bash
 python3 ~/tb/reels/remotion/tools/teach_sql.py sent ~/teach-run/out/deliver/manifest.json > ~/teach-run/sent.sql
 ```
@@ -170,7 +170,7 @@ Then record the verdict. Write `~/teach-run/verdict.json`:
 `{"approved": [{"post_no": 1, "posted_as": ["reel"], "caption": "…", "hashtags": ["#…", "#…", "#…", "#…", "#memora"]}], "rejected": [2]}`.
 Every post sent today is either approved or rejected. Run
 `python3 ~/tb/reels/remotion/tools/teach_sql.py verdict <date> ~/teach-run/verdict.json`, then run its SQL exactly as
-printed (only if the table exists).
+printed.
 
 ## Hard limits
 - **Repository:** write reel folders under `~/tb/reels/remotion/src/reels/` only. Never edit the kit, the tools or the

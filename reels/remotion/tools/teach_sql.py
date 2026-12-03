@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SQL for the teaching_posts history table (proposed in supabase/teaching_posts.sql). Like the outreach bot's reel_sql.py
+"""SQL for the teaching_posts history table (schema in supabase/teaching_posts.sql). Like the outreach bot's reel_sql.py
 this only prints SQL; the routine runs it with its Supabase connector (execute_sql) exactly as printed. Never hand-write
 these statements: titles, voice lines and captions contain apostrophes and symbols, and the quoting here keeps them intact.
 

@@ -1,6 +1,6 @@
--- PROPOSED, NOT APPLIED. The history table for teaching posts, in the memora-outreach Supabase project
--- (dtyiuknezuzqohdxicbg), beside outreach_reels. Apply it only once Armaan has approved it; until then the routine
--- passes an empty posts.json ([]) to history.py and nothing is recorded.
+-- APPLIED (approved by Armaan, December 2026) as migration create_teaching_posts. The history table for teaching posts,
+-- in the memora-outreach Supabase project (dtyiuknezuzqohdxicbg), beside outreach_reels. Kept here as the schema of
+-- record: change it only with a new, approved migration.
 --
 -- One row per post sent for review (a post = one reel plus the carousel and single image cut from the same code).
 -- Written only through the SQL tools/teach_sql.py prints (sent, then verdict); read by history.py's SELECT.

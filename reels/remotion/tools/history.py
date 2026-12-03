@@ -2,8 +2,8 @@
 """Teaching-post history: what's been made and posted, so topics and angles don't repeat.
 
 Like the outreach bot's history scripts, this never talks to Supabase itself. The routine runs one SELECT with its
-Supabase connector, saves the rows as a JSON array, and passes the file in (the table is proposed in
-supabase/teaching_posts.sql; until it exists, pass a file containing []):
+Supabase connector, saves the rows as a JSON array, and passes the file in (schema: supabase/teaching_posts.sql;
+an empty table is []):
 
   posts.json   select run_date, slug, topic_slug, subject, level, tier, title, vo_text, status, created_at
                from teaching_posts order by created_at desc limit 400;
