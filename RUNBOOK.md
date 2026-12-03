@@ -15,7 +15,8 @@ something wrong.**
 ## What a run produces
 
 **2 posts** (unless the routine's prompt says otherwise). A post is one topic, made once and exported three ways from the
-same code: a **reel** (1080×1920, 30–60 s, ElevenLabs voice), a **carousel** (1080×1350 slides) and a **single image**.
+same code: a **reel** (1080×1920, 30–60 s, ElevenLabs voice) with its **thumbnail** (Instagram cover and YouTube Shorts
+thumbnail), a **carousel** (1080×1350 slides) and a **single image**. Approved reels go to Instagram and YouTube Shorts.
 They're delivered in this session's chat for Armaan to review. Nothing is posted anywhere: Armaan posts himself.
 
 ## Where you are
@@ -78,9 +79,9 @@ Before writing, read both pilots end to end, because they are the reference for 
 
 | file | what it holds |
 |---|---|
-| `script.json` | `slug`, `topic`, `subject`, `level`, `title`, `reveal`, `lines` [{id, text}], `carousel` [{line, at, plus}], `image` {line, at, plus} |
+| `script.json` | `slug`, `topic`, `subject`, `level`, `title`, `reveal`, `lines` [{id, text}], `carousel` [{line, at, plus}], `image`, `thumbnail` and optional `thumbnail_alt` (each {line, at, plus}) |
 | `compute.py` | every number the post shows, and a `claim(...)` for every statement in the voice; it writes `data.json` only if all of them hold |
-| `Reel.tsx` | the scene, built from `../../kit` and wrapped in `<TeachShell>`; it exports `Reel`, `DURATION` and `END_AT` |
+| `Reel.tsx` | the scene, built from `../../kit` and wrapped in `<TeachShell>`; it exports `Reel`, `DURATION`, `END_AT` and `REVEAL_AT` (the reveal uses `at: REVEAL_AT`) |
 
 Rules (FORMAT.md has the full grammar):
 - **The hook is line 1.** Lines are stage directions as narration: one visual change per line, a twist at 40–60%, and the
@@ -100,6 +101,12 @@ Rules (FORMAT.md has the full grammar):
   - You may add files next to `Reel.tsx`. You may not import anything else (the lint lists what's allowed).
 - **Carousel:** 5–9 beats where the picture is complete on its own. The end card is added as the last slide. **Image:**
   the single frame that teaches the idea best.
+- **Thumbnail** (required): the frame that becomes the Instagram cover and the YouTube Shorts thumbnail, rendered with
+  the hook title (never the answer) inside Instagram's 3:4 grid crop and no caption. Pick a complete, labelled diagram.
+  Add **`thumbnail_alt`** when the main one shows the answer: a frame before the answer appears, for a no-spoiler option.
+- Never put a carousel, image or thumbnail frame on the title's change to the answer or the fade into the end card:
+  `plan.sh` refuses it and names the entry to move. Pick a frame a little before the line ends (`"at": 0.98`) rather
+  than past it with `plus`.
 
 Then run a **fact check**: a fresh `Agent` call with `model: "sonnet"` per post (never one subagent for two posts). Hand it
 the script's lines, title and reveal, plus compute.py's printed claims, with no "this is ours" framing. Ask it to:
@@ -132,10 +139,25 @@ is retried inside it (logged to `~/teach-run/retries.txt`). A refused key is not
 bash ~/tb/reels/plan.sh render <slug>
 bash ~/tb/reels/plan.sh deliver <slug> <post no>
 ```
-`render` produces the MP4, which it checks (size, fps, length, an audio stream when voiced, loudness −15 LUFS), plus the
-carousel and image. Read the carousel slides in `~/teach-run/out/<slug>/carousel/` once: each must make sense on its own.
-`deliver` copies the post to `~/teach-run/out/deliver/` as `<date>-post <n>.mp4`, `-image.png`, `-carousel.jpg` (all
-slides side by side, for review) and `-carousel.zip` (the slides to post). It also records the post in `manifest.json`.
+`render` produces and checks:
+- the MP4 (size, fps, length, an audio stream when voiced, loudness −15 LUFS);
+- the carousel, the image, and the thumbnail(s);
+- the 3:4 grid crop: it prints where the title and the diagram sit on each thumbnail, and fails if either would be cut off.
+
+Then look:
+- **Carousel:** read each slide in `~/teach-run/out/<slug>/carousel/` once. Each must make sense on its own, and none
+  may be caught mid-change: two titles overlapping, a half-faded stage, a label still fading in.
+- **Thumbnails:** read `thumbnail.jpg` (and `thumbnail-alt.jpg`). The hook title must be readable and the diagram
+  complete and labelled; the alt must not give the answer away.
+
+`deliver` copies the post to `~/teach-run/out/deliver/`:
+- `<date>-post <n>.mp4`;
+- `-thumbnail.jpg`, and `-thumbnail-alt.jpg` if there is one;
+- `-image.png`;
+- `-carousel.jpg`: all slides side by side, for review;
+- `-carousel.zip`: the slides to post.
+
+It also records the post in `manifest.json`.
 
 Send them **in this chat**: copy `~/teach-run/out/deliver/*` (names unchanged, except `manifest.json`) into your
 scratchpad directory, which is the only place the chat can open, and send them in **one** `SendUserFile` call
@@ -151,26 +173,68 @@ python3 ~/tb/reels/remotion/tools/teach_sql.py sent ~/teach-run/out/deliver/mani
 Your final message is what Armaan reads:
 1. One line per post: `post <n>`: topic, subject, voice, length, and either OK, or FLAGGED (what the fact check or your look
    found), or DROPPED (the stage and why). Then retries (from `retries.txt`, or "no retries").
-2. **AI label:** the reels use an AI voice. When posting, turn on Instagram's **AI info** label, and on YouTube answer
-   **yes** to "altered or synthetic content". Say this every time.
-3. End with: "Tell me which posts (and which formats) are approved and I'll write their captions."
+2. For each post, the 3:4 grid line from `render` (title and diagram inside the crop, or what's cut off).
+3. End with: "Tell me which posts (and which formats) are approved and I'll write the Instagram and YouTube text."
 
-## After review: captions
-Armaan replies in this session, e.g. "1 as a reel, 2 as a carousel". For each approved post, write the caption:
-- 2–4 short paragraphs in a curious, peer-to-peer voice: what you just saw, why it's surprising, one line that makes
-  you think. Use a couple of emoji where a real study account would, and end with "Link in bio."
-- Exactly 5 hashtags: 4 tied to the content (one subject-specific, one study-culture, one broader) plus `#memora`.
-- Write only about what the post shows. The same content rules apply: no user counts, no urgency, minor-safe, nothing
-  the post doesn't support.
+## After review: Instagram and YouTube text
+Armaan replies in this session, e.g. "1 as a reel, 2 as a carousel". Approved **reels** are posted on Instagram and YouTube
+Shorts; approved **carousels or images** only on Instagram. FORMAT.md "Platforms" has the limits. Every word on every
+platform follows the content rules: only claims the post itself shows, numbers exactly as compute.py printed them, no user
+counts, no urgency, minor-safe.
 
-Reply in the chat, not as a file: a one-line heading with the file name, then the caption and hashtags inside a fenced
-`txt` block, so he can copy it as is.
+**Instagram** (every approved post):
+- *Cover title* (reels only): the hook title exactly as the reel shows it, markup stripped. The cover image is
+  `-thumbnail.jpg` (or the alt, if Armaan prefers no spoiler).
+- *Caption:* 2–4 short paragraphs in a curious, peer-to-peer voice: what you just saw, why it's surprising, one line that
+  makes you think. A couple of emoji where a real study account would. End with "Link in bio."
+- *Hashtags:* exactly 5. Four are tied to the content (one subject-specific, one study-culture, one broader), plus
+  `#memora` last.
 
-Then record the verdict. Write `~/teach-run/verdict.json`:
-`{"approved": [{"post_no": 1, "posted_as": ["reel"], "caption": "…", "hashtags": ["#…", "#…", "#…", "#…", "#memora"]}], "rejected": [2]}`.
-Every post sent today is either approved or rejected. Run
-`python3 ~/tb/reels/remotion/tools/teach_sql.py verdict <date> ~/teach-run/verdict.json`, then run its SQL exactly as
-printed.
+**YouTube Shorts** (approved reels only):
+- *Title:* ≤ 100 characters including hashtags; specific and true. It ends with 2–3 hashtags: `#shorts` plus 1–2 tied
+  to the content (one subject, e.g. `#physics`, and one topic, e.g. `#brachistochrone`). The hashtags go after the
+  text, never in the middle.
+- *Description:*
+  - two short paragraphs on what the reel shows;
+  - a blank line, then `Learn it, then actually remember it: the-memora.com`;
+  - a blank line, then exactly 3 hashtags on the last line, none repeating the title's, the last `#memora`.
+
+  YouTube shows the title's hashtags above the title instead of the description's, so the two sets must differ.
+- *Tags:* one comma-separated line, specific tags first, broader ones after, `memora` last. At most 480 as YouTube
+  counts them (YouTube's limit is 500).
+
+Before replying, write each reel's YouTube text to `~/teach-run/yt-<n>.json`
+(`{"title": "…", "description": "…", "tags": "a, b, …, memora"}`, exactly what will be pasted) and run
+`python3 ~/tb/reels/remotion/tools/yt_meta.py ~/teach-run/yt-<n>.json`. Fix whatever it flags and run it again until it
+passes.
+
+Reply in the chat, not as a file. For each approved post, a one-line heading with the reel's file name, then:
+
+**Instagram**
+- the cover title (reels), in its own fenced `txt` block;
+- the caption, a blank line, then the 5 hashtags on one line, all in one fenced `txt` block;
+- *AI label: turn on "AI info" when posting* (reels: the voice is AI).
+
+**YouTube Shorts** (reels only)
+- the title, in a fenced `txt` block, with its character count after the block;
+- the description, in a fenced `txt` block;
+- the tags, in a fenced `txt` block, with yt_meta's count after the block;
+- *AI label: answer "yes" to "altered or synthetic content".*
+
+Each block holds exactly what gets pasted: no headings, quotes or notes inside it.
+
+Then record the verdict. Write `~/teach-run/verdict.json`; every post sent today is either approved or rejected:
+```json
+{"approved": [
+   {"post_no": 1, "posted_as": ["reel"],
+    "instagram": {"cover_title": "…", "caption": "…", "hashtags": ["#…", "#…", "#…", "#…", "#memora"]},
+    "youtube":   {"title": "…", "description": "…", "hashtags": ["#…", "#…", "#memora"], "tags": ["…", "memora"]}},
+   {"post_no": 2, "posted_as": ["carousel"], "instagram": {"caption": "…", "hashtags": ["#…", "#…", "#…", "#…", "#memora"]}}],
+ "rejected": [3]}
+```
+Run `python3 ~/tb/reels/remotion/tools/teach_sql.py verdict <date> ~/teach-run/verdict.json`, `Read` the output and run
+it with `execute_sql` exactly as printed. It stores the Instagram caption and hashtags in their usual columns, and the
+whole set in `platforms` once that column exists (`platforms_column` in its result says whether it does; either way is fine).
 
 ## Hard limits
 - **Repository:** write reel folders under `~/tb/reels/remotion/src/reels/` only. Never edit the kit, the tools or the
@@ -178,7 +242,8 @@ printed.
 - **Database:** only stage 0's `get_project`, stage 1's `select`, and the SQL `teach_sql.py` prints. No DDL (never create
   the table yourself), no DELETE, nothing on any other table or project.
 - **Secrets:** never read, print or write one. Never print the environment.
-- **Shell:** the lookup above; `bash ~/tb/reels/plan.sh …`; `python3 ~/tb/reels/remotion/tools/history.py|teach_sql.py …`;
+- **Shell:** the lookup above; `bash ~/tb/reels/plan.sh …`; `python3 ~/tb/reels/remotion/tools/history.py|teach_sql.py|yt_meta.py …`;
   `node ~/tb/reels/voice/check.mjs`; `python3 compute.py` inside a reel folder; `cp` into your scratchpad; `ls`, `cat`,
   `mkdir`, `readlink`. No curl, wget or package installs. Write files with the file tools.
-- **Posting:** none, anywhere. Armaan posts by hand.
+- **Posting:** none, anywhere: not Instagram, not YouTube. Armaan posts by hand.
+- **Schema:** never apply `supabase/*.sql` (e.g. the proposed `platforms` column); Armaan runs schema changes himself.

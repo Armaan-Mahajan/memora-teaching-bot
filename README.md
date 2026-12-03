@@ -25,6 +25,8 @@ What's here:
 - **`topics.json`**: an allowlist of 44 topics (26 maths, 18 physics; hook and curriculum tiers; ages 13–18).
 - **`reels/`**: `plan.sh` (the phases), `config.json` (voices, length, loudness), `voice/` (ElevenLabs check and one-take
   synthesis), and `remotion/` (the kit, the reels and the tools).
+- **`supabase/teaching_posts_platforms.sql`**: adds a `platforms` column for each approved post's Instagram and YouTube
+  text. It is **proposed, not applied**: Armaan runs it himself, and the tools work with or without it.
 - **`supabase/teaching_posts.sql`**: the schema of the history table `teaching_posts` (applied). Every post sent for
   review is recorded there, and the verdict and caption are added after review.
 
@@ -46,7 +48,8 @@ compute.py  ──► asserts every claim ────────────�
 4. **Scene** (`Reel.tsx`): draws the diagram only. `TeachShell` adds the title, captions, corner mark, end card, voice and
    sound effects. No music bed (RESEARCH.md §6).
 5. **Check and export**: a contact sheet to look at, the MP4 (checked, −15 LUFS), carousel slides cropped to 1080×1350,
-   and the single image.
+   the single image, and the thumbnail: the Instagram cover and YouTube Shorts thumbnail. Approved reels go out on both
+   platforms (FORMAT.md, Platforms).
 
 ## run it
 
@@ -65,11 +68,13 @@ Tools (`reels/remotion/tools/`):
 - `check_script.py`, `lint_reel.py`: the rules.
 - `estimate_vo.py`, `align_vo.py`: voice timing.
 - `register_reels.py`: compositions from folders.
-- `stills.mjs`: the contact sheet, carousel and image.
+- `stills.mjs`: the contact sheet, carousel, image and thumbnails. It refuses any frame caught mid-transition.
+- `thumb_check.py`: the thumbnail must survive Instagram's 3:4 grid crop.
 - `finish_render.py`: render checks and loudness.
 - `deliver.py`: files for review.
 - `history.py`: topic assignment and the repeat check.
-- `teach_sql.py`: the history SQL.
+- `teach_sql.py`: the history SQL, including the per-platform text of approved posts.
+- `yt_meta.py`: checks a reel's YouTube Shorts title, description and tags against the limits.
 - `synth_sfx.py`: the four sound effects.
 
 ## why Remotion (and not Manim)

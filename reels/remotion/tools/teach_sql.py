@@ -6,21 +6,30 @@ these statements: titles, voice lines and captions contain apostrophes and symbo
   teach_sql.py sent <work>/out/deliver/manifest.json
       after delivery: one row per post (status 'sent'). Re-running for the same date/post number replaces the row.
   teach_sql.py verdict <date> <verdict.json>
-      after Armaan's review. verdict.json:
-        {"approved": [{"post_no": 1, "posted_as": ["reel", "carousel"], "caption": "...",
-                       "hashtags": ["#physics", "#mathtok", "#studytok", "#stem", "#memora"]}],
-         "rejected": [2]}
+      after Armaan's review. verdict.json (every post sent that day is either approved or rejected):
+        {"approved": [
+           {"post_no": 1, "posted_as": ["reel"],
+            "instagram": {"cover_title": "Which ramp is fastest?", "caption": "...",
+                          "hashtags": ["#physics", "#mathtok", "#studytok", "#stem", "#memora"]},
+            "youtube":   {"title": "... #shorts #physics #brachistochrone", "description": "...",
+                          "hashtags": ["#cycloid", "#stem", "#memora"], "tags": ["brachistochrone", ..., "memora"]}},
+           {"post_no": 2, "posted_as": ["carousel"], "instagram": {"caption": "...", "hashtags": [...]}}],
+         "rejected": [3]}
+      A post posted as a reel needs both blocks (and an Instagram cover_title); static posts only "instagram".
+      caption / hashtags get the Instagram ones (history.py reads those). The whole set goes in the platforms jsonb
+      column (supabase/teaching_posts_platforms.sql) when that column exists; until then it's skipped, not an error.
 """
 import json, sys
 
 
-def q(v):
+def q(v, dollar=False):
     """Printable-ASCII SQL string; anything else (×, −, π, emoji, newlines) becomes chr(<code point>), because the trip
-    into an execute_sql call mangles non-ASCII and backslashes (outreach bot, confirmed 2026-10-14)."""
+    into an execute_sql call mangles non-ASCII and backslashes (outreach bot, confirmed 2026-10-14). dollar=True also
+    encodes "$", for values placed inside a dollar-quoted DO block, where text could otherwise end the block."""
     if v is None: return "NULL"
     parts, run = [], []
     for ch in str(v):
-        if " " <= ch <= "~" and ch != "\\": run.append("''" if ch == "'" else ch)
+        if " " <= ch <= "~" and ch != "\\" and not (dollar and ch == "$"): run.append("''" if ch == "'" else ch)
         else:
             if run: parts.append("'" + "".join(run) + "'"); run = []
             parts.append(f"chr({ord(ch)})")
@@ -50,18 +59,38 @@ def sent(path):
 def verdict(date, path):
     v = json.load(open(path)); out = []
     for a in v.get("approved", []):
-        tags = a.get("hashtags") or []
-        if len(tags) != 5 or tags[-1].lower() != "#memora": sys.exit(f"post {a.get('post_no')}: exactly 5 hashtags, the last #memora")
-        if not (a.get("caption") or "").strip(): sys.exit(f"post {a.get('post_no')}: caption missing")
-        pa = a.get("posted_as") or []
-        if not pa or any(x not in ("reel", "carousel", "image") for x in pa): sys.exit(f"post {a.get('post_no')}: posted_as ⊆ reel/carousel/image")
-        out.append(f"update public.teaching_posts set status = 'approved', posted_as = {arr(pa)}, caption = {q(a['caption'])}, "
-                   f"hashtags = {arr(tags)}, decided_at = now() where run_date = {q(date)} and post_no = {int(a['post_no'])};")
+        n = int(a["post_no"]); pa = a.get("posted_as") or []
+        if not pa or any(x not in ("reel", "carousel", "image") for x in pa): sys.exit(f"post {n}: posted_as ⊆ reel/carousel/image")
+        ig = a.get("instagram") or {"caption": a.get("caption"), "hashtags": a.get("hashtags")}   # older verdicts: top level
+        tags = ig.get("hashtags") or []
+        if len(tags) != 5 or tags[-1].lower() != "#memora": sys.exit(f"post {n}: Instagram needs exactly 5 hashtags, the last #memora")
+        if not (ig.get("caption") or "").strip(): sys.exit(f"post {n}: Instagram caption missing")
+        platforms = {"instagram": {k: ig.get(k) for k in ("cover_title", "caption", "hashtags") if ig.get(k) is not None}}
+        if "reel" in pa:
+            yt = a.get("youtube") or {}
+            if not (ig.get("cover_title") or "").strip(): sys.exit(f"post {n}: a reel needs the Instagram cover_title")
+            for k in ("title", "description", "hashtags", "tags"):
+                if not yt.get(k): sys.exit(f"post {n}: a reel needs youtube.{k} (run yt_meta.py on it first)")
+            if len(yt["hashtags"]) != 3 or yt["hashtags"][-1].lower() != "#memora": sys.exit(f"post {n}: YouTube description needs 3 hashtags, the last #memora")
+            platforms["youtube"] = {k: yt[k] for k in ("title", "description", "hashtags", "tags")}
+        out.append(f"update public.teaching_posts set status = 'approved', posted_as = {arr(pa)}, caption = {q(ig['caption'])}, "
+                   f"hashtags = {arr(tags)}, decided_at = now() where run_date = {q(date)} and post_no = {n};")
+        # platforms: only once the proposed column exists. PL/pgSQL plans a statement when it first runs, so the update
+        # inside the IF never touches a missing column.
+        out.append("do $tp$ begin if exists (select 1 from information_schema.columns where table_schema = 'public' and "
+                   "table_name = 'teaching_posts' and column_name = 'platforms') then execute 'update public.teaching_posts "
+                   "set platforms = $1::jsonb where run_date = $2::date and post_no = $3' using "
+                   f"{q(json.dumps(platforms, ensure_ascii=False), dollar=True)}, {q(date)}, {n}; end if; end $tp$;")
     for n in v.get("rejected", []):
         out.append(f"update public.teaching_posts set status = 'rejected', posted_as = '{{}}', caption = null, hashtags = '{{}}', "
                    f"decided_at = now() where run_date = {q(date)} and post_no = {int(n)};")
+        out.append("do $tp$ begin if exists (select 1 from information_schema.columns where table_schema = 'public' and "
+                   "table_name = 'teaching_posts' and column_name = 'platforms') then execute 'update public.teaching_posts "
+                   f"set platforms = null where run_date = $1::date and post_no = $2' using {q(date)}, {int(n)}; end if; end $tp$;")
     if not out: sys.exit("verdict.json lists no posts")
-    print("\n".join(out) + f"\nselect post_no, slug, status, posted_as from public.teaching_posts where run_date = {q(date)} order by post_no;")
+    print("\n".join(out) + f"\nselect post_no, slug, status, posted_as, caption is not null as captioned, "
+          "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'teaching_posts' "
+          f"and column_name = 'platforms') as platforms_column from public.teaching_posts where run_date = {q(date)} order by post_no;")
 
 
 if __name__ == "__main__":
