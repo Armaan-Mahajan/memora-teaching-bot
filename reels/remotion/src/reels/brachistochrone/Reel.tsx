@@ -25,36 +25,43 @@ const t = {
   ramps: B.word('race', 'ramps'), start: B.word('race', 'start'), finish: B.word('race', 'finish'),
   straight: B.line('straight'), dive: B.line('dive'), go: B.line('go'), race: B.word('go', 'race'),
   winner: B.word('result', 'winner'), named: B.word('result', 'cycloid'), last: B.word('result', 'last'),
-  same: B.word('speed', 'same'), name: B.line('name'), twist: B.line('twist'), anywhere: B.word('twist', 'anywhere'),
-  moment: B.word('taut', 'moment'), close: B.line('close'),
+  same: B.word('speed', 'same'), name: B.line('name'), twist: B.line('twist'),
+  moment: B.word('taut', 'moment'), close: B.line('close'), balls: B.word('twist', 'balls'),
 };
+const STAGGER = 0.15, APPEAR = 0.25;                                 // tautochrone balls pop in one after another
+const LEAD = 2 * STAGGER + APPEAR + 0.15;                            // all three fully visible before release
 
 // Slow-motion factors, chosen from the voice: the cycloid ball crosses the line just as "winner" is said, the straight
-// ball has finished before "last", and the race starts after "race". Same idea for the tautochrone: the balls reach the
-// bottom on "moment". If no honest factor fits the voice, the render stops (rewrite the lines around the race).
-const pick = (ok: (f: number) => boolean, what: string) => {
-  const f = [8, 6, 5, 4].find(ok); if (f === undefined) throw new Error(`brachistochrone: ${what}`); return f; };
+// ball has finished before "last", and the race starts after "race". Same idea for the tautochrone: the balls appear on
+// "balls" and reach the bottom on "moment". Only these honest constant factors exist; if none fits the voice, rendering
+// THIS reel stops with the numbers (rewrite the lines around the motion). Computed on first render, not at import, so a
+// bad fit never breaks the bundle for other reels.
+const FACTORS = [8, 6, 5, 4, 3];
 const WIN_AT = t.winner - 0.1;
-const RACE_SLOW = pick(f => WIN_AT - D.race.cycloid.t * f >= t.race + 0.2 && WIN_AT + (D.race.straight.t - D.race.cycloid.t) * f <= t.last + 0.2,
-  'no slow-motion factor fits: the race must start after "race", the cycloid finish on "winner", the straight ball before "last"');
-const RACE_AT = WIN_AT - D.race.cycloid.t * RACE_SLOW;
-const TAUT_SLOW = pick(f => t.moment - D.taut[0].t * f >= t.anywhere + 0.8,
-  'no slow-motion factor fits: the balls must appear on "anywhere" before they are released');
-const TAUT_AT = t.moment - D.taut[0].t * TAUT_SLOW;
-const finishAt = (k: K) => RACE_AT + D.race[k].t * RACE_SLOW;
-const ARRIVE = TAUT_AT + D.taut[0].t * TAUT_SLOW;
-
-const SFX: Sfx[] = [
-  { at: RACE_AT, kind: 'whoosh', volume: 0.2 },
-  ...KS.map(k => ({ at: finishAt(k), kind: 'pop' as const, volume: 0.3 })),
-  ...D.taut.map((_, i) => ({ at: t.anywhere + 0.25 * i, kind: 'tick' as const, volume: 0.25 })),
-  { at: TAUT_AT, kind: 'whoosh', volume: 0.2 },
-  { at: ARRIVE, kind: 'chime', volume: 0.3 },
-];
+type Timing = { raceSlow: number; raceAt: number; tautSlow: number; tautAt: number; arrive: number; sfx: Sfx[] };
+let timingCache: Timing | null = null;
+const timing = (): Timing => {
+  if (timingCache) return timingCache;
+  const raceSlow = FACTORS.find(f => WIN_AT - D.race.cycloid.t * f >= t.race + 0.2 && WIN_AT + (D.race.straight.t - D.race.cycloid.t) * f <= t.last + 0.2);
+  if (raceSlow === undefined) throw new Error(`brachistochrone: no slow-motion factor (${FACTORS.join('/')}×) fits the race: "race"→"winner" is ` +
+    `${(WIN_AT - t.race).toFixed(2)} s, "winner"→"last" ${(t.last - WIN_AT).toFixed(2)} s. Rewrite the lines around the race.`);
+  const tautSlow = FACTORS.find(f => t.moment - D.taut[0].t * f >= t.balls + LEAD);
+  if (tautSlow === undefined) throw new Error(`brachistochrone: no slow-motion factor (${FACTORS.join('/')}×) fits the tautochrone: "balls"→"moment" is ` +
+    `${(t.moment - t.balls).toFixed(2)} s, the slowest honest fit needs ${(LEAD + D.taut[0].t * FACTORS[FACTORS.length - 1]).toFixed(2)} s. Rewrite the twist/taut lines.`);
+  const raceAt = WIN_AT - D.race.cycloid.t * raceSlow, tautAt = t.moment - D.taut[0].t * tautSlow, arrive = tautAt + D.taut[0].t * tautSlow;
+  const sfx: Sfx[] = [
+    { at: raceAt, kind: 'whoosh', volume: 0.2 },
+    ...KS.map(k => ({ at: raceAt + D.race[k].t * raceSlow, kind: 'pop' as const, volume: 0.3 })),
+    ...D.taut.map((_, i) => ({ at: t.balls + STAGGER * i, kind: 'tick' as const, volume: 0.25 })),
+    { at: tautAt, kind: 'whoosh', volume: 0.2 },
+    { at: arrive, kind: 'chime', volume: 0.3 },
+  ];
+  return (timingCache = { raceSlow, raceAt, tautSlow, tautAt, arrive, sfx }); };
 const TAUT_COL = [C.blueL, C.violetL, C.text];
 
 export const Reel: React.FC = () => {
   const { fps } = useVideoConfig(); const s = useCurrentFrame() / fps;
+  const { raceSlow: RACE_SLOW, raceAt: RACE_AT, tautSlow: TAUT_SLOW, tautAt: TAUT_AT, arrive: ARRIVE, sfx: SFX } = timing();
   const twistOut = exit(s, t.twist + 0.6, 0.6);                    // race things leave as the twist starts
   // the intro points at one ramp at a time: the others dim
   const onS = enter(s, t.straight, 0.3) * (1 - enter(s, t.dive, 0.3)), onD = enter(s, t.dive, 0.3) * (1 - enter(s, t.go, 0.3));
@@ -85,7 +92,7 @@ export const Reel: React.FC = () => {
           opacity={enter(s, t.start, 0.3) * dim(k) * twistOut} />; })}
         {/* the tautochrone: three balls, three heights, one arrival */}
         {D.taut.map((b, i) => { const [x, y] = sampleAt(b.samples, D.hz, tautT, b.t); return <Dot key={'t' + i} P={P} at={[x, y]} color={TAUT_COL[i]} r={15}
-          opacity={enter(s, t.anywhere + 0.25 * i, 0.25) * (1 - enter(s, t.close + 0.6, 0.5))} />; })}
+          opacity={enter(s, t.balls + STAGGER * i, APPEAR) * (1 - enter(s, t.close + 0.6, 0.5))} />; })}
         {ring > 0 && ring < 1 && <circle cx={P.x(Bpt[0])} cy={P.y(Bpt[1])} r={20 + 90 * ring} fill="none" stroke={C.amber} strokeWidth={5} opacity={1 - ring} />}
       </svg>
 
