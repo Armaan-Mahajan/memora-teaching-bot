@@ -1,0 +1,32 @@
+{
+ "slug": "brachistochrone",
+ "topic": "brachistochrone",
+ "subject": "Physics",
+ "level": "upper",
+ "title": "Which ramp is *fastest*?",
+ "reveal": "The fastest slide is a *cycloid*",
+ "lines": [
+  {"id": "race", "text": "Three ramps. Same start, same finish. Which ball gets there first?"},
+  {"id": "straight", "text": "The straight one is the *shortest path*."},
+  {"id": "dive", "text": "This one _dives_ to get fast early."},
+  {"id": "go", "text": "Let's race them in slow motion."},
+  {"id": "watch", "text": "The dive hits top speed first, but it's falling, not moving forward."},
+  {"id": "result", "text": "The winner is this curve, a *cycloid*. The shortest path comes ~last~."},
+  {"id": "speed", "text": "All three end at the *same speed*."},
+  {"id": "name", "text": "Johann Bernoulli posed this in sixteen ninety-six. The curve is the *brachistochrone*: Greek for shortest time."},
+  {"id": "twist", "text": "Now the strange part. Drop balls from anywhere on the cycloid."},
+  {"id": "taut", "text": "They all reach the bottom at the same *moment*."},
+  {"id": "close", "text": "The fastest slide is a *cycloid*."}
+ ],
+ "carousel": [
+  {"line": "race", "at": 1.0},
+  {"line": "dive", "at": 1.0},
+  {"line": "watch", "at": 1.0},
+  {"line": "result", "at": 1.0, "plus": 0.3},
+  {"line": "speed", "at": 1.0},
+  {"line": "name", "at": 1.0},
+  {"line": "twist", "at": 1.0, "plus": 0.2},
+  {"line": "taut", "at": 1.0, "plus": 0.3}
+ ],
+ "image": {"line": "result", "at": 1.0, "plus": 0.3}
+}

@@ -23,12 +23,14 @@ const t = {
   result: B.word('any', 'minus'), close: B.line('close'),
 };
 const three = D.three as [number, number];
+// the half turn must finish before the question resets the dot, whatever the real voice's pace
+const HALF_DUR = Math.min(1.2, t.ask - t.half - 0.1);
 const r3 = Math.hypot(...three);
 
 /** angle of the dot (radians) at time s, for the turning phases; null while it is sliding or hidden */
 const dotAngle = (s: number): number => {
   if (s < t.half) return 0;
-  if (s < t.ask + 0.2) return lerp(0, D.angles.half, move(s, t.half + 0.15, 1.4));
+  if (s < t.ask + 0.4) return lerp(0, D.angles.half, move(s, t.half + 0.1, HALF_DUR));
   const q = D.angles.quarter;
   return lerp(0, q, move(s, t.quarter, 1.0)) + lerp(0, q, move(s, t.again, 1.0)); };
 
@@ -43,9 +45,9 @@ export const Reel: React.FC = () => {
   const dot: [number, number] = sliding ? [lerp(three[0], D.flipped[0], slide), 0] : [r3 * Math.cos(ang), r3 * Math.sin(ang)];
   // short dip in opacity where the dot jumps back to 3 (start of "half turn", and again for the question)
   const dip = (at: number) => 1 - (enter(s, at - 0.15, 0.15) - enter(s, at + 0.05, 0.2));
-  const dotOpacity = dip(t.half) * dip(t.ask + 0.2) * exit(s, t.any + 0.4, 0.4);
+  const dotOpacity = dip(t.half) * dip(t.ask + 0.4) * exit(s, t.any + 0.4, 0.4);
   // arcs: the half turn (shown, then cleared for the question), then the two quarter turns
-  const halfArc = s >= t.half && s < t.ask + 0.2 ? ang : 0;
+  const halfArc = s >= t.half && s < t.ask + 0.4 ? ang : 0;
   const q1 = s >= t.quarter ? Math.min(ang, PI / 2) : 0, q2 = s >= t.again ? Math.max(0, ang - PI / 2) : 0;
   const arcsOut = exit(s, t.any + 0.4, 0.4);
   // the "any point" demo: 3 + i turned by a quarter
@@ -66,7 +68,7 @@ export const Reel: React.FC = () => {
         <Arc P={P} rad={r3} a0={0} a1={halfArc} color={C.amber} />
         <Arc P={P} rad={r3} a0={0} a1={q1} color={C.amber} opacity={arcsOut} />
         <Arc P={P} rad={r3} a0={PI / 2} a1={PI / 2 + q2} color={C.violetL} opacity={arcsOut} />
-        {s >= t.ask + 0.2 && s < t.quarter && <Arc P={P} rad={r3} a0={0} a1={PI / 2} color={C.faint} dashed opacity={enter(s, t.ask + 1.0, 0.4)} />}
+        {s >= t.ask + 0.4 && s < t.quarter && <Arc P={P} rad={r3} a0={0} a1={PI / 2} color={C.faint} dashed opacity={enter(s, t.ask + 1.0, 0.4)} />}
         <Dot P={P} at={dot} color={C.blueL} opacity={dotOpacity} />
         {/* the any-point demo */}
         {s >= t.any && <>

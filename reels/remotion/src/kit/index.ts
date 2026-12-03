@@ -6,3 +6,4 @@ export * from './math';
 export * from './chrome';
 export { AbsoluteFill, Sequence, Img, interpolate, spring, useCurrentFrame, useVideoConfig, staticFile } from 'remotion';
 export * from './beats';
+export * from './sim';

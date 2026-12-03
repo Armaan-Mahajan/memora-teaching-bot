@@ -34,7 +34,7 @@ The caption and title use the same color as the thing they name, so the eye link
 
 ## The script
 
-- **35–50 s spoken, 85–120 words**, budgeted at 2.4 words/s.
+- **35–50 s spoken, 85–130 words**, budgeted at 2.4 words/s.
 - **Line 1 is the hook**: a claim or question that's slightly absurd or contradicts what the viewer learned ("These two wheels travel the same distance, but one is half the size."). Never "In this video…".
 - **Write stage directions as narration.** Short imperatives the picture obeys: "Multiply by minus one." "Now lock them together." "Mark the bottom." Each line is one visual change.
 - **Twist at 40–60%.** "But…" / "So where did…" / "What's half of a half turn?"
@@ -52,6 +52,17 @@ Scene code never uses hand-picked seconds for story beats. It asks the voiceover
 3. TeX only through `String.raw` and `<Tex>` (KaTeX in strict mode, so a bad string throws instead of rendering wrong).
 4. Dates, names and "N years" claims are checked by a fresh fact-check subagent against sources.
 5. Before delivery, a contact sheet of stills is looked at.
+
+## Physics: honest simulation
+
+- The motion is simulated in `compute.py`: forces in, positions out (RK4, small step). The scene only plays back samples
+  (`sampleAt`) and never animates its own physics or eases a falling object.
+- Every simulated number the voice states is checked a second way: against a closed form (π√(r/g)), or an independent
+  method (quadrature) where none exists. Conservation laws are asserted along the way.
+- Slow motion is a single constant factor per sequence, labelled on screen (`<SpeedTag slow={8}/>`, "⅛ speed"). The
+  factor is chosen from the voice so that events land on their words. If no honest factor fits, the render stops and
+  the lines get rewritten.
+- Real units and a real scale (the brachistochrone is a 1.57 m tabletop ramp). Stopwatches show simulated seconds.
 
 ## Formats from the same code
 

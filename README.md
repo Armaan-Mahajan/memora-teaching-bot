@@ -8,39 +8,69 @@ Nothing here posts anything. Like the outreach bot, every output stops at a huma
 
 ## status
 
-Early. What exists today:
+Pipeline complete and tested; it runs as a daily routine under `RUNBOOK.md` once that's scheduled. Two pilots render end to end:
 
-- **`RESEARCH.md`**: how the channels we want to sit beside (RattleNSnicker, 3Blue1Brown, MindYourDecisions, Dr. Trefor Bazett, Mathematical Visual Proofs, The Science Asylum…) build their Shorts, what tools they use, platform rules (Meta's AI label for AI voiceover), and engine tests run in this repo's environment.
-- **`FORMAT.md`**: the reel grammar: frame layout, color meanings, script rules, timing, and the accuracy contract.
-- **`topics.json`**: a starter allowlist of 44 topics (26 math, 18 physics; hook and curriculum tiers; ages 13–18).
-- **`reels/remotion/`**: the renderer, a math kit, and one pilot reel, `times-i`, which renders end to end (silent, with estimated voice timings).
+- **`times-i`** (Math): "Why does i × i = −1?" Multiplying by i is a quarter turn.
+- **`brachistochrone`** (Physics): "Which ramp is fastest?" Three frictionless ramps are raced in a real simulation; the
+  cycloid wins, and balls released anywhere on it reach the bottom together.
 
-Next: ElevenLabs voiceover as one take with word alignment, a physics-simulation kit and pilot (projectile or brachistochrone), carousel and still export, the planner runbook for scheduled runs, and music (see RESEARCH.md §6).
+Both are silent until the ElevenLabs step runs in the routine's environment, which has the voice key as a network secret.
+Until then they use estimated timings, and the voice drops in with no scene edits.
 
-## how a reel is made
+What's here:
+
+- **`RUNBOOK.md`**: the routine's brief: history, assignment, writing, fact check, voice, look, render, deliver, captions.
+- **`FORMAT.md`**: the post grammar: frame layout, colors, script rules, timing, the accuracy contract, and honest physics.
+- **`RESEARCH.md`**: how the channels we sit beside make their Shorts, tools, platform rules, and the engine tests.
+- **`topics.json`**: an allowlist of 44 topics (26 maths, 18 physics; hook and curriculum tiers; ages 13–18).
+- **`reels/`**: `plan.sh` (the phases), `config.json` (voices, length, loudness), `voice/` (ElevenLabs check and one-take
+  synthesis), and `remotion/` (the kit, the reels and the tools).
+- **`supabase/teaching_posts.sql`**: the history table. It is **proposed, not applied**: until it exists, runs pass `[]`
+  as history and record nothing.
+
+## how a post is made
 
 ```
-script.json ──► tools/estimate_vo.py ──► vo.json ─┐        (later: ElevenLabs one-take + alignment → vo.json)
-compute.py  ──► asserts every claim  ──► data.json ┼──► Reel.tsx (kit) ──► Remotion ──► MP4 / stills
-                 (fails = nothing renders)          ┘
+script.json ──► check_script ──► ElevenLabs one take ──► align_vo ──► vo.json ─┐   (estimate_vo until the take exists)
+compute.py  ──► asserts every claim ──────────────────────────────► data.json ─┼──► Reel.tsx (kit) ──► MP4 + carousel + image
+                 (any claim fails = nothing renders)                            ┘
 ```
 
-1. **Script** (`src/reels/<slug>/script.json`): hook title, the answer that replaces it at the end, and the voiceover lines with ids. `*accent*` / `_brand_` / `~wrong~` mark keywords for the title and captions.
-2. **Compute** (`compute.py`): every coordinate, angle, label and simulated path the picture uses, plus assertions for every claim the script makes. It writes `data.json` only if all of them hold.
-3. **Voice timing** (`vo.json`): estimated now, aligned from ElevenLabs later. Same shape either way.
-4. **Scene** (`Reel.tsx`): draws the diagram only, with the kit's `plane`, `Grid`, `Arrow`, `Dot`, `Arc`, `Label` and `Tex`. Beats come from the voice: `B.word('lands', 'minus')`. `TeachShell` adds the title, captions, corner mark, end card and audio.
+1. **Script** (`src/reels/<slug>/script.json`): the hook title, the answer that replaces it at the end, the voiceover
+   lines with ids, and which beats become carousel slides and the single image. `*accent*`, `_brand_` and `~wrong~`
+   mark keywords.
+2. **Compute** (`compute.py`): every coordinate, angle, label and simulated path the picture uses, plus a claim for every
+   statement in the voice. Physics is simulated (RK4) and checked against closed forms or an independent method.
+3. **Voice** (`vo.json`): one ElevenLabs take of the whole script, with every word aligned. Captions are word-timed and
+   scene beats are keyed to words, so the picture follows the real voice with no edits.
+4. **Scene** (`Reel.tsx`): draws the diagram only. `TeachShell` adds the title, captions, corner mark, end card, voice and
+   sound effects. No music bed (RESEARCH.md §6).
+5. **Check and export**: a contact sheet to look at, the MP4 (checked, −15 LUFS), carousel slides cropped to 1080×1350,
+   and the single image.
 
 ## run it
 
 ```bash
-cd reels/remotion
-npm ci
-python3 src/reels/times-i/compute.py
-python3 tools/estimate_vo.py src/reels/times-i/script.json
-npx remotion render src/index.ts times-i out/times-i.mp4
+bash reels/plan.sh setup
+bash reels/plan.sh validate brachistochrone
+bash reels/plan.sh check brachistochrone
+bash reels/plan.sh render brachistochrone
 ```
 
-Stills for a contact sheet or a carousel: `npx remotion still src/index.ts times-i out/f300.png --frame=300`.
+`voice <slug> "<voice>"` needs the ElevenLabs key: a network secret in the routine's environment, or
+`ELEVENLABS_API_KEY` locally. `deliver <slug> <n>` names the files for review. Outputs go to `$WORK`
+(default `~/teach-run`).
+
+Tools (`reels/remotion/tools/`):
+- `check_script.py`, `lint_reel.py`: the rules.
+- `estimate_vo.py`, `align_vo.py`: voice timing.
+- `register_reels.py`: compositions from folders.
+- `stills.mjs`: the contact sheet, carousel and image.
+- `finish_render.py`: render checks and loudness.
+- `deliver.py`: files for review.
+- `history.py`: topic assignment and the repeat check.
+- `teach_sql.py`: the history SQL.
+- `synth_sfx.py`: the four sound effects.
 
 ## why Remotion (and not Manim)
 

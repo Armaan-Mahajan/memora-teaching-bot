@@ -1,10 +1,10 @@
 // Everything around the diagram: the hook title, word-timed captions, the corner mark, the end card, and the shell that
 // puts them together. Scene code only draws the diagram.
 import React, { useMemo } from 'react';
-import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, Img, Sequence, getInputProps, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { BAND, C, FONT, GRAD, SAFE, TYPE } from './tokens';
 import { enter, easeOut } from './motion';
-import type { Vo, Word } from './types';
+import type { StillProps, Vo, Word } from './types';
 
 const HL: Record<NonNullable<Word['hl']>, string> = { accent: C.amber, brand: C.violetL, wrong: C.red };
 
@@ -36,6 +36,11 @@ const phrasesOf = (vo: Vo): Phrase[] => { const out: Phrase[] = [];
 /** One short phrase at a time under the diagram (≤ 4 words), keywords in their highlight color. Readable with the sound off. */
 export const Captions: React.FC<{ vo: Vo; y?: number }> = ({ vo, y = BAND.caption }) => {
   const phrases = useMemo(() => phrasesOf(vo), [vo]); const t = useCurrentFrame() / useVideoConfig().fps;
+  const slide = (getInputProps() as StillProps).slide;
+  if (slide) { const L = vo.lines.find(l => l.id === slide.line); if (!L) throw new Error(`no line "${slide.line}"`);
+    return <div style={{ position: 'absolute', top: y, left: SAFE.left, right: SAFE.left, textAlign: 'center', transform: 'translateY(-50%)',
+      fontSize: TYPE.caption * 0.8, fontWeight: 800, letterSpacing: -1, lineHeight: 1.15, color: C.text }}>
+      {L.words.map((w, i) => <span key={i} style={{ color: w.hl ? HL[w.hl] : undefined }}>{w.w}{i < L.words.length - 1 ? ' ' : ''}</span>)}</div>; }
   const p = phrases.find(p => t >= p.s && t < p.e); if (!p) return null; const k = enter(t, p.s, 0.12);
   return <div style={{ position: 'absolute', top: y, left: SAFE.left, right: SAFE.left, textAlign: 'center', opacity: k,
     transform: `translateY(-50%) scale(${0.95 + 0.05 * k})`, fontSize: TYPE.caption, fontWeight: 800, letterSpacing: -1.2, color: C.text }}>
@@ -44,7 +49,8 @@ export const Captions: React.FC<{ vo: Vo; y?: number }> = ({ vo, y = BAND.captio
 /** Small Memora mark in the lower-left corner, inside Instagram's safe area, for the whole teaching part. */
 export const CornerMark: React.FC<{ until: number }> = ({ until }) => {
   const t = useCurrentFrame() / useVideoConfig().fps; const o = 0.72 * enter(t, 0.3, 0.5) * (1 - enter(t, until - 0.2, 0.3));
-  return <div style={{ position: 'absolute', left: SAFE.left, top: BAND.mark, display: 'flex', alignItems: 'center', gap: 12, opacity: o,
+  const slide = !!(getInputProps() as StillProps).slide;   // stills are cropped to y 200…1550: sit inside that
+  return <div style={{ position: 'absolute', left: SAFE.left, top: slide ? BAND.mark - 30 : BAND.mark, display: 'flex', alignItems: 'center', gap: 12, opacity: o,
     fontSize: 32, fontWeight: 600, color: C.textSoft }}><Img src={staticFile('logo.png')} style={{ width: 40, height: 40 }} />Memora</div>; };
 
 /** The closing card: logo, the one line, the site. Starts at `at` (s), lasts to the end of the reel. */
@@ -58,9 +64,11 @@ export const EndCard: React.FC<{ at: number; line?: string }> = ({ at, line = 'L
   </AbsoluteFill>; };
 
 /** Outer wrapper for every teaching reel: black ground, Geist, title, diagram (children), captions, corner mark, end card,
- *  and the voiceover when it exists (vo.source === 'elevenlabs'). `endAt` = when the end card starts (s). */
-export const TeachShell: React.FC<{ vo: Vo; title: string; reveal?: { at: number; text: string }; endAt: number; voDir?: string; children: React.ReactNode }> =
-  ({ vo, title, reveal, endAt, voDir, children }) => {
+ *  the one-take voiceover once it exists (vo.audio), and optional synthesized sound effects (public/audio/<kind>.wav).
+ *  `endAt` = when the end card starts (s). No music bed by default (RESEARCH.md §6). */
+export type Sfx = { at: number; kind: 'tick' | 'whoosh' | 'pop' | 'chime'; volume?: number };
+export const TeachShell: React.FC<{ vo: Vo; title: string; reveal?: { at: number; text: string }; endAt: number; sfx?: Sfx[]; children: React.ReactNode }> =
+  ({ vo, title, reveal, endAt, sfx = [], children }) => {
   const { fps } = useVideoConfig(); const f = useCurrentFrame();
   const fade = interpolate(f / fps, [endAt - 0.4, endAt], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return <AbsoluteFill style={{ background: C.bg, fontFamily: FONT, color: C.text }}>
@@ -72,6 +80,7 @@ export const TeachShell: React.FC<{ vo: Vo; title: string; reveal?: { at: number
     </AbsoluteFill>
     <CornerMark until={endAt} />
     <EndCard at={endAt} />
-    {vo.source === 'elevenlabs' && voDir && vo.lines.map((l, i) => l.file &&
-      <Sequence key={i} from={Math.round(l.at * fps)}><Audio src={staticFile(voDir + l.file)} /></Sequence>)}
+    {vo.audio && <Sequence from={Math.round(vo.audio.at * fps)}><Audio src={staticFile(vo.audio.file)} /></Sequence>}
+    {sfx.map((x, i) => <Sequence key={'sfx' + i} from={Math.round(x.at * fps)} durationInFrames={Math.round(1.5 * fps)}>
+      <Audio src={staticFile(`audio/${x.kind}.wav`)} volume={x.volume ?? 0.25} /></Sequence>)}
   </AbsoluteFill>; };

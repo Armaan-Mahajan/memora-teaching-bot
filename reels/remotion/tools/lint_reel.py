@@ -1,0 +1,53 @@
+"""lint_reel.py <reel_dir> — rules every reel must pass before it renders (plan.sh validate runs it).
+
+Full creative freedom inside these lines. They exist for determinism (Remotion renders frames out of order, in
+parallel), for the accuracy contract (FORMAT.md: numbers come from data.json, beats from the voice, TeX via String.raw),
+and for the brand's content rules.
+"""
+import json, os, re, sys
+
+d = sys.argv[1].rstrip("/"); problems = []
+files = {f: open(os.path.join(d, f)).read() for f in os.listdir(d) if f.endswith((".tsx", ".ts"))}
+for need in ("script.json", "compute.py", "Reel.tsx"):
+    if not os.path.exists(os.path.join(d, need)): problems.append(f"{need} is missing")
+ALLOWED = re.compile(r"^(react|remotion|\.\./\.\./kit|\./[A-Za-z0-9_\-]+|\./(data|vo)\.json)$")
+BANNED = [
+    (r"\bfetch\s*\(|XMLHttpRequest|WebSocket|navigator\.|localStorage|sessionStorage", "no network or browser storage"),
+    (r"\beval\s*\(|new\s+Function\s*\(|\bimport\s*\(", "no eval / dynamic code"),
+    (r"Math\.random|Date\.now|new\s+Date\s*\(|performance\.now", "not deterministic: use rand(seed) and frame time"),
+    (r"setTimeout|setInterval|requestAnimationFrame|useEffect|useLayoutEffect", "no timers/effects: every frame is a pure function of time"),
+    (r"https?://", "no external URLs"),
+    (r"\brequire\s*\(|process\.|child_process", "no Node APIs"),
+    (r"dangerouslySetInnerHTML", "no raw HTML (maths goes through <Tex>)"),
+    (r"katex", "use the kit's <Tex>, not katex directly"),
+]
+for name, src in files.items():
+    for m in re.finditer(r"""(?:import|export)\s[^;]*?from\s+['"]([^'"]+)['"]|import\s+['"]([^'"]+)['"]""", src):
+        mod = m.group(1) or m.group(2)
+        if not ALLOWED.match(mod): problems.append(f'{name}: import "{mod}" not allowed (react, remotion, ../../kit, ./data.json, ./vo.json, local ./files)')
+    for pat, why in BANNED:
+        for m in re.finditer(pat, src): problems.append(f'{name}: "{m.group(0)}" — {why}')
+    # TeX must be String.raw`…` (a plain string silently loses backslashes: "\;" renders as ";")
+    for m in re.finditer(r"""tex=(\{\s*)?(['"])((?:(?!\2).)*\\(?:(?!\2).)*)\2""", src):
+        problems.append(f'{name}: tex={m.group(2)}{m.group(3)[:30]}… — write TeX as tex={{String.raw`…`}}')
+reel = files.get("Reel.tsx", "")
+if not re.search(r"export\s+const\s+Reel\b", reel): problems.append("Reel.tsx: must `export const Reel`")
+if not re.search(r"export\s+const\s+DURATION\b", reel): problems.append("Reel.tsx: must `export const DURATION` (seconds)")
+if "<TeachShell" not in reel: problems.append("Reel.tsx: wrap the scene in <TeachShell> (title, captions, mark, end card, voice)")
+if "./data.json" not in reel: problems.append("Reel.tsx: import the computed values from ./data.json (FORMAT.md accuracy contract)")
+if "./vo.json" not in reel or "beats(" not in reel: problems.append("Reel.tsx: key beats to the voice: import ./vo.json and use beats(vo)")
+# hand-typed coordinates for labels: <Label ... at={[1, 2]}> literal pairs are numbers that bypassed compute.py
+for name, src in files.items():
+    for m in re.finditer(r"<Label[^>]*\bat=\{\[\s*-?[\d.]+\s*,\s*-?[\d.]+\s*\]\}[^>]*>\s*[^<{]*[A-Za-z0-9]", src):
+        problems.append(f"{name}: a <Label> with a typed position and typed text — print labels from data.json values")
+# content rules (same as the outreach bot)
+script = json.load(open(os.path.join(d, "script.json"))) if os.path.exists(os.path.join(d, "script.json")) else {"lines": []}
+copy = " ".join(l["text"] for l in script.get("lines", [])) + " " + script.get("title", "") + " " + script.get("reveal", "")
+for pat, why in [(r"\b(only|just)\s+\d+\s+(spots?|left|hours?)\b|\blimited time\b|\bact now\b|\bhurry\b", "manufactured urgency"),
+                 (r"\b\d[\d,]*\+?\s+(users|students|learners)\b|\bthousands of (students|users)\b", "user/scale counts are never mentioned"),
+                 (r"memora\s*(\.|dot)\s*com|\bwww\.", "never read the address out: it's on the end card"),
+                 (r"\bsubscribe\b|\bfollow (us|for)\b|\blink in (the )?bio\b|\bin this video\b|\bsmash\b", "no CTA or filler in the voice (FORMAT.md)")]:
+    for m in re.finditer(pat, copy, re.I): problems.append(f'script: "{m.group(0)}" — {why}')
+if problems:
+    print("LINT FAILED"); [print("  - " + p) for p in problems]; sys.exit(1)
+print(f"lint ok ({len(files)} file(s))")

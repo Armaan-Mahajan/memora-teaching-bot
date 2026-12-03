@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Teaching-post history: what's been made and posted, so topics and angles don't repeat.
+
+Like the outreach bot's history scripts, this never talks to Supabase itself. The routine runs one SELECT with its
+Supabase connector, saves the rows as a JSON array, and passes the file in (the table is proposed in
+supabase/teaching_posts.sql; until it exists, pass a file containing []):
+
+  posts.json   select run_date, slug, topic_slug, subject, level, tier, title, vo_text, status, created_at
+               from teaching_posts order by created_at desc limit 400;
+
+Subcommands:
+  assign   today's topics (deterministic; don't override it)
+             history.py assign --posts posts.json --topics ../../topics.json --date 2026-12-04 [--n 2]
+  check    a written script against earlier posts; exit 1 if it repeats one
+             history.py check <reel_dir> --posts posts.json
+
+Rules (why each exists):
+  - A topic posted (status 'approved') in the last 180 days, or sent for review in the last 21, is skipped.
+  - Never-used topics first, then least recently used, then topics.json order.
+  - Subjects alternate Math / Physics across the day's picks, starting with whichever was used less recently, so the
+    account reads as both.
+  - Tiers alternate hook / curriculum the same way: a feed of only paradoxes, or only syllabus, both get old.
+  - A script fails `check` if its title matches an earlier title (normalised) or its voiceover shares ≥ 60% of its
+    word set with an earlier post's (Jaccard): a different angle on a topic is fine, the same video twice is not.
+"""
+import argparse, datetime as dt, json, os, re, sys
+
+POSTED_DAYS, SENT_DAYS = 180, 21
+
+def day(s): return dt.date.fromisoformat(str(s)[:10])
+
+def assign(a):
+    topics = json.load(open(a.topics))["topics"]; posts = json.load(open(a.posts)); today = day(a.date)
+    last = {}
+    for r in posts:
+        k = r.get("topic_slug"); d = day(r.get("run_date") or r["created_at"])
+        if not k: continue
+        last.setdefault(k, []).append((d, r.get("status")))
+    def blocked(t):
+        for d, st in last.get(t["slug"], []):
+            age = (today - d).days
+            if st == "approved" and age < POSTED_DAYS: return True
+            if age < SENT_DAYS: return True
+        return False
+    def recency(t): return max((d for d, _ in last.get(t["slug"], [])), default=dt.date.min)
+    pool = sorted([t for t in topics if not blocked(t) and t.get("status") != "retired"],
+                  key=lambda t: (t["slug"] in last, recency(t), topics.index(t)))
+    def last_used(field, value):
+        ds = [day(r.get("run_date") or r["created_at"]) for r in posts if r.get(field) == value]
+        return max(ds, default=dt.date.min)
+    subj = sorted(["Math", "Physics"], key=lambda s: last_used("subject", s))
+    tier = sorted(["hook", "curriculum"], key=lambda s: last_used("tier", s))
+    picks = []
+    for i in range(a.n):
+        want_s, want_t = subj[i % 2], tier[i % 2]
+        cands = [t for t in pool if t not in picks]
+        best = next((t for t in cands if t["subject"] == want_s and t["tier"] == want_t), None) \
+            or next((t for t in cands if t["subject"] == want_s), None) or (cands[0] if cands else None)
+        if not best: break
+        picks.append(best)
+    out = [{"n": i + 1, **{k: t[k] for k in ("slug", "subject", "tier", "level", "visual", "formats", "topic", "claim")},
+            **({"seen": t["seen"]} if t.get("seen") else {})} for i, t in enumerate(picks)]
+    print(json.dumps({"date": a.date, "assignments": out}, indent=1, ensure_ascii=False))
+
+def words(s): return set(re.findall(r"[a-z']+", s.lower()))
+def norm(s): return re.sub(r"[^a-z0-9]", "", re.sub(r"[*_~]", "", s.lower()))
+
+def check(a):
+    s = json.load(open(os.path.join(a.reel_dir, "script.json"))); posts = json.load(open(a.posts))
+    vo = " ".join(re.sub(r"[*_~]", "", l["text"]) for l in s["lines"]); mine = words(vo); bad = []
+    for r in posts:
+        if r.get("title") and norm(r["title"]) == norm(s["title"]): bad.append(f"title repeats {r.get('slug')} ({r.get('run_date')})")
+        if r.get("vo_text"):
+            o = words(r["vo_text"]); j = len(mine & o) / max(1, len(mine | o))
+            if j >= 0.6: bad.append(f"voiceover overlaps {r.get('slug')} ({r.get('run_date')}) at {j:.0%}: find a new angle")
+    if bad: print("REPEAT"); [print("  - " + b) for b in bad]; sys.exit(1)
+    print(f"no repeats against {len(posts)} earlier post(s)")
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
+    x = sub.add_parser("assign"); x.add_argument("--posts", required=True); x.add_argument("--topics", required=True)
+    x.add_argument("--date", required=True); x.add_argument("--n", type=int, default=2)
+    y = sub.add_parser("check"); y.add_argument("reel_dir"); y.add_argument("--posts", required=True)
+    a = ap.parse_args(); assign(a) if a.cmd == "assign" else check(a)

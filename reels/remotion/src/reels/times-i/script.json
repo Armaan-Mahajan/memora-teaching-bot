@@ -5,16 +5,92 @@
  "title": "Why does *i × i* = *−1*?",
  "reveal": "Multiplying by *i* = a _quarter turn_",
  "lines": [
-  {"id": "three",   "text": "Here's the number three on a number line."},
-  {"id": "flip",    "text": "Multiply by *minus one*, and it flips to minus three."},
-  {"id": "half",    "text": "That flip is really a *half turn*."},
-  {"id": "ask",     "text": "So what's half of a half turn?"},
-  {"id": "quarter", "text": "A *quarter turn*. That's _i_."},
-  {"id": "up",      "text": "Three times i points straight up, to *three i*."},
-  {"id": "again",   "text": "Multiply by i again. Another quarter turn."},
-  {"id": "lands",   "text": "Two quarter turns make a half turn, so we land on *minus three*."},
-  {"id": "so",      "text": "That's why i times i is *minus one*."},
-  {"id": "any",     "text": "It works on any point. Three plus i turns into *minus one plus three i*."},
-  {"id": "close",   "text": "Multiplying by i is just a _rotation_."}
- ]
+  {
+   "id": "three",
+   "text": "Here's the number three on a number line."
+  },
+  {
+   "id": "flip",
+   "text": "Multiply by *minus one*, and it flips to minus three."
+  },
+  {
+   "id": "half",
+   "text": "That flip is really a *half turn*."
+  },
+  {
+   "id": "ask",
+   "text": "So what's half of a half turn?"
+  },
+  {
+   "id": "quarter",
+   "text": "A *quarter turn*. That's _i_."
+  },
+  {
+   "id": "up",
+   "text": "Three times i points straight up, to *three i*."
+  },
+  {
+   "id": "again",
+   "text": "Multiply by i again. Another quarter turn."
+  },
+  {
+   "id": "lands",
+   "text": "Two quarter turns make a half turn, so we land on *minus three*."
+  },
+  {
+   "id": "so",
+   "text": "That's why i times i is *minus one*."
+  },
+  {
+   "id": "any",
+   "text": "It works on any point. Three plus i turns into *minus one plus three i*."
+  },
+  {
+   "id": "close",
+   "text": "Multiplying by i is just a _rotation_."
+  }
+ ],
+ "carousel": [
+  {
+   "line": "three",
+   "at": 0.95
+  },
+  {
+   "line": "flip",
+   "at": 0.98
+  },
+  {
+   "line": "half",
+   "at": 1.0,
+   "plus": 0.4
+  },
+  {
+   "line": "ask",
+   "at": 1.0
+  },
+  {
+   "line": "quarter",
+   "at": 1.0,
+   "plus": 1.2
+  },
+  {
+   "line": "lands",
+   "at": 1.0,
+   "plus": 1.2
+  },
+  {
+   "line": "so",
+   "at": 1.0
+  },
+  {
+   "line": "any",
+   "at": 1.0,
+   "plus": 0.3
+  }
+ ],
+ "image": {
+  "line": "so",
+  "at": 1.0,
+  "plus": 0.3
+ }
 }
