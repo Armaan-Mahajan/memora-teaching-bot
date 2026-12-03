@@ -6,6 +6,8 @@ From <work>/out/<slug>/ (plan.sh render) it copies, named for the chat and the p
   <date>-post <n>-image.png       the single image (if script.json has "image")
   <date>-post <n>-carousel.jpg    all carousel slides side by side, to review at a glance (if "carousel")
   <date>-post <n>-carousel.zip    the slides themselves, 01.png …, in posting order
+  <date>-post <n>-thumbnail.jpg   the Instagram cover and YouTube Shorts thumbnail (1080×1920)
+  <date>-post <n>-thumbnail-alt.jpg  the no-spoiler alternative (if script.json has "thumbnail_alt")
 and records the post in <work>/out/deliver/manifest.json, which teach_sql.py sent turns into the history insert.
 """
 import json, os, re, shutil, subprocess, sys, zipfile
@@ -24,6 +26,10 @@ base = f"{date}-post {n}"; files = {"reel": f"{base}.mp4"}
 shutil.copyfile(mp4, os.path.join(out, files["reel"]))
 if os.path.exists(os.path.join(src, "image.png")):
     files["image"] = f"{base}-image.png"; shutil.copyfile(os.path.join(src, "image.png"), os.path.join(out, files["image"]))
+for key, name in (("thumbnail", "thumbnail.jpg"), ("thumbnail_alt", "thumbnail-alt.jpg")):
+    if os.path.exists(os.path.join(src, name)):
+        files[key] = f"{base}-{name}"; shutil.copyfile(os.path.join(src, name), os.path.join(out, files[key]))
+if "thumbnail" not in files: sys.exit(f"no thumbnail at {src}/thumbnail.jpg: run plan.sh render {slug} first")
 cdir = os.path.join(src, "carousel")
 if os.path.isdir(cdir):
     slides = sorted(f for f in os.listdir(cdir) if f.endswith(".png"))

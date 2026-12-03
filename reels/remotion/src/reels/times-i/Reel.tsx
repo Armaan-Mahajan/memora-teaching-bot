@@ -22,6 +22,7 @@ const t = {
   lands: B.word('lands', 'minus'), so: B.word('so', 'i'), any: B.line('any'), turns: B.word('any', 'turns'),
   result: B.word('any', 'minus'), close: B.line('close'),
 };
+export const REVEAL_AT = t.close;           // the title swaps to the answer as the last line starts
 const three = D.three as [number, number];
 // the half turn must finish before the question resets the dot, whatever the real voice's pace
 const HALF_DUR = Math.min(1.2, t.ask - t.half - 0.1);
@@ -57,7 +58,7 @@ export const Reel: React.FC = () => {
   const pIn = enter(s, t.any + 0.5, 0.4);
   const eq = enter(s, t.so, 0.35) * exit(s, t.any + 0.4, 0.4);
 
-  return <TeachShell vo={vo} title="Why does *i × i* = *−1*?" reveal={{ at: t.close, text: 'Multiplying by *i* = a _quarter turn_' }} endAt={END_AT}>
+  return <TeachShell vo={vo} title="Why does *i × i* = *−1*?" reveal={{ at: REVEAL_AT, text: 'Multiplying by *i* = a _quarter turn_' }} endAt={END_AT}>
     <AbsoluteFill>
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
         <GlowDefs />

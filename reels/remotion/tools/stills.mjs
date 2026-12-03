@@ -1,38 +1,68 @@
-// stills.mjs <slug> <outDir> [sheet|carousel|image|all] — stills from a reel's own scene code.
+// stills.mjs <slug> <outDir> [sheet|carousel|image|thumbnail|all] — stills from a reel's own scene code.
 //
-//   sheet     one frame 60% of the way through every voiceover line + one in the end card → <out>/sheet/*.jpg and a
-//             contact sheet <out>/sheet.jpg (looked at before anything is delivered)
-//   carousel  script.json "carousel": [{"line": "<id>", "at": 0..1, "plus": s}] (at = how far through the line, default
-//             0.95; plus = extra seconds, for an animation that finishes after the line does),
-//             each rendered with the WHOLE line as its caption, cropped to Instagram's 1080×1350 → <out>/carousel/NN.png,
-//             plus the end card as the last slide
-//   image     script.json "image": {"line": "<id>", "at": 0..1, "plus": s} → <out>/image.png (1080×1350)
+//   sheet      one frame 60% of the way through every voiceover line + one in the end card → <out>/sheet/*.jpg and a
+//              contact sheet <out>/sheet.jpg (looked at before anything is delivered)
+//   carousel   script.json "carousel": [{"line": "<id>", "at": 0..1, "plus": s}] (at = how far through the line, default
+//              0.95; plus = extra seconds, for an animation that finishes after the line does),
+//              each rendered with the WHOLE line as its caption, cropped to Instagram's 1080×1350 → <out>/carousel/NN.png,
+//              plus the end card as the last slide
+//   image      script.json "image": {"line", "at", "plus"} → <out>/image.png (1080×1350)
+//   thumbnail  script.json "thumbnail" (and optional "thumbnail_alt"): {"line", "at", "plus"} → <out>/thumbnail.jpg
+//              (-alt.jpg), full 1080×1920: the hook title inside the 3:4 grid crop, no caption. The Instagram cover and
+//              the YouTube Shorts thumbnail. "thumbnail" shows the complete, labelled diagram; "thumbnail_alt" a frame
+//              before the answer appears (no spoiler).
+//
+// Before rendering anything, in every mode, each planned carousel / image / thumbnail frame is checked against the
+// shell's transition windows (the title swapping to the answer, the fade into the end card; composition props, from
+// kit shellWindows). A frame inside one catches two states at once (e.g. hook and answer titles overlapping), so the
+// tool stops and names the entry to move. Stills render the whole line as a static caption, so caption phrase changes
+// can't appear in them.
 //
 // The 1080×1350 crop is y 200…1550 of the 1080×1920 frame: title, stage, caption and corner mark all fit (FORMAT.md).
-// Needs ffmpeg (crop, contact sheet).
+// Needs ffmpeg (crop, contact sheet). plan.sh sets REMOTION_BROWSER to the pre-installed headless shell.
 import { bundle } from '@remotion/bundler';
 import { selectComposition, renderStill } from '@remotion/renderer';
 import { execFileSync } from 'child_process';
 import fs from 'fs'; import path from 'path'; import url from 'url';
 
+const MODES = ['sheet', 'carousel', 'image', 'thumbnail', 'all'];
 const [slug, outDir, mode = 'all'] = process.argv.slice(2);
-if (!slug || !outDir) { console.error('usage: node tools/stills.mjs <slug> <outDir> [sheet|carousel|image|all]'); process.exit(2); }
+if (!slug || !outDir || !MODES.includes(mode)) { console.error(`usage: node tools/stills.mjs <slug> <outDir> [${MODES.join('|')}]`); process.exit(2); }
 const root = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'src', 'reels', slug);
 const script = JSON.parse(fs.readFileSync(path.join(dir, 'script.json'), 'utf8'));
 const vo = JSON.parse(fs.readFileSync(path.join(dir, 'vo.json'), 'utf8'));
 const line = id => { const l = vo.lines.find(l => l.id === id); if (!l) throw new Error(`script has no line "${id}"`); return l; };
+const timeOf = s => line(s.line).at + (s.at ?? 0.95) * line(s.line).dur + (s.plus ?? 0);
 fs.mkdirSync(outDir, { recursive: true });
 
-// plan.sh sets REMOTION_BROWSER to the pre-installed headless shell (unset: Remotion downloads its own)
 const browserExecutable = process.env.REMOTION_BROWSER || null;
 const serveUrl = await bundle({ entryPoint: path.join(root, 'src', 'index.ts'), publicDir: path.join(root, 'public') });
 const comp = await selectComposition({ serveUrl, id: slug, inputProps: {}, browserExecutable });
 const last = comp.durationInFrames - 1;
 const frameAt = s => Math.max(0, Math.min(last, Math.round(s * 30)));
+
+// ── every planned still frame vs the shell's transition windows ──────────────────────────────────────────────────────
+const windows = comp.props.windows;
+if (!Array.isArray(windows)) throw new Error('composition has no transition windows (Root.tsx / register_reels.py out of date?)');
+const planned = [
+  ...(script.carousel ?? []).map((s, i) => ({ what: `carousel slide ${i + 1} (line "${s.line}")`, s })),
+  ...(script.image ? [{ what: `image (line "${script.image.line}")`, s: script.image }] : []),
+  ...(script.thumbnail ? [{ what: `thumbnail (line "${script.thumbnail.line}")`, s: script.thumbnail }] : []),
+  ...(script.thumbnail_alt ? [{ what: `thumbnail_alt (line "${script.thumbnail_alt.line}")`, s: script.thumbnail_alt }] : []),
+];
+const NAME = { title: 'the title changing to the answer', end: 'the fade into the end card' };
+const clashes = [];
+for (const p of planned) {
+  const t = frameAt(timeOf(p.s)) / 30;
+  for (const w of windows) if (t >= w.from && t <= w.to)
+    clashes.push(`${p.what} at ${t.toFixed(2)} s lands in ${NAME[w.kind]} (${w.from.toFixed(2)}–${w.to.toFixed(2)} s): move its "at"/"plus" out of that window`);
+}
+if (clashes.length) { console.error('STILL FRAME IN A TRANSITION'); clashes.forEach(c => console.error('  - ' + c)); process.exit(1); }
+
 const shot = async (frame, file, inputProps = {}) => {
   const jpeg = file.endsWith('.jpg');
-  await renderStill({ composition: comp, serveUrl, frame, output: file, imageFormat: jpeg ? 'jpeg' : 'png', ...(jpeg ? { jpegQuality: 85 } : {}), inputProps, browserExecutable });
+  await renderStill({ composition: comp, serveUrl, frame, output: file, imageFormat: jpeg ? 'jpeg' : 'png', ...(jpeg ? { jpegQuality: 90 } : {}), inputProps, browserExecutable });
 };
 const crop = (src, dst) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-vf', 'crop=1080:1350:0:200', dst]);
 
@@ -54,19 +84,25 @@ if (mode === 'sheet' || mode === 'all') {
 }
 if ((mode === 'carousel' || mode === 'all') && script.carousel) {
   const d = path.join(outDir, 'carousel'); fs.mkdirSync(d, { recursive: true });
-  const slides = script.carousel.map(s => ({ ...s, t: line(s.line).at + (s.at ?? 0.95) * line(s.line).dur + (s.plus ?? 0) }));
-  for (const [i, s] of slides.entries()) {
+  for (const [i, s] of script.carousel.entries()) {
     const tmp = path.join(d, `full-${i}.png`);
-    await shot(frameAt(s.t), tmp, { slide: { line: s.line } });
+    await shot(frameAt(timeOf(s)), tmp, { slide: { line: s.line } });
     crop(tmp, path.join(d, `${String(i + 1).padStart(2, '0')}.png`)); fs.rmSync(tmp);
   }
   const tmp = path.join(d, 'full-end.png'); await shot(last, tmp);
-  crop(tmp, path.join(d, `${String(slides.length + 1).padStart(2, '0')}.png`)); fs.rmSync(tmp);
-  console.log(`  carousel: ${slides.length + 1} slides → ${d}`);
+  crop(tmp, path.join(d, `${String(script.carousel.length + 1).padStart(2, '0')}.png`)); fs.rmSync(tmp);
+  console.log(`  carousel: ${script.carousel.length + 1} slides → ${d}`);
 }
 if ((mode === 'image' || mode === 'all') && script.image) {
-  const l = line(script.image.line), tmp = path.join(outDir, 'image-full.png');
-  await shot(frameAt(l.at + (script.image.at ?? 0.95) * l.dur + (script.image.plus ?? 0)), tmp, { slide: { line: script.image.line } });
+  const tmp = path.join(outDir, 'image-full.png');
+  await shot(frameAt(timeOf(script.image)), tmp, { slide: { line: script.image.line } });
   crop(tmp, path.join(outDir, 'image.png')); fs.rmSync(tmp);
   console.log(`  image → ${path.join(outDir, 'image.png')}`);
+}
+if ((mode === 'thumbnail' || mode === 'all') && script.thumbnail) {
+  for (const [key, file] of [['thumbnail', 'thumbnail.jpg'], ['thumbnail_alt', 'thumbnail-alt.jpg']]) {
+    if (!script[key]) continue;
+    await shot(frameAt(timeOf(script[key])), path.join(outDir, file), { thumb: true });
+    console.log(`  ${key} → ${path.join(outDir, file)}`);
+  }
 }

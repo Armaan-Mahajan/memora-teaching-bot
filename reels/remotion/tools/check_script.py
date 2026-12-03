@@ -2,7 +2,7 @@
 
 Checks: required fields; the topic (script "topic", default the slug) is in topics.json; unique, lowercase line ids; 85–130 words; estimated voice length inside config seconds
 (at the 2.4 words/s budget); title ≤ 52 characters with at least one highlighted word; markup balanced; carousel and
-image refer to real lines; numbers spoken as words ("minus three", not "-3") so captions match the voice.
+image and thumbnail refer to real lines (a thumbnail is required); numbers spoken as words ("minus three", not "-3") so captions match the voice.
 """
 import json, os, re, sys
 
@@ -35,8 +35,12 @@ for l in s.get("lines", []):
         if l["text"].count(ch) % 2: p.append(f"line '{l['id']}': unbalanced '{ch}' markup")
     if re.search(r"(?<![\w.])[−-]\d|\d+\s*[a-z]\b|\^|=|×", l["text"]):
         p.append(f"line '{l['id']}': write maths as it's spoken (\"minus three\", \"three i\", \"times\") so the captions match the voice")
-for c in s.get("carousel", []) + ([s["image"]] if s.get("image") else []):
-    if c.get("line") not in ids: p.append(f"carousel/image refers to unknown line '{c.get('line')}'")
+if not s.get("thumbnail"): p.append('missing "thumbnail": {"line": "<id>", "at": 0..1, "plus": s} — the cover / Shorts thumbnail: '
+                                    "hook title over the complete, labelled diagram")
+stills = s.get("carousel", []) + [s[k] for k in ("image", "thumbnail", "thumbnail_alt") if s.get(k)]
+for c in stills:
+    if c.get("line") not in ids: p.append(f"carousel/image/thumbnail refers to unknown line '{c.get('line')}'")
+    if not 0 <= c.get("at", 0.95) <= 1: p.append(f"still on line '{c.get('line')}': at must be 0..1 (how far through the line)")
 if s.get("carousel") and not 5 <= len(s["carousel"]) + 1 <= 10: p.append("carousel: 5–10 slides including the end card")
 if p:
     print("SCRIPT CHECK FAILED"); [print("  - " + x) for x in p]; sys.exit(1)

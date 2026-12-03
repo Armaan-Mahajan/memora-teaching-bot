@@ -4,7 +4,18 @@ import React, { useMemo } from 'react';
 import { AbsoluteFill, Audio, Img, Sequence, getInputProps, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { BAND, C, FONT, GRAD, SAFE, TYPE } from './tokens';
 import { enter, easeOut } from './motion';
-import type { StillProps, Vo, Word } from './types';
+import type { StillProps, Vo, Window, Word } from './types';
+
+// Shell animation timings, in one place: the components below use them, and shellWindows() reports them to the still
+// tools so no carousel slide, image or thumbnail lands mid-change.
+export const TITLE_SWAP = 0.35;        // the hook title cross-fades to the answer over this long after `reveal.at`
+export const END_FADE = 0.4;           // the stage fades out over this long before `endAt`
+export const END_CARD_IN = 0.8;        // the end card's logo, line and address finish arriving this long after `endAt`
+/** Cover/thumbnail title centre (y): inside Instagram's 3:4 grid crop of the 9:16 frame (y 240…1680). */
+export const THUMB_TITLE_Y = 330;
+export const shellWindows = (revealAt: number | null, endAt: number): Window[] => [
+  ...(revealAt === null ? [] : [{ kind: 'title' as const, from: revealAt - 0.05, to: revealAt + TITLE_SWAP + 0.05 }]),
+  { kind: 'end', from: endAt - END_FADE - 0.05, to: endAt + END_CARD_IN + 0.05 }];
 
 const HL: Record<NonNullable<Word['hl']>, string> = { accent: C.amber, brand: C.violetL, wrong: C.red };
 
@@ -16,10 +27,12 @@ export const parseMarkup = (s: string): { t: string; hl?: Word['hl'] }[] => {
 const Marked: React.FC<{ s: string }> = ({ s }) => <>{parseMarkup(s).map((p, i) => <span key={i} style={{ color: p.hl ? HL[p.hl] : undefined }}>{p.t}</span>)}</>;
 
 /** The hook question, held at the top for the whole reel; `reveal` swaps in the answer/name at the end. */
-export const Title: React.FC<{ text: string; reveal?: { at: number; text: string } }> = ({ text, reveal }) => {
-  const t = useCurrentFrame() / useVideoConfig().fps;
-  const swap = reveal ? easeOut((t - reveal.at) / 0.35) : 0;
-  const style: React.CSSProperties = { position: 'absolute', left: SAFE.left, right: SAFE.left, top: BAND.title, textAlign: 'center',
+export const Title: React.FC<{ text: string; reveal?: { at: number; text: string } }> = ({ text, reveal: revealProp }) => {
+  let reveal = revealProp;
+  const t = useCurrentFrame() / useVideoConfig().fps; const thumb = !!(getInputProps() as StillProps).thumb;
+  if (thumb) reveal = undefined;                                   // a cover never gives the answer away
+  const swap = reveal ? easeOut((t - reveal.at) / TITLE_SWAP) : 0;
+  const style: React.CSSProperties = { position: 'absolute', left: SAFE.left, right: SAFE.left, top: thumb ? THUMB_TITLE_Y : BAND.title, textAlign: 'center',
     fontSize: TYPE.title, fontWeight: 800, letterSpacing: -1.5, lineHeight: 1.12, color: C.text, transform: 'translateY(-50%)' };
   return <>
     <div style={{ ...style, opacity: 1 - swap }}><Marked s={text} /></div>
@@ -36,7 +49,8 @@ const phrasesOf = (vo: Vo): Phrase[] => { const out: Phrase[] = [];
 /** One short phrase at a time under the diagram (≤ 4 words), keywords in their highlight color. Readable with the sound off. */
 export const Captions: React.FC<{ vo: Vo; y?: number }> = ({ vo, y = BAND.caption }) => {
   const phrases = useMemo(() => phrasesOf(vo), [vo]); const t = useCurrentFrame() / useVideoConfig().fps;
-  const slide = (getInputProps() as StillProps).slide;
+  const { slide, thumb } = getInputProps() as StillProps;
+  if (thumb) return null;
   if (slide) { const L = vo.lines.find(l => l.id === slide.line); if (!L) throw new Error(`no line "${slide.line}"`);
     return <div style={{ position: 'absolute', top: y, left: SAFE.left, right: SAFE.left, textAlign: 'center', transform: 'translateY(-50%)',
       fontSize: TYPE.caption * 0.8, fontWeight: 800, letterSpacing: -1, lineHeight: 1.15, color: C.text }}>
@@ -55,7 +69,7 @@ export const CornerMark: React.FC<{ until: number }> = ({ until }) => {
 
 /** The closing card: logo, the one line, the site. Starts at `at` (s), lasts to the end of the reel. */
 export const EndCard: React.FC<{ at: number; line?: string }> = ({ at, line = 'Learn it. Then actually remember it.' }) => {
-  const t = useCurrentFrame() / useVideoConfig().fps; if (t < at) return null; const k = enter(t, at, 0.45), k2 = enter(t, at + 0.35, 0.45);
+  const t = useCurrentFrame() / useVideoConfig().fps; if (t < at) return null; const k = enter(t, at, 0.45), k2 = enter(t, at + END_CARD_IN - 0.45, 0.45);
   return <AbsoluteFill style={{ background: `rgba(0,0,0,${0.92 * k})`, alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 34 }}>
     <div style={{ opacity: k, transform: `scale(${0.9 + 0.1 * k})`, display: 'flex', alignItems: 'center', gap: 26, fontSize: 92, fontWeight: 700, color: C.text, letterSpacing: -2 }}>
       <Img src={staticFile('logo.png')} style={{ width: 112, height: 112 }} />Memora</div>
@@ -70,7 +84,7 @@ export type Sfx = { at: number; kind: 'tick' | 'whoosh' | 'pop' | 'chime'; volum
 export const TeachShell: React.FC<{ vo: Vo; title: string; reveal?: { at: number; text: string }; endAt: number; sfx?: Sfx[]; children: React.ReactNode }> =
   ({ vo, title, reveal, endAt, sfx = [], children }) => {
   const { fps } = useVideoConfig(); const f = useCurrentFrame();
-  const fade = interpolate(f / fps, [endAt - 0.4, endAt], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const fade = interpolate(f / fps, [endAt - END_FADE, endAt], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return <AbsoluteFill style={{ background: C.bg, fontFamily: FONT, color: C.text }}>
     <style>{`@font-face{font-family:Geist;src:url(${staticFile('geist.woff2')}) format('woff2');font-weight:100 900;}`}</style>
     <AbsoluteFill style={{ opacity: fade }}>

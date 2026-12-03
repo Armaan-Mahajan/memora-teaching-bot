@@ -7,7 +7,7 @@
 #   bash reels/plan.sh validate <slug>           script check, compute + claims, voice timing, type-check, lint (seconds)
 #   bash reels/plan.sh voice <slug> "<voice>"    ElevenLabs one take → aligned vo.json (then validates again)
 #   bash reels/plan.sh check <slug>              contact sheet of stills → $WORK/check/<slug>/sheet.jpg (look at it)
-#   bash reels/plan.sh render <slug>             MP4 + loudness + checks, carousel slides and single image → $WORK/out/<slug>/
+#   bash reels/plan.sh render <slug>             MP4 + loudness + checks, carousel, image, thumbnail(s) + 3:4 crop check → $WORK/out/<slug>/
 #   bash reels/plan.sh deliver <slug> <n> [date] named copies for review → $WORK/out/deliver/ (+ manifest.json for teach_sql.py)
 #
 # Temporary failures (network, 429, 5xx) are retried inside the voice step and logged to $WORK/retries.txt.
@@ -67,6 +67,8 @@ case "$PHASE" in
     cd "$RM" && npx remotion render src/index.ts "$SLUG" "$OUT/raw.mp4" --concurrency="$(nproc)" --log=error "${BROWSER_ARG[@]}" 2>&1 | quiet
     python3 tools/finish_render.py "$OUT/raw.mp4" "$D" "$OUT/$SLUG.mp4" && rm -f "$OUT/raw.mp4"
     node tools/stills.mjs "$SLUG" "$OUT" all 2>&1 | quiet
+    [ -f "$OUT/thumbnail.jpg" ] || { echo "no thumbnail rendered (stills failed above?)"; exit 1; }
+    python3 tools/thumb_check.py "$OUT"/thumbnail*.jpg | tee -a "$LOG"
     say "render $SLUG: $OUT" ;;
   deliver)
     # plan.sh deliver <slug> <post no> [date]   → $WORK/out/deliver/<date>-post <n>.mp4 / -image.png / -carousel.jpg|.zip + manifest.json

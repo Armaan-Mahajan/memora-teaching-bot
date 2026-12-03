@@ -26,7 +26,9 @@
   {"line": "speed", "at": 1.0},
   {"line": "name", "at": 1.0},
   {"line": "twist", "at": 1.0, "plus": 0.2},
-  {"line": "taut", "at": 1.0, "plus": 0.3}
+  {"line": "taut", "at": 0.98}
  ],
- "image": {"line": "result", "at": 1.0, "plus": 0.3}
+ "image": {"line": "result", "at": 1.0, "plus": 0.3},
+ "thumbnail": {"line": "result", "at": 1.0, "plus": 0.3},
+ "thumbnail_alt": {"line": "race", "at": 1.0}
 }

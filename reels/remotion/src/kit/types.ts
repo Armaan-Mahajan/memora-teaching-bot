@@ -6,5 +6,9 @@ export type Vo = { source: 'estimate' | 'elevenlabs'; lines: VoLine[]; end: numb
   /** the one-take audio (public/<file>), placed at `at` s; only once the real voice exists */
   audio?: { file: string; at: number }; voice?: string; model?: string };
 /** Input props for still renders (tools/stills.mjs): `slide` shows the whole of a line as the caption instead of the
- *  current 4-word phrase, for carousel slides and single images. */
-export type StillProps = { slide?: { line: string } };
+ *  current 4-word phrase, for carousel slides and single images. `thumb` is the cover / Shorts thumbnail: the hook title
+ *  (never the answer) placed inside Instagram's 3:4 grid crop, no caption. */
+export type StillProps = { slide?: { line: string }; thumb?: boolean };
+/** A span of reel time where the shell is mid-animation (the title swapping to the answer, the stage fading into the end
+ *  card). A still taken inside one catches two states at once, so tools/stills.mjs refuses those frames. */
+export type Window = { kind: 'title' | 'end'; from: number; to: number };

@@ -28,6 +28,7 @@ const t = {
   same: B.word('speed', 'same'), name: B.line('name'), twist: B.line('twist'),
   moment: B.word('taut', 'moment'), close: B.line('close'), balls: B.word('twist', 'balls'),
 };
+export const REVEAL_AT = t.close;           // the title swaps to the answer as the last line starts
 const STAGGER = 0.15, APPEAR = 0.25;                                 // tautochrone balls pop in one after another
 const LEAD = 2 * STAGGER + APPEAR + 0.15;                            // all three fully visible before release
 
@@ -74,7 +75,7 @@ export const Reel: React.FC = () => {
   const pulse = enter(s, t.same, 0.3) * (1 - enter(s, t.name, 0.4));
   const nameIn = enter(s, t.name + 0.2, 0.4) * (1 - enter(s, t.twist, 0.3));
 
-  return <TeachShell vo={vo} title="Which ramp is *fastest*?" reveal={{ at: t.close, text: 'The fastest slide is a *cycloid*' }} endAt={END_AT} sfx={SFX}>
+  return <TeachShell vo={vo} title="Which ramp is *fastest*?" reveal={{ at: REVEAL_AT, text: 'The fastest slide is a *cycloid*' }} endAt={END_AT} sfx={SFX}>
     <AbsoluteFill>
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
         <GlowDefs />

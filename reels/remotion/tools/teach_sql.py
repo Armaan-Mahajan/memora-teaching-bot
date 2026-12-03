@@ -36,7 +36,7 @@ def sent(path):
     for p in m["posts"]:
         rows.append("(" + ", ".join([q(m["date"]), str(int(p["post_no"])), q(p["slug"]), q(p["topic_slug"]), q(p["subject"]),
                     q(p["level"]), q(p["tier"]), q(p["title"]), q(p["reveal"]), q(p["vo_text"]), q(p["voice"]),
-                    "NULL" if p.get("seconds") is None else str(float(p["seconds"])), arr(sorted(p["files"]))]) + ")")
+                    "NULL" if p.get("seconds") is None else str(float(p["seconds"])), arr(sorted(k for k in p["files"] if k in ("reel", "carousel", "image")))]) + ")")
     if not rows: sys.exit("manifest.json lists no posts")
     print("insert into public.teaching_posts (run_date, post_no, slug, topic_slug, subject, level, tier, title, reveal, vo_text, "
           "voice, seconds, delivered)\nvalues\n  " + ",\n  ".join(rows) +

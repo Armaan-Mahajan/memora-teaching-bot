@@ -33,6 +33,11 @@ for name, src in files.items():
 reel = files.get("Reel.tsx", "")
 if not re.search(r"export\s+const\s+Reel\b", reel): problems.append("Reel.tsx: must `export const Reel`")
 if not re.search(r"export\s+const\s+DURATION\b", reel): problems.append("Reel.tsx: must `export const DURATION` (seconds)")
+if not re.search(r"export\s+const\s+END_AT\b", reel) or not re.search(r"endAt=\{END_AT\}", reel):
+    problems.append("Reel.tsx: must `export const END_AT` and pass it as <TeachShell endAt={END_AT}> (the still tools need it)")
+if not re.search(r"export\s+const\s+REVEAL_AT\b", reel): problems.append("Reel.tsx: must `export const REVEAL_AT` (seconds, or null if the title never swaps)")
+if re.search(r"reveal=\{\{", reel) and not re.search(r"reveal=\{\{\s*at:\s*REVEAL_AT\b", reel):
+    problems.append("Reel.tsx: the title reveal must use REVEAL_AT (reveal={{ at: REVEAL_AT, text: … }}) so transitions are known")
 if "<TeachShell" not in reel: problems.append("Reel.tsx: wrap the scene in <TeachShell> (title, captions, mark, end card, voice)")
 if "./data.json" not in reel: problems.append("Reel.tsx: import the computed values from ./data.json (FORMAT.md accuracy contract)")
 if "./vo.json" not in reel or "beats(" not in reel: problems.append("Reel.tsx: key beats to the voice: import ./vo.json and use beats(vo)")

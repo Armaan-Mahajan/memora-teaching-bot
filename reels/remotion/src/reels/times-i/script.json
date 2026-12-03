@@ -84,13 +84,22 @@
   },
   {
    "line": "any",
-   "at": 1.0,
-   "plus": 0.3
+   "at": 0.98
   }
  ],
  "image": {
   "line": "so",
   "at": 1.0,
   "plus": 0.3
+ },
+ "thumbnail": {
+  "line": "so",
+  "at": 1.0,
+  "plus": 0.3
+ },
+ "thumbnail_alt": {
+  "line": "half",
+  "at": 1.0,
+  "plus": 0.4
  }
 }
