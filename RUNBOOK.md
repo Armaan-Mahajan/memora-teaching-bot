@@ -117,8 +117,9 @@ bash ~/tb/reels/plan.sh check <slug>
 - `validate` checks the script, runs compute.py (every claim), the type check and the lint. Fix until it passes.
 - `history.py check` refuses a title or voiceover that repeats an earlier post.
 - `voice` makes one ElevenLabs take of the whole script and aligns every word. The picture follows the real timings
-  with no edits. Voices are in `reels/config.json` (Justin Case, Belle B, Lucan Rock, Lyan). Use a different voice for
-  each post in a run, and the one used least recently in `posts.json`.
+  with no edits. Male voices only: `reels/config.json` has Justin Case (calm, explanatory) and Lucan Rock
+  (energetic). In a run of two, use one of each; otherwise use the one used least recently in `posts.json`. Never add a voice
+  outside the roster.
 - `check` renders a contact sheet. **Read `~/teach-run/check/<slug>/sheet.jpg`** and look for: text overlapping text or
   the diagram, anything outside the frame, a label that names the wrong thing, a beat that lands on the wrong line, an
   empty or confusing frame. Look at single frames in `~/teach-run/check/<slug>/sheet/` when the sheet is too small to judge.
