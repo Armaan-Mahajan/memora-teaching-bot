@@ -49,10 +49,14 @@ export const Arrow: React.FC<{ P: Plane; from?: [number, number]; to: [number, n
     <polygon points={`${x2},${y2} ${bx - uy * h * 0.55},${by + ux * h * 0.55} ${bx + uy * h * 0.55},${by - ux * h * 0.55}`} fill={color} />
   </g>; };
 
-/** A glowing dot at a plane value. */
+/** A dot at a plane value: crisp, solid in its color, with a thin dark edge so it reads on top of lines, and a faint
+ *  unblurred halo. (No glow filter: a blurred white dot looks bright and smeared, and hides exactly where the point is.) */
 export const Dot: React.FC<{ P: Plane; at: [number, number]; color?: string; r?: number; opacity?: number }> = ({ P, at, color = C.blueL, r = 14, opacity = 1 }) => {
   const [x, y] = P.p(...at);
-  return <g filter="url(#glow)" opacity={opacity}><circle cx={x} cy={y} r={r} fill="#fff" stroke={color} strokeWidth={6} /></g>; };
+  return <g opacity={opacity}>
+    <circle cx={x} cy={y} r={r + 7} fill={color} opacity={0.18} />
+    <circle cx={x} cy={y} r={r} fill={color} stroke={C.bg} strokeWidth={3} />
+  </g>; };
 
 /** An arc of radius `rad` (plane units) around the origin from angle a0 to a1 (radians, counter-clockwise positive). */
 export const Arc: React.FC<{ P: Plane; rad: number; a0: number; a1: number; color?: string; width?: number; dashed?: boolean; opacity?: number }> = ({ P, rad, a0, a1, color = C.amber, width = 5, dashed, opacity = 1 }) => {
