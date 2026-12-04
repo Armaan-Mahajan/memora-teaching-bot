@@ -101,7 +101,9 @@ Rules (FORMAT.md has the full grammar):
   - Motion: `enter`, `exit`, `move`, `lerp`, `rand(seed)`.
   - Tokens: `C`, `TYPE`, `BAND`, `FONT`.
   - `beats(vo)`.
-  - `TeachShell` adds the title, captions, corner mark, end card, voice and `sfx` (tick, pop, whoosh, chime).
+  - `TeachShell` adds the title, captions, corner mark, end card, voice and `sfx` (tick, pop, whoosh, chime), and the Memora backing
+    track (kit/Music.tsx: ducked under the voice, its last chord on the end card). Never pass `music={false}` or change
+    the track or its levels; if the music seems to fight a reel, say so in the report.
   - You may add files next to `Reel.tsx`. You may not import anything else (the lint lists what's allowed).
 - **Carousel:** 5–9 beats where the picture is complete on its own. The end card is added as the last slide. **Image:**
   the single frame that teaches the idea best.
