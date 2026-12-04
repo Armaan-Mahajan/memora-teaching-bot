@@ -1,0 +1,93 @@
+{
+ "slug": "euler-identity-walk",
+ "topic": "euler-identity-walk",
+ "subject": "Math",
+ "level": "upper",
+ "shape": "picture-first",
+ "title": "Where does *e* to the *iπ* land?",
+ "reveal": "The limit of the walk is *−1*",
+ "lines": [
+  {
+   "id": "start",
+   "text": "Start at *one*. Take four steps."
+  },
+  {
+   "id": "four",
+   "text": "Four steps. You're way out here."
+  },
+  {
+   "id": "ten",
+   "text": "Ten steps instead. *Closer*."
+  },
+  {
+   "id": "hun",
+   "text": "A hundred steps. Then a *thousand*."
+  },
+  {
+   "id": "land",
+   "text": "Now it bends toward a *half circle*, and ends very near *minus one*."
+  },
+  {
+   "id": "step",
+   "text": "Every step multiplies you by one plus _i_ pi over _n_."
+  },
+  {
+   "id": "turn",
+   "text": "Each one turns you a little less than pi over _n_. Add them up, and the total gets closer to *pi*, half a turn."
+  },
+  {
+   "id": "stretch",
+   "text": "Each one stretches you a little too. With a thousand steps, you're about half a percent too far from the centre, and that shrinks as you add steps."
+  },
+  {
+   "id": "close",
+   "text": "With more and more steps, that walk becomes _e_ to the _i_ pi. It ends on *minus one*."
+  }
+ ],
+ "carousel": [
+  {
+   "line": "start",
+   "at": 1.0
+  },
+  {
+   "line": "four",
+   "at": 1.0
+  },
+  {
+   "line": "ten",
+   "at": 1.0
+  },
+  {
+   "line": "hun",
+   "at": 1.0
+  },
+  {
+   "line": "land",
+   "at": 1.0
+  },
+  {
+   "line": "step",
+   "at": 1.0
+  },
+  {
+   "line": "turn",
+   "at": 1.0
+  },
+  {
+   "line": "stretch",
+   "at": 0.98
+  }
+ ],
+ "image": {
+  "line": "stretch",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "turn",
+  "at": 1.0
+ },
+ "thumbnail_alt": {
+  "line": "four",
+  "at": 1.0
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "slug": "projectile-45",
+ "topic": "projectile-45",
+ "subject": "Physics",
+ "level": "both",
+ "shape": "backwards",
+ "title": "Which angle throws *farthest*?",
+ "reveal": "On level ground, *45°* is best",
+ "lines": [
+  {
+   "id": "fact",
+   "text": "Without air, on level ground, a throw at *forty-five degrees* goes the farthest."
+  },
+  {
+   "id": "five",
+   "text": "Here are five throws from the ground, all at the same launch speed."
+  },
+  {
+   "id": "fly",
+   "text": "Let them all fly. Fifteen, thirty, forty-five, sixty, seventy-five."
+  },
+  {
+   "id": "far",
+   "text": "Forty-five lands *farthest*, at forty point eight metres."
+  },
+  {
+   "id": "pairs",
+   "text": "Fifteen and seventy-five land at the same distance. So do thirty and sixty."
+  },
+  {
+   "id": "sum",
+   "text": "Any two angles that add up to *ninety* share a range."
+  },
+  {
+   "id": "range",
+   "text": "The range is launch speed squared, times sine of twice the angle, all divided by _g_."
+  },
+  {
+   "id": "peak",
+   "text": "Sine tops out at one, when its angle is *ninety* degrees. So twice the angle should be ninety."
+  },
+  {
+   "id": "close",
+   "text": "Half of ninety is *forty-five*."
+  }
+ ],
+ "carousel": [
+  {
+   "line": "fact",
+   "at": 1.0
+  },
+  {
+   "line": "five",
+   "at": 1.0
+  },
+  {
+   "line": "fly",
+   "at": 1.0
+  },
+  {
+   "line": "far",
+   "at": 1.0
+  },
+  {
+   "line": "pairs",
+   "at": 1.0
+  },
+  {
+   "line": "sum",
+   "at": 1.0
+  },
+  {
+   "line": "range",
+   "at": 1.0
+  },
+  {
+   "line": "peak",
+   "at": 0.98
+  }
+ ],
+ "image": {
+  "line": "pairs",
+  "at": 1.0
+ },
+ "thumbnail": {
+  "line": "pairs",
+  "at": 1.0
+ },
+ "thumbnail_alt": {
+  "line": "fly",
+  "at": 0.3
+ }
+}
