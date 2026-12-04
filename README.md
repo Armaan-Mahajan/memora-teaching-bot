@@ -45,8 +45,8 @@ compute.py  ──► asserts every claim ────────────�
    statement in the voice. Physics is simulated (RK4) and checked against closed forms or an independent method.
 3. **Voice** (`vo.json`): one ElevenLabs take of the whole script, with every word aligned. Captions are word-timed and
    scene beats are keyed to words, so the picture follows the real voice with no edits.
-4. **Scene** (`Reel.tsx`): draws the diagram only. `TeachShell` adds the title, captions, corner mark, end card, voice and
-   sound effects. No music bed (RESEARCH.md §6).
+4. **Scene** (`Reel.tsx`): draws the diagram only. `TeachShell` adds the title, captions, corner mark, end card, voice,
+   sound effects and the Memora backing track (`kit/Music.tsx`, RESEARCH.md §6).
 5. **Check and export**: a contact sheet to look at, the MP4 (checked, −15 LUFS), carousel slides cropped to 1080×1350,
    the single image, and the thumbnail: the Instagram cover and YouTube Shorts thumbnail. Approved reels go out on both
    platforms (FORMAT.md, Platforms).

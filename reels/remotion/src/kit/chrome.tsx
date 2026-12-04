@@ -5,6 +5,7 @@ import { AbsoluteFill, Audio, Img, Sequence, getInputProps, interpolate, staticF
 import { BAND, C, FONT, GRAD, SAFE, TYPE } from './tokens';
 import { enter, easeOut } from './motion';
 import type { StillProps, Vo, Window, Word } from './types';
+import { MusicBed } from './Music';
 
 // Shell animation timings, in one place: the components below use them, and shellWindows() reports them to the still
 // tools so no carousel slide, image or thumbnail lands mid-change.
@@ -79,10 +80,11 @@ export const EndCard: React.FC<{ at: number; line?: string }> = ({ at, line = 'L
 
 /** Outer wrapper for every teaching reel: black ground, Geist, title, diagram (children), captions, corner mark, end card,
  *  the one-take voiceover once it exists (vo.audio), and optional synthesized sound effects (public/audio/<kind>.wav).
- *  `endAt` = when the end card starts (s). No music bed by default (RESEARCH.md §6). */
+ *  `endAt` = when the end card starts (s). The Memora backing track plays under everything (kit/Music.tsx), ducked under the
+ *  voice, its final chord landing on the end card; music={false} leaves it out (only for a reel whose own sound must stand alone). */
 export type Sfx = { at: number; kind: 'tick' | 'whoosh' | 'pop' | 'chime'; volume?: number };
-export const TeachShell: React.FC<{ vo: Vo; title: string; reveal?: { at: number; text: string }; endAt: number; sfx?: Sfx[]; children: React.ReactNode }> =
-  ({ vo, title, reveal, endAt, sfx = [], children }) => {
+export const TeachShell: React.FC<{ vo: Vo; title: string; reveal?: { at: number; text: string }; endAt: number; sfx?: Sfx[]; music?: boolean; children: React.ReactNode }> =
+  ({ vo, title, reveal, endAt, sfx = [], music = true, children }) => {
   const { fps } = useVideoConfig(); const f = useCurrentFrame();
   const fade = interpolate(f / fps, [endAt - END_FADE, endAt], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return <AbsoluteFill style={{ background: C.bg, fontFamily: FONT, color: C.text }}>
@@ -95,6 +97,7 @@ export const TeachShell: React.FC<{ vo: Vo; title: string; reveal?: { at: number
     <CornerMark until={endAt} />
     <EndCard at={endAt} />
     {vo.audio && <Sequence from={Math.round(vo.audio.at * fps)}><Audio src={staticFile(vo.audio.file)} /></Sequence>}
+    {music && <MusicBed lines={vo.lines} anchor={endAt} />}
     {sfx.map((x, i) => <Sequence key={'sfx' + i} from={Math.round(x.at * fps)} durationInFrames={Math.round(1.5 * fps)}>
       <Audio src={staticFile(`audio/${x.kind}.wav`)} volume={x.volume ?? 0.25} /></Sequence>)}
   </AbsoluteFill>; };

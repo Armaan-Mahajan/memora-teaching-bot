@@ -24,7 +24,7 @@ The two examples that started this project ([Aristotle's wheel](https://www.yout
 - **Structure:** claim or question (0–3 s) → simplest case → the twist ("But the smaller wheel hasn't changed size. So where did that extra distance come from?") → the reveal shown visually → the name of the thing as the last words. No outro, no CTA, no face.
 - **2D and 3D.** The wheel and prime videos are flat neon line art. The pegboard and Möbius videos are lit 3D (tilted board, glowing spheres, a twisting strip) with bloom.
 - **News pegs.** Two of five are hooked to very recent results: the no-three-in-line record from October 2026, and the Lean-verified Riemann hypothesis proof from 20–21 November 2026, which [the Lean community blog](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) confirms.
-- **Background music under the voice** (the auto-captions show `[music]`). We are deliberately not using it (section 6).
+- **Background music under the voice** (the auto-captions show `[music]`). We use our own track, not theirs (section 6).
 
 We can't see their tools. The look (SVG-style strokes with glow, and three.js-style lit 3D with bloom) and the volume (21 polished Shorts in about three weeks) are consistent with an automated, code-rendered pipeline plus AI voice. Treat that as an inference, not a fact.
 
@@ -91,11 +91,19 @@ The test also caught a real failure mode. A TeX string typed as a plain JS strin
 
 ## 6. Music
 
-We are not using the reference channel's bed. Options, in order:
+We are not using the reference channel's bed. Since 2026-12-04 every teaching and outreach reel uses one track of our own:
+**"Derivative"** (`reels/remotion/public/music/derivative.mp3`; the same file in memora-outreach-bot). It was generated with
+ElevenLabs Music: 2:37, 74 BPM, E minor, beatless late-night neo-soul with Rhodes, vibraphone and guitar. It's one steady
+groove (loudness range 3 LU), so any 40–60 s of it works under a reel.
 
-1. **Voice + synthesized sound effects only** (default). Clean, no licensing question; several top Shorts above are voice-only.
-2. **ElevenLabs Music** beds, generated once per mood and committed. ElevenLabs says the Music API is trained on licensed data and [cleared for commercial use](https://elevenlabs.io/eleven-music-model-specific-terms) on paid self-serve plans: "all online and offline commercial use permitted, except film, TV, radio, & Studio Games". Social media is online use. The free tier isn't cleared. Attribution rules depend on the plan; check the [music terms](https://elevenlabs.io/music-terms) before posting.
-3. The outreach bot's `synth_audio.py` placeholder bed (synthesized, no licensing question) as a fallback.
+`kit/Music.tsx` places it: the track's last chord (142.84 s into the file) lands on the end card, so every reel ends on
+the same chord, which works as a sonic logo. It plays about 20 dB under the voice while it speaks and about 13 dB under it in the gaps.
+Outreach runs about 2 dB louder. `TeachShell music={false}` leaves it out.
+
+Licensing: ElevenLabs says its music is [cleared for commercial use](https://elevenlabs.io/eleven-music-model-specific-terms)
+on paid self-serve plans ("all online and offline commercial use permitted, except film, TV, radio, & Studio Games"); social
+media is online use. The free tier isn't cleared, so the account that generated the track must be on a paid plan. Check the
+[music terms](https://elevenlabs.io/music-terms) for attribution rules.
 
 ## 7. Accuracy
 
