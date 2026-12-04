@@ -92,18 +92,21 @@ The test also caught a real failure mode. A TeX string typed as a plain JS strin
 ## 6. Music
 
 We are not using the reference channel's bed. Since 2026-12-04 every teaching and outreach reel uses one track of our own:
-**"Derivative"** (`reels/remotion/public/music/derivative.mp3`; the same file in memora-outreach-bot). It was generated with
+**"Second Derivative"** (`reels/remotion/public/music/second-derivative.mp3`; the same file in memora-outreach-bot). It was generated with
 ElevenLabs Music: 2:37, 74 BPM, E minor, beatless late-night neo-soul with Rhodes, vibraphone and guitar. It's one steady
-groove (loudness range 3 LU), so any 40–60 s of it works under a reel.
+groove (loudness range 4.7 LU), so any 40–60 s of it works under a reel.
 
-`kit/Music.tsx` places it: the track's last chord (142.84 s into the file) lands on the end card, so every reel ends on
+`kit/Music.tsx` places it: the track's last chord (an Em at 142.77 s into the file) lands on the end card, so every reel ends on
 the same chord, which works as a sonic logo. It plays about 20 dB under the voice while it speaks and about 13 dB under it in the gaps.
 Outreach runs about 2 dB louder. `TeachShell music={false}` leaves it out.
 
 Licensing: ElevenLabs says its music is [cleared for commercial use](https://elevenlabs.io/eleven-music-model-specific-terms)
 on paid self-serve plans ("all online and offline commercial use permitted, except film, TV, radio, & Studio Games"); social
-media is online use. The free tier isn't cleared, so the account that generated the track must be on a paid plan. Check the
-[music terms](https://elevenlabs.io/music-terms) for attribution rules.
+media is online use. The free tier isn't cleared; this track was made on Starter (paid, no attribution required; its rights
+stay with the track if the plan changes). Starter is listed "For Individual Use Only", so move to a business plan if Memora
+posts as a company. The [music terms](https://elevenlabs.io/music-terms) (§2.1) bar prompts that name real artists, songs,
+albums or labels. The prompt describes the sound instead (tempo, key, chords, instruments, mix), so a replacement track must
+be generated the same way. A first version, "Derivative", was dropped because its prompt named reference songs.
 
 ## 7. Accuracy
 
