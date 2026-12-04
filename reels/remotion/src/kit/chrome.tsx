@@ -49,8 +49,8 @@ const phrasesOf = (vo: Vo): Phrase[] => { const out: Phrase[] = [];
 /** One short phrase at a time under the diagram (≤ 4 words), keywords in their highlight color. Readable with the sound off. */
 export const Captions: React.FC<{ vo: Vo; y?: number }> = ({ vo, y = BAND.caption }) => {
   const phrases = useMemo(() => phrasesOf(vo), [vo]); const t = useCurrentFrame() / useVideoConfig().fps;
-  const { slide, thumb } = getInputProps() as StillProps;
-  if (thumb) return null;
+  const { slide, thumb, nocap } = getInputProps() as StillProps;
+  if (thumb || nocap) return null;
   if (slide) { const L = vo.lines.find(l => l.id === slide.line); if (!L) throw new Error(`no line "${slide.line}"`);
     return <div style={{ position: 'absolute', top: y, left: SAFE.left, right: SAFE.left, textAlign: 'center', transform: 'translateY(-50%)',
       fontSize: TYPE.caption * 0.8, fontWeight: 800, letterSpacing: -1, lineHeight: 1.15, color: C.text }}>

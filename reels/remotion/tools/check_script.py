@@ -45,6 +45,12 @@ stills = s.get("carousel", []) + [s[k] for k in ("image", "thumbnail", "thumbnai
 for c in stills:
     if c.get("line") not in ids: p.append(f"carousel/image/thumbnail refers to unknown line '{c.get('line')}'")
     if not 0 <= c.get("at", 0.95) <= 1: p.append(f"still on line '{c.get('line')}': at must be 0..1 (how far through the line)")
+# a carousel / image slide shows its WHOLE line as the caption, centred on the caption band: past ~2 lines it grows up
+# into the stage (caption_check.py then fails the slide after the voice take is paid for), so catch it here
+for c in s.get("carousel", []) + ([s["image"]] if s.get("image") else []):
+    L = next((l for l in s.get("lines", []) if l.get("id") == c.get("line")), None)
+    if L and len(re.sub(r"[*_~]", "", L["text"])) > 72:
+        p.append(f"line '{L['id']}' is a carousel/image slide: {len(re.sub(r'[*_~]', '', L['text']))} characters, max 72 (its whole-line caption must stay at 2 lines)")
 if s.get("carousel") and not 5 <= len(s["carousel"]) + 1 <= 10: p.append("carousel: 5–10 slides including the end card")
 # shape (FORMAT.md "Shapes"): the ones with a visible signature are checked here; history.py check holds it to the assignment
 shape, L = s.get("shape"), [re.sub(r"[*_~]", "", l.get("text", "")) for l in s.get("lines", [])]

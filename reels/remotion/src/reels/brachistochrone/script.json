@@ -14,7 +14,7 @@
   {"id": "watch", "text": "The dive hits top speed first, but it's falling, not moving forward."},
   {"id": "result", "text": "The winner is this curve, a *cycloid*. The shortest path comes ~last~."},
   {"id": "speed", "text": "All three end at the *same speed*."},
-  {"id": "name", "text": "Johann Bernoulli posed this in sixteen ninety-six. He called the curve the *brachistochrone*. That's Greek for shortest time."},
+  {"id": "name", "text": "Bernoulli posed this in sixteen ninety-six. It's the *brachistochrone*."},
   {"id": "twist", "text": "Okay, weirder. Drop balls from anywhere on the cycloid."},
   {"id": "taut", "text": "They all reach the bottom at the same *moment*."},
   {"id": "close", "text": "The fastest slide is a *cycloid*."}

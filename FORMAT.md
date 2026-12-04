@@ -123,6 +123,6 @@ refuses such frames.
 ## Formats from the same code
 
 - **Reel:** the composition.
-- **Carousel (7–10 slides):** stills of the same scene at its beats, one idea per slide; the cover is the hook title over the first diagram; the last slide is the end card.
+- **Carousel (7–10 slides):** stills of the same scene at its beats, one idea per slide; the cover is the hook title over the first diagram; the last slide is the end card. A slide's caption is its **whole line**, so a line used for a slide (or the image) is at most **72 characters** (two caption lines); longer, and it grows up into the diagram. `check_script.py` and `caption_check.py` enforce this.
 - **Single image:** one still, typically a proof without words or the final frame.
 - **Thumbnail:** the cover and Shorts thumbnail (see Platforms).

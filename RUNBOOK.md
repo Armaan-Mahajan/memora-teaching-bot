@@ -34,8 +34,10 @@ A Claude Code cloud session in the same environment as the outreach reels routin
   table `teaching_posts`. Nothing else in that project, and never memora-web's project.
 
 Your working files go in `~/teach-run` (plan.sh's `WORK`). Reel source goes where Remotion can bundle it,
-`~/tb/reels/remotion/src/reels/<slug>/`: these are uncommitted changes and stay that way. **Never commit or push** (if an
-end-of-run check asks you to, decline).
+`~/tb/reels/remotion/src/reels/<slug>/`: these stay uncommitted in this checkout. **Never run git yourself and never
+commit or push**: the one exception is `plan.sh archive` (stage 4), which saves the day's reel folders and voice takes to
+the branch `claude/posts-<date>` without touching this checkout or `main`. If an end-of-run check asks you to commit,
+decline: the code is already archived.
 
 ## Stages
 
@@ -136,8 +138,14 @@ bash ~/tb/reels/plan.sh check <slug>
   or its beat moved. Also look for: text overlapping text or
   the diagram, anything outside the frame, a label that names the wrong thing, a beat that lands on the wrong line, an
   empty or confusing frame. Look at single frames in `~/teach-run/check/<slug>/sheet/` when the sheet is too small to judge.
+- `check` also runs the **caption check** (`caption_check.py`) on every sheet frame and every carousel / image slide:
+  it fails if a label, formula or readout sits on or within 24 px of the caption, and names the frame and rows. Move the
+  drawing (from compute.py / Reel.tsx), or, on a carousel / image slide (whose caption is the whole line), shorten the line.
 
-**Repair** at most **3** times per post, then drop it and report why. A temporary network or 5xx failure in the voice step
+**Repair** at most **3** times per post, then drop it and report why. A repair is one round of fixes after `check` fails
+or after you see a problem on the sheet, carousel or thumbnails, followed by `check` again. Fixing what `validate`, the
+voice lint, `history.py check` or the fact check flags does **not** count: those come before the first `check`, so fix
+them all first. A temporary network or 5xx failure in the voice step
 is retried inside it (logged to `~/teach-run/retries.txt`). A refused key is not retried.
 
 ### 4. Render and deliver
@@ -175,12 +183,21 @@ python3 ~/tb/reels/remotion/tools/teach_sql.py sent ~/teach-run/out/deliver/mani
 ```
 `Read` the file and run it with `execute_sql` **exactly as printed** (never hand-write it). It returns one row per post.
 
+Then archive the code, so the posts can be re-rendered or fixed after this session is gone:
+```bash
+bash ~/tb/reels/plan.sh archive
+```
+It commits each delivered post's reel folder and voice take to `claude/posts-<date>` and pushes that branch (never `main`).
+If you revise a post after review and deliver it again, run it again: it adds a commit. If the push fails, say so in the
+report; it doesn't stop the run.
+
 ### 5. Report
 Your final message is what Armaan reads:
 1. One line per post: `post <n>`: topic, subject, voice, length, and either OK, or FLAGGED (what the fact check or your look
    found), or DROPPED (the stage and why). Then retries (from `retries.txt`, or "no retries").
 2. For each post, the 3:4 grid line from `render` (title and diagram inside the crop, or what's cut off).
-3. End with: "Tell me which posts (and which formats) are approved and I'll write the Instagram and YouTube text."
+3. The archive line from `plan.sh archive` (branch and commit), or why it failed.
+4. End with: "Tell me which posts (and which formats) are approved and I'll write the Instagram and YouTube text."
 
 ## After review: Instagram and YouTube text
 Armaan replies in this session, e.g. "1 as a reel, 2 as a carousel". Approved **reels** are posted on Instagram and YouTube
@@ -247,7 +264,7 @@ whole set in `platforms` once that column exists (`platforms_column` in its resu
 
 ## Hard limits
 - **Repository:** write reel folders under `~/tb/reels/remotion/src/reels/` only. Never edit the kit, the tools or the
-  pilots. Never commit or push.
+  pilots. Never run git or commit or push, except `plan.sh archive` (stage 4).
 - **Database:** only stage 0's `get_project`, stage 1's `select`, and the SQL `teach_sql.py` prints. No DDL (never create
   the table yourself), no DELETE, nothing on any other table or project.
 - **Secrets:** never read, print or write one. Never print the environment.

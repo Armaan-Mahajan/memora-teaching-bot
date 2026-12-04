@@ -1,7 +1,9 @@
 // stills.mjs <slug> <outDir> [sheet|carousel|image|thumbnail|all] — stills from a reel's own scene code.
 //
 //   sheet      one frame 60% of the way through every voiceover line + one in the end card → <out>/sheet/*.jpg and a
-//              contact sheet <out>/sheet.jpg (looked at before anything is delivered)
+//              contact sheet <out>/sheet.jpg (looked at before anything is delivered). Also the caption check pairs:
+//              every sheet frame and every planned carousel / image slide, rendered with and without its caption →
+//              <out>/capcheck/NN-<name>.png + NN-<name>-nocap.png, for tools/caption_check.py (plan.sh check runs it)
 //   carousel   script.json "carousel": [{"line": "<id>", "at": 0..1, "plus": s}] (at = how far through the line, default
 //              0.95; plus = extra seconds, for an animation that finishes after the line does),
 //              each rendered with the WHOLE line as its caption, cropped to Instagram's 1080×1350 → <out>/carousel/NN.png,
@@ -81,6 +83,17 @@ if (mode === 'sheet' || mode === 'all') {
   args.push('-filter_complex', `${scaled}${pads.length ? ';' + pads.join(';') : ''};${inputs}xstack=inputs=${rows * cols}:layout=${layout}`, '-frames:v', '1', path.join(outDir, 'sheet.jpg'));
   execFileSync('ffmpeg', args);
   console.log(`  sheet: ${files.length} frames → ${path.join(outDir, 'sheet.jpg')}`);
+  // caption check pairs (the end card has no caption)
+  const cc = path.join(outDir, 'capcheck'); fs.mkdirSync(cc, { recursive: true });
+  const pairs = vo.lines.map(l => ({ name: `line-${l.id}`, t: l.at + 0.6 * l.dur, props: {} }))
+    .concat((script.carousel ?? []).map((s, i) => ({ name: `carousel-${String(i + 1).padStart(2, '0')}-${s.line}`, t: timeOf(s), props: { slide: { line: s.line } } })))
+    .concat(script.image ? [{ name: `image-${script.image.line}`, t: timeOf(script.image), props: { slide: { line: script.image.line } } }] : []);
+  for (const [i, s] of pairs.entries()) {
+    const base = path.join(cc, `${String(i).padStart(2, '0')}-${s.name}`);
+    await shot(frameAt(s.t), `${base}.png`, s.props);
+    await shot(frameAt(s.t), `${base}-nocap.png`, { ...s.props, nocap: true });
+  }
+  console.log(`  caption check: ${pairs.length} frame pairs → ${cc}`);
 }
 if ((mode === 'carousel' || mode === 'all') && script.carousel) {
   const d = path.join(outDir, 'carousel'); fs.mkdirSync(d, { recursive: true });

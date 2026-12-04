@@ -70,9 +70,11 @@ Tools (`reels/remotion/tools/`):
 - `register_reels.py`: compositions from folders.
 - `stills.mjs`: the contact sheet, carousel, image and thumbnails. It refuses any frame caught mid-transition.
 - `thumb_check.py`: the thumbnail must survive Instagram's 3:4 grid crop.
+- `caption_check.py`: no label, formula or readout on or crowding a caption (sheet frames and every carousel/image slide).
 - `finish_render.py`: render checks and loudness.
 - `deliver.py`: files for review.
 - `history.py`: topic and shape assignment, and the repeat check.
+- `plan.sh archive`: each run's reel folders and voice takes go to a `claude/posts-<date>` branch, so a post can be re-rendered after its session is gone.
 - `voice_lint.py`: refuses the habits that make a script read as LLM-written (FORMAT.md "How it should sound"); used on scripts, captions and YouTube text.
 - `teach_sql.py`: the history SQL, including the per-platform text of approved posts.
 - `yt_meta.py`: checks a reel's YouTube Shorts title, description and tags against the limits.
