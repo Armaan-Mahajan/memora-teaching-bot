@@ -200,12 +200,13 @@ Your final message is what Armaan reads:
 4. End with: "Tell me which posts (and which formats) are approved and I'll write the Instagram and YouTube text."
 
 ## After review: Instagram and YouTube text
-Armaan replies in this session, e.g. "1 as a reel, 2 as a carousel". Approved **reels** are posted on Instagram and YouTube
-Shorts; approved **carousels or images** only on Instagram. FORMAT.md "Platforms" has the limits. Every word on every
+Armaan replies in this session, e.g. "1 as a reel, 2 as a carousel", or "both reels, YouTube only". Approved **reels** go to
+Instagram and YouTube Shorts unless he names one platform; approved **carousels or images** only to Instagram. Write the
+text only for the platforms each post was approved for. FORMAT.md "Platforms" has the limits. Every word on every
 platform follows the content rules: only claims the post itself shows, numbers exactly as compute.py printed them, no user
 counts, no urgency, minor-safe.
 
-**Instagram** (every approved post):
+**Instagram** (every post approved for Instagram):
 - *Cover title* (reels only): the hook title exactly as the reel shows it, markup stripped. The cover image is
   `-thumbnail.jpg` (or the alt, if Armaan prefers no spoiler).
 - *Caption:* 2–4 short paragraphs in a curious, peer-to-peer voice: what you just saw, why it's surprising, one line that
@@ -213,7 +214,7 @@ counts, no urgency, minor-safe.
 - *Hashtags:* exactly 5. Four are tied to the content (one subject-specific, one study-culture, one broader), plus
   `#memora` last.
 
-**YouTube Shorts** (approved reels only):
+**YouTube Shorts** (reels approved for YouTube):
 - *Title:* ≤ 100 characters including hashtags; specific and true. It ends with 2–3 hashtags: `#shorts` plus 1–2 tied
   to the content (one subject, e.g. `#physics`, and one topic, e.g. `#brachistochrone`). The hashtags go after the
   text, never in the middle.
@@ -249,14 +250,16 @@ Reply in the chat, not as a file. For each approved post, a one-line heading wit
 
 Each block holds exactly what gets pasted: no headings, quotes or notes inside it.
 
-Then record the verdict. Write `~/teach-run/verdict.json`; every post sent today is either approved or rejected:
+Then record the verdict. Write `~/teach-run/verdict.json`; every post sent today is either approved or rejected. `platforms` is optional (default: Instagram, plus YouTube for a reel):
 ```json
 {"approved": [
    {"post_no": 1, "posted_as": ["reel"],
     "instagram": {"cover_title": "…", "caption": "…", "hashtags": ["#…", "#…", "#…", "#…", "#memora"]},
     "youtube":   {"title": "…", "description": "…", "hashtags": ["#…", "#…", "#memora"], "tags": ["…", "memora"]}},
-   {"post_no": 2, "posted_as": ["carousel"], "instagram": {"caption": "…", "hashtags": ["#…", "#…", "#…", "#…", "#memora"]}}],
- "rejected": [3]}
+   {"post_no": 2, "posted_as": ["carousel"], "instagram": {"caption": "…", "hashtags": ["#…", "#…", "#…", "#…", "#memora"]}},
+   {"post_no": 3, "posted_as": ["reel"], "platforms": ["youtube"],
+    "youtube": {"title": "…", "description": "…", "hashtags": ["#…", "#…", "#memora"], "tags": ["…", "memora"]}}],
+ "rejected": [4]}
 ```
 Run `python3 ~/tb/reels/remotion/tools/teach_sql.py verdict <date> ~/teach-run/verdict.json`, `Read` the output and run
 it with `execute_sql` exactly as printed. It stores the Instagram caption and hashtags in their usual columns, and the

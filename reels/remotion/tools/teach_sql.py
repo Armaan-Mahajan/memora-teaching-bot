@@ -61,19 +61,25 @@ def verdict(date, path):
     for a in v.get("approved", []):
         n = int(a["post_no"]); pa = a.get("posted_as") or []
         if not pa or any(x not in ("reel", "carousel", "image") for x in pa): sys.exit(f"post {n}: posted_as ⊆ reel/carousel/image")
+        # where it goes: "platforms" (default: Instagram, plus YouTube Shorts for a reel). YouTube takes reels only.
+        on = a.get("platforms") or (["instagram", "youtube"] if "reel" in pa else ["instagram"])
+        if not on or any(x not in ("instagram", "youtube") for x in on): sys.exit(f"post {n}: platforms ⊆ instagram/youtube")
+        if "youtube" in on and "reel" not in pa: sys.exit(f"post {n}: YouTube Shorts takes reels only (posted_as has no reel)")
+        platforms = {}
         ig = a.get("instagram") or {"caption": a.get("caption"), "hashtags": a.get("hashtags")}   # older verdicts: top level
-        tags = ig.get("hashtags") or []
-        if len(tags) != 5 or tags[-1].lower() != "#memora": sys.exit(f"post {n}: Instagram needs exactly 5 hashtags, the last #memora")
-        if not (ig.get("caption") or "").strip(): sys.exit(f"post {n}: Instagram caption missing")
-        platforms = {"instagram": {k: ig.get(k) for k in ("cover_title", "caption", "hashtags") if ig.get(k) is not None}}
-        if "reel" in pa:
+        tags = (ig.get("hashtags") or []) if "instagram" in on else []
+        if "instagram" in on:
+            if len(tags) != 5 or tags[-1].lower() != "#memora": sys.exit(f"post {n}: Instagram needs exactly 5 hashtags, the last #memora")
+            if not (ig.get("caption") or "").strip(): sys.exit(f"post {n}: Instagram caption missing")
+            if "reel" in pa and not (ig.get("cover_title") or "").strip(): sys.exit(f"post {n}: a reel on Instagram needs the cover_title")
+            platforms["instagram"] = {k: ig.get(k) for k in ("cover_title", "caption", "hashtags") if ig.get(k) is not None}
+        if "youtube" in on:
             yt = a.get("youtube") or {}
-            if not (ig.get("cover_title") or "").strip(): sys.exit(f"post {n}: a reel needs the Instagram cover_title")
             for k in ("title", "description", "hashtags", "tags"):
                 if not yt.get(k): sys.exit(f"post {n}: a reel needs youtube.{k} (run yt_meta.py on it first)")
             if len(yt["hashtags"]) != 3 or yt["hashtags"][-1].lower() != "#memora": sys.exit(f"post {n}: YouTube description needs 3 hashtags, the last #memora")
             platforms["youtube"] = {k: yt[k] for k in ("title", "description", "hashtags", "tags")}
-        out.append(f"update public.teaching_posts set status = 'approved', posted_as = {arr(pa)}, caption = {q(ig['caption'])}, "
+        out.append(f"update public.teaching_posts set status = 'approved', posted_as = {arr(pa)}, caption = {q(ig.get('caption') if 'instagram' in on else None)}, "
                    f"hashtags = {arr(tags)}, decided_at = now() where run_date = {q(date)} and post_no = {n};")
         # platforms: only once the proposed column exists. PL/pgSQL plans a statement when it first runs, so the update
         # inside the IF never touches a missing column.
