@@ -45,8 +45,15 @@ if "./vo.json" not in reel or "beats(" not in reel: problems.append("Reel.tsx: k
 for name, src in files.items():
     for m in re.finditer(r"<Label[^>]*\bat=\{\[\s*-?[\d.]+\s*,\s*-?[\d.]+\s*\]\}[^>]*>\s*[^<{]*[A-Za-z0-9]", src):
         problems.append(f"{name}: a <Label> with a typed position and typed text — print labels from data.json values")
-# content rules (same as the outreach bot)
 script = json.load(open(os.path.join(d, "script.json"))) if os.path.exists(os.path.join(d, "script.json")) else {"lines": []}
+# title / reveal: script.json is the source of truth (captions, thumbnails, history, platform text all read it), so the
+# literal text on <TeachShell title="…" reveal={{ … text: '…' }}> must be the same string
+for what, pat in (("title", r"""<TeachShell\b[^>]*?\btitle=\{?\s*(['"`])((?:(?!\1).)*)\1"""),
+                  ("reveal", r"""reveal=\{\{[^}]*?\btext:\s*(['"`])((?:(?!\1).)*)\1""")):
+    m = re.search(pat, reel, re.S)
+    if m and script.get(what) is not None and m.group(2) != script[what]:
+        problems.append(f'Reel.tsx: the {what} "{m.group(2)}" differs from script.json\'s "{script[what]}" — make them the same text')
+# content rules (same as the outreach bot)
 copy = " ".join(l["text"] for l in script.get("lines", [])) + " " + script.get("title", "") + " " + script.get("reveal", "")
 for pat, why in [(r"\b(only|just)\s+\d+\s+(spots?|left|hours?)\b|\blimited time\b|\bact now\b|\bhurry\b", "manufactured urgency"),
                  (r"\b\d[\d,]*\+?\s+(users|students|learners)\b|\bthousands of (students|users)\b", "user/scale counts are never mentioned"),
