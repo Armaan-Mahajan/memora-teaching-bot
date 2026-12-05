@@ -1,0 +1,105 @@
+{
+ "slug": "compound-interest-e",
+ "topic": "compound-interest-e",
+ "subject": "Math",
+ "level": "upper",
+ "shape": "wrong-guess",
+ "title": "Does paying more often grow it *forever*?",
+ "reveal": "Compounding stalls just below *e*",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Pay interest more often and a year's total grows ~forever~, right?"
+  },
+  {
+   "id": "once",
+   "text": "Pay once, at a hundred percent, and a year later you have two dollars."
+  },
+  {
+   "id": "half",
+   "text": "Twice a year, fifty percent each time, ends at two twenty five."
+  },
+  {
+   "id": "month",
+   "text": "Every month? Two sixty one."
+  },
+  {
+   "id": "day",
+   "text": "Every day? Two seventy one."
+  },
+  {
+   "id": "slow",
+   "text": "Look how slowly it climbs now."
+  },
+  {
+   "id": "million",
+   "text": "A million times a year gets you two point seven one eight."
+  },
+  {
+   "id": "ten",
+   "text": "Ten million times? Still two point seven one eight."
+  },
+  {
+   "id": "wall",
+   "text": "It never crosses this *line*."
+  },
+  {
+   "id": "level",
+   "text": "The line sits at two point seven one eight two eight."
+  },
+  {
+   "id": "name",
+   "text": "That number is called *e*."
+  },
+  {
+   "id": "close",
+   "text": "In one year, the dollar can't climb past *e*."
+  }
+ ],
+ "carousel": [
+  {
+   "line": "hook",
+   "at": 0.98
+  },
+  {
+   "line": "once",
+   "at": 0.98
+  },
+  {
+   "line": "half",
+   "at": 0.98
+  },
+  {
+   "line": "day",
+   "at": 0.98
+  },
+  {
+   "line": "million",
+   "at": 0.98
+  },
+  {
+   "line": "wall",
+   "at": 0.98
+  },
+  {
+   "line": "level",
+   "at": 0.98
+  },
+  {
+   "line": "name",
+   "at": 0.98
+  }
+ ],
+ "image": {
+  "line": "level",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "level",
+  "at": 0.98
+ },
+ "thumbnail_alt": {
+  "line": "ten",
+  "at": 0.98
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "start": {
+  "value": 1.0,
+  "label": "$1"
+ },
+ "bars": [
+  {
+   "n": 1,
+   "nLabel": "1",
+   "value": 2.0,
+   "label": "$2.00"
+  },
+  {
+   "n": 2,
+   "nLabel": "2",
+   "value": 2.25,
+   "label": "$2.25"
+  },
+  {
+   "n": 12,
+   "nLabel": "12",
+   "value": 2.613035290224678,
+   "label": "$2.61"
+  },
+  {
+   "n": 365,
+   "nLabel": "365",
+   "value": 2.714567482021874,
+   "label": "$2.71"
+  },
+  {
+   "n": 1000000,
+   "nLabel": "1M",
+   "value": 2.7182804693193767,
+   "label": "$2.718"
+  },
+  {
+   "n": 10000000,
+   "nLabel": "10M",
+   "value": 2.7182816925449664,
+   "label": "$2.718"
+  }
+ ],
+ "e": {
+  "value": 2.718281828459045,
+  "label": "2.71828…"
+ },
+ "premise": "$1 · 100% interest a year",
+ "claims": [
+  "once a year: (1 + 1/1)^1 = 2 exactly (line 'once')",
+  "twice a year: (3/2)^2 = 9/4 = 2.25 exactly (line 'half')",
+  "every month: 2.61304 rounds to $2.61 (line 'month')",
+  "every day: 2.71457 rounds to $2.71 (line 'day')",
+  "a million times: 2.718280 rounds to 2.718 (line 'million')",
+  "ten million times: 2.7182817 rounds to 2.718 (line 'ten')",
+  "more payments never lowers the amount: the values rise with n",
+  "every bar is below e = 2.7182818285 (the ceiling; line 'wall')",
+  "the climb slows: day to a million adds 0.0037, once to twice adds 0.25 (line 'slow')",
+  "the last bar is within 0.0000005 of e: 0.00000014 (line 'level')",
+  "e to five places is 2.71828 (line 'level')"
+ ]
+}

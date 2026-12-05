@@ -1,0 +1,67 @@
+{
+ "slug": "pendulum-mass",
+ "topic": "pendulum-mass",
+ "subject": "Physics",
+ "level": "younger",
+ "shape": "picture-first",
+ "title": "Does a heavy pendulum swing *slower*?",
+ "reveal": "Swing time doesn't depend on *mass*",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Two pendulums. One is ten times heavier."
+  },
+  {
+   "id": "go",
+   "text": "Let *go*."
+  },
+  {
+   "id": "tog",
+   "text": "They swing in step."
+  },
+  {
+   "id": "again",
+   "text": "Swing after swing, still in step."
+  },
+  {
+   "id": "speeds",
+   "text": "Look at the speeds. The same numbers, on both sides."
+  },
+  {
+   "id": "pull",
+   "text": "The heavy one gets ten times the *pull* from gravity."
+  },
+  {
+   "id": "move",
+   "text": "But it has ten times as much to *move*."
+  },
+  {
+   "id": "cancel",
+   "text": "Ten times the pull on ten times the stuff. The mass cancels."
+  },
+  {
+   "id": "left",
+   "text": "What's left is the string length and gravity."
+  },
+  {
+   "id": "time",
+   "text": "For small swings, one swing there and back takes about two seconds."
+  },
+  {
+   "id": "close",
+   "text": "Mass drops out. The *length* and gravity set the swing time."
+  }
+ ],
+ "image": {
+  "line": "time",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "time",
+  "at": 0.98
+ },
+ "thumbnail_alt": {
+  "line": "hook",
+  "at": 0.98
+ }
+}
