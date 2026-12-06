@@ -63,15 +63,17 @@ When it flags a line, rewrite the line the way you'd say it; don't swap in a syn
 
 ### Attitude
 
-A bit cynical: the student who has heard "it's obvious" from one textbook too many, and is quietly delighted when the maths
-or physics refuses to behave. Dry and deadpan, never gushing. Aim it at how the topic usually gets taught (the formula
+Properly cynical: the student who has heard "it's obvious" from one textbook too many, and is quietly delighted when the
+maths or physics refuses to behave. Dry, deadpan and a little sarcastic, never gushing. Aim it at how the topic usually gets taught (the formula
 with no reason, "it's obvious", the bit the textbook skips) or at the picture being stubborn. A few lines it fits:
 - "Obviously the big wheel. Except no."
 - "They all arrive together. Rude."
 - "Your textbook gives you the formula and leaves."
 - "Same answer, every time. Physics doesn't care what you guessed."
+- "Ah yes, the formula they make you memorise and never explain."
+- "Eight balls, one finish line. Physics being difficult on purpose."
 Limits:
-- **One or two dry lines a script**, at the hook or the twist. The payoff line stays straight: the name or the rule,
+- **Two or three dry lines a script**, around the hook and the twist. The payoff line stays straight: the name or the rule,
   said plainly. Every dry line still narrates the screen.
 - **Cynical about how it's taught, never about the subject**: no "maths is useless", no "you'll never need this". The
   point is that it's better than the textbook let on.
