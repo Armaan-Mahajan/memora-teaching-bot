@@ -4,7 +4,8 @@ this only prints SQL; the routine runs it with its Supabase connector (execute_s
 these statements: titles, voice lines and captions contain apostrophes and symbols, and the quoting here keeps them intact.
 
   teach_sql.py sent <work>/out/deliver/manifest.json
-      after delivery: one row per post (status 'sent'). Re-running for the same date/post number replaces the row.
+      after delivery: one row per post (status 'sent'). Re-running for the same date/post number replaces the row. Also
+      sets shape and timeline (for memora-improvement-bot) once those columns exist; before that they're skipped.
   teach_sql.py verdict <date> <verdict.json>
       after Armaan's review. verdict.json (every post sent that day is either approved or rejected):
         {"approved": [
@@ -54,6 +55,19 @@ def sent(path):
           "reveal = excluded.reveal, vo_text = excluded.vo_text, voice = excluded.voice, seconds = excluded.seconds, "
           "delivered = excluded.delivered, status = 'sent', posted_as = '{}', caption = null, hashtags = '{}', decided_at = null"
           "\nreturning run_date, post_no, slug, status;")
+    for p in m["posts"]:   # shape and timeline: only once their columns exist (supabase/teaching_posts_timeline.sql)
+        for col, val, cast in (("shape", q(p.get("shape"), dollar=True), "text"),
+                               ("timeline", q(json.dumps(p["timeline"], ensure_ascii=False) if p.get("timeline") else None, dollar=True), "jsonb")):
+            print(if_column(col, f"update public.teaching_posts set {col} = $1::{cast} where run_date = $2::date and post_no = $3",
+                            val, q(m["date"]), str(int(p["post_no"]))))
+
+
+def if_column(col, stmt, *args):
+    """Run <stmt> ($1, $2… bound to args) only if teaching_posts.<col> exists. PL/pgSQL plans a statement when it first
+    runs, so the update inside the IF never touches a missing column."""
+    return ("do $tp$ begin if exists (select 1 from information_schema.columns where table_schema = 'public' and "
+            f"table_name = 'teaching_posts' and column_name = '{col}') then execute " + q(stmt, dollar=True) +
+            " using " + ", ".join(args) + "; end if; end $tp$;")
 
 
 def verdict(date, path):

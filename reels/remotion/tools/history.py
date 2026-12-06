@@ -22,6 +22,12 @@ Rules (why each exists):
   - Tiers alternate hook / curriculum the same way: a feed of only paradoxes, or only syllabus, both get old.
   - Shapes rotate by date (SHAPES order, FORMAT.md "Shapes"): each post gets a "shape" and a fallback "shape_alt", never
     the same as another post's today, so the feed doesn't settle into one arc. `check --assignment` holds the script to them.
+  - Steering (steering.json at the repo root, written weekly by memora-improvement-bot from how posted reels performed):
+    a weight per shape, 1 = neutral, clamped to 0.5–2. The rotation is a cycle with each shape in it about 4 × weight
+    times, spread evenly, so a shape weighted 2 comes round about twice as often and none ever drops out. With no file,
+    or every weight 1, the cycle is exactly SHAPES order and the picks are the same as plain rotation.
+  - Feedback (feedback.md at the repo root, same bot, 20 lines at most): adjustments to script writing and scene making,
+    measured on earlier posts. The assignment carries them as "feedback"; read them before writing (RUNBOOK.md).
   - A script fails `check` if its title matches an earlier title (normalised) or its voiceover shares ≥ 60% of its
     word set with an earlier post's (Jaccard): a different angle on a topic is fine, the same video twice is not.
 """
@@ -29,6 +35,32 @@ import argparse, datetime as dt, json, os, re, sys
 
 POSTED_DAYS, SENT_DAYS = 180, 21
 SHAPES = ["puzzle", "build-up", "wrong-guess", "picture-first", "backwards"]   # FORMAT.md "Shapes"
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+STEERING, FEEDBACK = os.path.join(ROOT, "steering.json"), os.path.join(ROOT, "feedback.md")
+W_MIN, W_MAX = 0.5, 2.0
+
+def steering_weights(dim, names, path=STEERING):
+    """{name: weight} for one dimension of steering.json; missing, unreadable or odd values are 1, the rest clamped."""
+    try: raw = (json.load(open(path)).get("weights") or {}).get(dim) or {}
+    except (OSError, ValueError, AttributeError): raw = {}
+    out = {}
+    for n in names:
+        try: w = float(raw.get(n, 1))
+        except (TypeError, ValueError): w = 1.0
+        out[n] = min(W_MAX, max(W_MIN, w)) if w == w else 1.0
+    return out
+
+def shape_cycle(w):
+    """Smooth weighted round-robin: each shape round(4 × weight) times, spread evenly; all weights 1 gives SHAPES × 4."""
+    count = {s: max(1, round(4 * w[s])) for s in SHAPES}; total = sum(count.values()); cur = dict.fromkeys(SHAPES, 0); out = []
+    for _ in range(total):
+        for s in SHAPES: cur[s] += count[s]
+        best = max(SHAPES, key=lambda s: (cur[s], -SHAPES.index(s))); cur[best] -= total; out.append(best)
+    return out
+
+def feedback_lines(path=FEEDBACK):
+    try: return [l.rstrip() for l in open(path, encoding="utf-8") if l.strip() and not l.lstrip().startswith("#")]
+    except OSError: return []
 
 def day(s): return dt.date.fromisoformat(str(s)[:10])
 
@@ -61,11 +93,29 @@ def assign(a):
             or next((t for t in cands if t["subject"] == want_s), None) or (cands[0] if cands else None)
         if not best: break
         picks.append(best)
-    k0 = (today.toordinal() * max(1, a.n)) % len(SHAPES)
+    w = steering_weights("shape", SHAPES); cyc = shape_cycle(w); pos = (today.toordinal() * max(1, a.n)) % len(cyc)
+    def take(avoid):   # next shape round the cycle not in avoid (or, if every shape is, simply the next one)
+        nonlocal pos
+        for j in range(len(cyc)):
+            s = cyc[(pos + j) % len(cyc)]
+            if s not in avoid: pos = (pos + j + 1) % len(cyc); return s
+        s = cyc[pos]; pos = (pos + 1) % len(cyc); return s
+    shapes = []
+    for _ in picks: shapes.append(take(set(shapes)))
+    alts = []
+    for i in range(len(picks)):
+        s = take(set(shapes) | set(alts))
+        alts.append(s if s != shapes[i] else take({shapes[i]}))
     out = [{"n": i + 1, **{k: t[k] for k in ("slug", "subject", "tier", "level", "visual", "formats", "topic", "claim")},
-            "shape": SHAPES[(k0 + i) % len(SHAPES)], "shape_alt": SHAPES[(k0 + i + len(picks)) % len(SHAPES)],
+            "shape": shapes[i], "shape_alt": alts[i],
             **({"seen": t["seen"]} if t.get("seen") else {})} for i, t in enumerate(picks)]
-    print(json.dumps({"date": a.date, "assignments": out}, indent=1, ensure_ascii=False))
+    tilt = {k: v for k, v in w.items() if v != 1}; feedback = feedback_lines()
+    print(json.dumps({"date": a.date, "assignments": out,
+                      "feedback": feedback,                         # read before writing: measured adjustments (RUNBOOK.md)
+                      "steering": {"shape": tilt} if tilt else {}},  # weights other than 1 that shaped today's shapes
+                     indent=1, ensure_ascii=False))
+    if tilt: print("steering: shape " + ", ".join(f"{k} ×{v:g}" for k, v in tilt.items()), file=sys.stderr)
+    if feedback: print(f'feedback.md: {len(feedback)} line(s) in "feedback" — read them before writing', file=sys.stderr)
 
 def words(s): return set(re.findall(r"[a-z']+", s.lower()))
 def norm(s): return re.sub(r"[^a-z0-9]", "", re.sub(r"[*_~]", "", re.sub(r"\[[^\[\]\n]{1,40}\]", " ", s.lower())))

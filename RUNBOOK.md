@@ -69,7 +69,10 @@ restore it in the Supabase dashboard, then run again." Never restore it yourself
    ```
    **Use the assignment as given.** It skips recent topics, alternates Math and Physics, hook and curriculum, and gives each
    post a `shape` (FORMAT.md "Shapes"). Write that shape; use `shape_alt` only if the topic truly can't take it, and say why
-   in the report.
+   in the report. Then read its `feedback` lines (from `feedback.md`): adjustments measured on how earlier posts actually
+   did, kept current weekly by memora-improvement-bot. Apply each one that fits today's posts when you write the script and
+   build the scenes. FORMAT.md's rules and the accuracy contract still win over any of them; if a line clashes with one,
+   follow the rule and say so in the report. Never edit `feedback.md` or `steering.json` (the shape weights) yourself.
 3. For each assigned topic, choose the folder:
    - If `src/reels/<topic>/` already exists (a pilot) and `posts.json` has no row for that topic, **use it as is**: skip
      stage 2 and go to stage 3 with that slug.
