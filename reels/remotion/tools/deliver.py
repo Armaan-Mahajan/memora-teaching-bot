@@ -47,7 +47,7 @@ dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=d
 man_path = os.path.join(out, "manifest.json")
 man = json.load(open(man_path)) if os.path.exists(man_path) else {"date": date, "posts": []}
 if man["date"] != date: sys.exit(f"manifest.json is for {man['date']}; clear {out} for a new date")
-strip = lambda v: re.sub(r"[*_~]", "", v or "")
+strip = lambda v: re.sub(r"\s+", " ", re.sub(r"[*_~]", "", re.sub(r"\[[^\[\]\n]{1,40}\]", " ", v or ""))).strip()   # markup and audio tags off
 man["posts"] = [p for p in man["posts"] if p["post_no"] != n] + [{
     "post_no": n, "slug": slug, "topic_slug": topic, "subject": s["subject"], "level": s["level"], "tier": topics[topic]["tier"],
     "title": strip(s["title"]), "reveal": strip(s.get("reveal")), "vo_text": " ".join(strip(l["text"]) for l in s["lines"]),

@@ -68,11 +68,11 @@ def assign(a):
     print(json.dumps({"date": a.date, "assignments": out}, indent=1, ensure_ascii=False))
 
 def words(s): return set(re.findall(r"[a-z']+", s.lower()))
-def norm(s): return re.sub(r"[^a-z0-9]", "", re.sub(r"[*_~]", "", s.lower()))
+def norm(s): return re.sub(r"[^a-z0-9]", "", re.sub(r"[*_~]", "", re.sub(r"\[[^\[\]\n]{1,40}\]", " ", s.lower())))
 
 def check(a):
     s = json.load(open(os.path.join(a.reel_dir, "script.json"))); posts = json.load(open(a.posts))
-    vo = " ".join(re.sub(r"[*_~]", "", l["text"]) for l in s["lines"]); mine = words(vo); bad = []
+    vo = " ".join(re.sub(r"[*_~]", "", re.sub(r"\[[^\[\]\n]{1,40}\]", " ", l["text"])) for l in s["lines"]); mine = words(vo); bad = []   # audio tags aren't words
     for r in posts:
         if r.get("title") and norm(r["title"]) == norm(s["title"]): bad.append(f"title repeats {r.get('slug')} ({r.get('run_date')})")
         if r.get("vo_text"):

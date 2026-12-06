@@ -7,7 +7,7 @@ a "shape" from FORMAT.md with its visible signature; and voice_lint.py (written-
 """
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from voice_lint import lint
+from voice_lint import lint, untag
 from history import SHAPES
 
 d = sys.argv[1].rstrip("/"); p = []
@@ -25,7 +25,7 @@ if len(set(ids)) != len(ids): p.append("line ids must be unique")
 for i in ids:
     if not re.fullmatch(r"[a-z][a-z0-9-]*", i): p.append(f"line id '{i}' must be lowercase letters/digits/hyphens")
 text = " ".join(l.get("text", "") for l in s.get("lines", []))
-words = len(text.split())
+words = len(untag(text).split())          # audio tags ("[deadpan]") are sent to the voice but aren't spoken words
 lo, hi = cfg["seconds"]; wps = cfg["words_per_second_budget"]
 est = words / wps + 0.42 * max(0, len(ids) - 1) * 0.5
 if not 85 <= words <= 130: p.append(f"{words} words; aim for 85–130 (35–50 s spoken)")
@@ -49,11 +49,11 @@ for c in stills:
 # into the stage (caption_check.py then fails the slide after the voice take is paid for), so catch it here
 for c in s.get("carousel", []) + ([s["image"]] if s.get("image") else []):
     L = next((l for l in s.get("lines", []) if l.get("id") == c.get("line")), None)
-    if L and len(re.sub(r"[*_~]", "", L["text"])) > 72:
-        p.append(f"line '{L['id']}' is a carousel/image slide: {len(re.sub(r'[*_~]', '', L['text']))} characters, max 72 (its whole-line caption must stay at 2 lines)")
+    if L and len(untag(re.sub(r"[*_~]", "", L["text"]))) > 72:
+        p.append(f"line '{L['id']}' is a carousel/image slide: {len(untag(re.sub(r'[*_~]', '', L['text'])))} characters, max 72 (its whole-line caption must stay at 2 lines)")
 if s.get("carousel") and not 5 <= len(s["carousel"]) + 1 <= 10: p.append("carousel: 5–10 slides including the end card")
 # shape (FORMAT.md "Shapes"): the ones with a visible signature are checked here; history.py check holds it to the assignment
-shape, L = s.get("shape"), [re.sub(r"[*_~]", "", l.get("text", "")) for l in s.get("lines", [])]
+shape, L = s.get("shape"), [untag(re.sub(r"[*_~]", "", l.get("text", ""))) for l in s.get("lines", [])]
 if shape not in SHAPES: p.append(f"shape must be one of {SHAPES} (today's assignment names it)")
 elif L:
     half = s.get("lines", [])[: max(1, len(L) // 2)]

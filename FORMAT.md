@@ -81,6 +81,15 @@ Limits:
 - **Jokes don't make claims.** The accuracy contract covers every line, dry ones included: no invented history, numbers
   or "nobody knows this".
 
+**Delivery tags.** The voice model (eleven_v4) takes audio tags in square brackets, so the dry lines can be *said* dry:
+put one tag at the start of the line it colours, e.g. `[deadpan] They all arrive together. Rude.`. Allowed: `[deadpan]`,
+`[dry]`, `[flat]`, `[sarcastic]`, `[unimpressed]`, `[matter-of-fact]`, `[sighs]`, `[pause]`, `[short pause]`,
+`[quietly]`, `[under breath]`, `[amused]`, `[curious]`, `[surprised]`. At most one per line and four per script, only on
+spoken lines (never the title, reveal, carousel copy or captions), and only where the delivery matters, usually the dry
+lines. Tags are sent to the voice but never shown or counted: captions, timing, word counts and the history drop them.
+`voice_lint` enforces all of this. List the tagged lines in the report so Armaan can check them by ear; if he hears a
+tag read aloud or overacted, drop it and record a new take.
+
 ## Shapes
 
 Every post has a `"shape"` in `script.json`: the arc it takes. `history.py assign` rotates them by date and gives each post

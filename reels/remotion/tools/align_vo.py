@@ -9,16 +9,16 @@ Fails loudly if the alignment doesn't match the script (a changed script needs a
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from vo_lib import LEAD, strip, words_of
+from vo_lib import LEAD, drop_tags, strip, words_of
 
 def main(d):
     script = json.load(open(os.path.join(d, "script.json")))
     take = json.load(open(os.path.join(d, "take.json")))
     al = take["alignment"]
-    chars, starts, ends = al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]
+    chars, starts, ends = drop_tags(al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"])
     text = "".join(chars)
-    expect = " ".join(strip(l["text"]) for l in script["lines"])
-    if text != expect or take["text"] != expect:
+    expect = " ".join(strip(l["text"]) for l in script["lines"])     # audio tags were sent but aren't words (vo_lib.drop_tags)
+    if text != expect or strip(take["text"]) != expect:
         sys.exit("align: take.json was recorded from different text than script.json; record a new take (plan.sh voice)")
     pos, lines = 0, []
     for L in script["lines"]:
