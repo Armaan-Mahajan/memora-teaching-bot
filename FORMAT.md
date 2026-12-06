@@ -61,6 +61,24 @@ LLM-made:
 - even rhythm: six or more sentences all about the same length, or none of 4 words or fewer.
 When it flags a line, rewrite the line the way you'd say it; don't swap in a synonym for the flagged word.
 
+### Attitude
+
+A bit cynical: the student who has heard "it's obvious" from one textbook too many, and is quietly delighted when the maths
+or physics refuses to behave. Dry and deadpan, never gushing. Aim it at how the topic usually gets taught (the formula
+with no reason, "it's obvious", the bit the textbook skips) or at the picture being stubborn. A few lines it fits:
+- "Obviously the big wheel. Except no."
+- "They all arrive together. Rude."
+- "Your textbook gives you the formula and leaves."
+- "Same answer, every time. Physics doesn't care what you guessed."
+Limits:
+- **One or two dry lines a script**, at the hook or the twist. The payoff line stays straight: the name or the rule,
+  said plainly. Every dry line still narrates the screen.
+- **Cynical about how it's taught, never about the subject**: no "maths is useless", no "you'll never need this". The
+  point is that it's better than the textbook let on.
+- **Never at the viewer**, a person, a teacher, a school, an exam board or a curriculum by name. Never mean, no swearing.
+- **Jokes don't make claims.** The accuracy contract covers every line, dry ones included: no invented history, numbers
+  or "nobody knows this".
+
 ## Shapes
 
 Every post has a `"shape"` in `script.json`: the arc it takes. `history.py assign` rotates them by date and gives each post

@@ -211,8 +211,8 @@ counts, no urgency, minor-safe.
 **Instagram** (every post approved for Instagram):
 - *Cover title* (reels only): the hook title exactly as the reel shows it, markup stripped. The cover image is
   `-thumbnail.jpg` (or the alt, if Armaan prefers no spoiler).
-- *Caption:* 2–4 short paragraphs in a curious, peer-to-peer voice: what you just saw, why it's surprising, one line that
-  makes you think. A couple of emoji where a real study account would. End with "Link in bio."
+- *Caption:* 2–4 short paragraphs in a curious, peer-to-peer voice with the script's dry edge (FORMAT.md "Attitude"):
+  what you just saw, why it's surprising, one line that makes you think. A couple of emoji where a real study account would. End with "Link in bio."
 - *Hashtags:* exactly 5. Four are tied to the content (one subject-specific, one study-culture, one broader), plus
   `#memora` last.
 
