@@ -94,8 +94,9 @@ export const TeachShell: React.FC<{ vo: Vo; title: string; reveal?: { at: number
   return <AbsoluteFill style={{ background: C.bg, fontFamily: FONT, color: C.text }}>
     <style>{`@font-face{font-family:Geist;src:url(${staticFile('geist.woff2')}) format('woff2');font-weight:100 900;}`}</style>
     <AbsoluteFill style={{ opacity: fade }}>
-      <Title text={title} reveal={reveal} />
       {children}
+      {/* the title is painted after the scene: on a cover it sits over the top of the stage (THUMB_TITLE_Y) */}
+      <Title text={title} reveal={reveal} />
       <Captions vo={vo} />
     </AbsoluteFill>
     <CornerMark until={endAt} />

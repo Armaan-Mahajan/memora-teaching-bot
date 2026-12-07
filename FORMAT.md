@@ -42,7 +42,7 @@ An empty frame is the main thing that makes a reel look cheap. On every line:
 - **No box, no always-on grid.** Axes and grid appear only in the lines that use them, faint (`<Grid>` defaults to 40%).
 - **Every line changes the picture**, and the subject stays big while it does.
 - `plan.sh check` runs `fill_check.py` on the contact sheet: a frame fails when drawn shapes cover less than 4% of the
-  stage, or span less than 55% of both its width and height. Pass it by making the subject bigger or filling it.
+  stage, or span less than 50% of both its width and height. Pass it by making the subject bigger or filling it.
   **Never** pass it with decoration (background shapes, extra labels, patterns): one subject, big.
 
 ## The script

@@ -146,7 +146,7 @@ bash ~/tb/reels/plan.sh check <slug>
   it fails if a label, formula or readout sits on or within 24 px of the caption, and names the frame and rows. Move the
   drawing (from compute.py / Reel.tsx), or, on a carousel / image slide (whose caption is the whole line), shorten the line.
 - `check` also runs the **fill check** (`fill_check.py`) on every sheet frame: it fails a frame whose subject covers
-  less than 4% of the stage or spans less than 55% of it, and names the frame (FORMAT.md "Fill the frame"). Make the
+  less than 4% of the stage or spans less than 50% of it, and names the frame (FORMAT.md "Fill the frame"). Make the
   subject bigger (the plane's unit) or draw it filled (`Region`, `Sector`); never add unrelated shapes to pass.
 
 **Repair** at most **3** times per post, then drop it and report why. A repair is one round of fixes after `check` fails

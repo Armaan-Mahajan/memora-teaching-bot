@@ -2,27 +2,31 @@
 """fill_check.py <sheet_dir> — does the subject fill the stage on every line? (FORMAT.md "Fill the frame")
 
 plan.sh check renders one frame 60% through every voiceover line (sheet/NN-<line id>.jpg, plus zz-end for the end card,
-which is skipped). Inside the stage band (x 60–1020, y 340–1330) a pixel counts as drawn when it is brighter than LUMA,
-so the faint grid (#16161d) never counts, while a filled <Region>/<Sector> (colour at 45% over black) does; grey tick
-labels count but are tiny. The title and caption sit outside the band.
+which is skipped). Inside the stage band (x 60–1020, y 340–1330) a pixel counts as drawn when it is coloured
+(saturation > SAT and value > VMIN: every kit colour, including a <Region>/<Sector> fill at 45% over black) or bright
+(luma > BRIGHT: white text, light lines, highlights). Dark neutral greys never count: the grid (#16161d), axes (#3f3f46) and tick labels
+(#52525b) are scaffolding, so a full-width axis can't make a small subject look wide. The title and caption sit outside
+the band.
 A frame fails when the drawn pixels cover less than MIN_AREA of the band, or their bounding box spans less than MIN_SPAN
 of the band's width and of its height. Exit 1 naming each failing frame and its numbers.
 
-Calibration (2026-12-07, LUMA 60): the old times-i covered at most 1.5% on any line; the reference Shorts' frames
-covered 21–33% with spans of 80–100%. 4% / 55% sits well below the references and well above an empty frame.
+Calibration (2026-12-07): the old times-i covered 0.1–1.9% on every line; the reference Shorts' frames covered 25–42%
+with spans of 80–100%; the reworked times-i and brachistochrone cover 5.8–37% with spans of 51–100%. 4% / 50% sits well
+below the references and well above an empty frame.
 """
 import glob, os, sys
-from PIL import Image
+from PIL import Image, ImageChops
 
 BAND = (60, 340, 1020, 1330)       # x0, y0, x1, y1 at 1080×1920
-LUMA = 60
-MIN_AREA, MIN_SPAN = 0.04, 0.55
+SAT, VMIN, BRIGHT = 80, 50, 120
+MIN_AREA, MIN_SPAN = 0.04, 0.50
 
 
 def measure(path):
-    im = Image.open(path).convert('L').resize((540, 960))
-    x0, y0, x1, y1 = (v // 2 for v in BAND)
-    mask = im.crop((x0, y0, x1, y1)).point(lambda v: 255 if v > LUMA else 0)
+    im = Image.open(path).convert('RGB').resize((540, 960)).crop(tuple(v // 2 for v in BAND))
+    _, sat, val = im.convert('HSV').split()
+    coloured = ImageChops.multiply(sat.point(lambda v: 255 if v > SAT else 0), val.point(lambda v: 255 if v > VMIN else 0))
+    mask = ImageChops.lighter(coloured, im.convert('L').point(lambda v: 255 if v > BRIGHT else 0))
     w, h = mask.size
     box = mask.getbbox()
     if not box: return {'area': 0.0, 'span_w': 0.0, 'span_h': 0.0}

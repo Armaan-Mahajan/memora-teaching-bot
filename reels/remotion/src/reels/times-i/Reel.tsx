@@ -72,10 +72,15 @@ export const Reel: React.FC = () => {
     <AbsoluteFill>
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
         <GlowDefs />
-        <line x1={P.x(-3.4)} y1={P.cy} x2={P.x(3.4)} y2={P.cy} stroke={C.gridAxis} strokeWidth={4} opacity={enter(s, 0.1, 0.5)} />
+        {/* the number line is the subject of the opening lines: drawn as an object, it settles into an axis once the plane arrives */}
+        <line x1={P.x(-3.2)} y1={P.cy} x2={P.x(3.2)} y2={P.cy} stroke={C.gridAxis} strokeWidth={4} opacity={enter(s, 0.1, 0.5) * planeIn} />
+        <g opacity={enter(s, 0.1, 0.5) * (1 - planeIn)}>
+          <line x1={P.x(-3.2)} y1={P.cy} x2={P.x(3.2)} y2={P.cy} stroke={C.muted} strokeWidth={8} strokeLinecap="round" />
+          {[-3, -2, -1, 0, 1, 2, 3].map(n => <line key={n} x1={P.x(n)} y1={P.cy - 22} x2={P.x(n)} y2={P.cy + 22} stroke={C.muted} strokeWidth={6} strokeLinecap="round" />)}
+        </g>
         <Grid P={P} r={3} reveal={planeIn} axes="both" opacity={0.4 * planeIn} />
         {/* number-line ticks, faded once the plane is up */}
-        {[-3, -2, -1, 0, 1, 2, 3].map(n => <Label key={n} P={P} at={[n, 0]} dy={W * P.unit + 44} size={40} color={C.faint} opacity={enter(s, 0.3 + 0.05 * (n + 3), 0.3) * (1 - 0.75 * planeIn)}>{n < 0 ? `−${-n}` : n}</Label>)}
+        {[-3, -2, -1, 0, 1, 2, 3].map(n => <Label key={n} P={P} at={[n, 0]} dy={W * P.unit + 44} size={40} color={C.muted} opacity={enter(s, 0.3 + 0.05 * (n + 3), 0.3) * (1 - 0.75 * planeIn)}>{n < 0 ? `−${-n}` : n}</Label>)}
         <Sector P={P} rad={r3} a0={0} a1={halfArc} color={C.amber} opacity={halfOut} />
         <Arc P={P} rad={r3} a0={0} a1={halfArc} color={C.amber} opacity={halfOut} />
         {/* "half of a half turn": the half disc split down the middle while the question is asked */}

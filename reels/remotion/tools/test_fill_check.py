@@ -65,3 +65,17 @@ def test_cli_names_failing_frame(tmp_path):
     im, d = frame(); d.ellipse((880, 845, 920, 885), fill='#60a5fa'); save(im, tmp_path, '03-flip.jpg')
     r = run(tmp_path)
     assert r.returncode == 1 and '03-flip' in r.stdout
+
+
+def test_grey_axis_does_not_set_span(tmp_path):
+    # a full-width grey axis (#3f3f46) with grey ticks must not make a small compact subject look wide
+    im, d = frame(); d.line((60, 960, 1020, 960), fill='#3f3f46', width=4)
+    for k in range(7): d.rectangle((150 + 120 * k, 1000, 180 + 120 * k, 1030), fill='#52525b')
+    d.rectangle((436, 760, 644, 968), fill='#fbbf24')
+    assert fc.judge(fc.measure(save(im, tmp_path, 'a.jpg'))) is not None
+
+
+def test_brand_blue_fill_counts(tmp_path):
+    # C.blue (#3b82f6) at the kit's 45% Region fill over black: a big filled subject in the brand ink must pass
+    im, d = frame(); d.pieslice((120, 415, 960, 1255), 180, 360, fill=(27, 59, 111))
+    assert fc.judge(fc.measure(save(im, tmp_path, 'a.jpg'))) is None
