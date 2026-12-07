@@ -15,8 +15,8 @@
 //              before the answer appears (no spoiler).
 //
 // Before rendering anything, in every mode, each planned carousel / image / thumbnail frame is checked against the
-// shell's transition windows (the title swapping to the answer, the fade into the end card; composition props, from
-// kit shellWindows). A frame inside one catches two states at once (e.g. hook and answer titles overlapping), so the
+// shell's transition windows (the title swapping to the answer, the fade into the end card, a flat topic's 3D moment;
+// composition props, from kit shellWindows). A frame inside one catches two states at once (e.g. hook and answer titles overlapping), so the
 // tool stops and names the entry to move. Stills render the whole line as a static caption, so caption phrase changes
 // can't appear in them.
 //

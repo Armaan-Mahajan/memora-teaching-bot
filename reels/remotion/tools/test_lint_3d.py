@@ -31,7 +31,7 @@ def make(tmp, slug, stage='<Stage3D P={P} moment={MOMENT} end={END_AT}>{null}</S
 def lint(d, restore=False):
     env = {**os.environ, 'TOPICS_JSON': str(d.parent / 'topics.json')}
     env.pop('RESTORE', None)
-    if restore: env['RESTORE'] = '1'
+    if restore: env['RESTORE'] = restore if isinstance(restore, str) else '1'
     return subprocess.run([sys.executable, os.path.join(HERE, 'lint_reel.py'), str(d)], capture_output=True, text=True, env=env)
 
 
@@ -83,3 +83,19 @@ def test_repeat_post_on_3d_topic_uses_script_topic(tmp_path):
     d = make(tmp_path, 'solid-one-2', stage='<Stage3D P={P} cam={{ az: 0.3, el: 0.4 }}>{null}</Stage3D>', moment_export='')
     (d / 'script.json').write_text(json.dumps({"title": "T", "topic": "solid-one", "lines": []}))
     r = lint(d); assert r.returncode == 0, r.stdout
+
+
+def test_moment_without_end_fails(tmp_path):
+    # without end={END_AT} the camera's swing isn't clamped to the reel and can run into the end card
+    r = lint(make(tmp_path, 'flat-one', stage='<Stage3D P={P} moment={MOMENT}>{null}</Stage3D>'))
+    assert r.returncode == 1 and 'end={END_AT}' in r.stdout
+
+
+def test_restore_zero_keeps_3d_rules(tmp_path):
+    old = make(tmp_path, 'flat-one', stage='<svg />', moment_export='')
+    assert lint(old, restore='0').returncode == 1
+
+
+def test_useframe_in_a_comment_is_fine(tmp_path):
+    r = lint(make(tmp_path, 'flat-one', extra='\n// the kit never uses useFrame: the camera is a function of the frame\n'))
+    assert r.returncode == 0, r.stdout

@@ -10,7 +10,7 @@ import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { C } from './tokens';
-import { STAGE3D, basis, camAt, momentK } from './cam3d';
+import { STAGE3D, basis, camAt, momentK, momentProblem } from './cam3d';
 import { weldNormals } from './mesh3d';
 import { solidGeometry } from './geo3d';
 import type { Cam, CamSpec, Moment, PlaneLike, V3 } from './cam3d';
@@ -31,6 +31,7 @@ const CamRig: React.FC<{ c: Cam }> = ({ c }) => {
 export const Stage3D: React.FC<{ P: PlaneLike; cam?: CamSpec; moment?: Moment | null; end?: number; glow?: string; children: React.ReactNode }> =
   ({ P, cam = 'flat', moment = null, end = Infinity, glow = GLOW3D, children }) => {
   const t = useCurrentFrame() / useVideoConfig().fps;
+  const bad = momentProblem(moment, end); if (bad) throw new Error(bad);   // stops check/render with the numbers
   const c = camAt(P, cam, t, moment, end);
   return <AbsoluteFill style={{ top: STAGE3D.top, height: STAGE3D.h, bottom: 'auto', filter: glow }}>
     <ThreeCanvas width={STAGE3D.w} height={STAGE3D.h} flat gl={{ antialias: true, alpha: true }}>

@@ -60,9 +60,19 @@ for pat, why in [(r"\b(only|just)\s+\d+\s+(spots?|left|hours?)\b|\blimited time\
                  (r"memora\s*(\.|dot)\s*com|\bwww\.", "never read the address out: it's on the end card"),
                  (r"\bsubscribe\b|\bfollow (us|for)\b|\blink in (the )?bio\b|\bin this video\b|\bsmash\b", "no CTA or filler in the voice (FORMAT.md)")]:
     for m in re.finditer(pat, copy, re.I): problems.append(f'script: "{m.group(0)}" — {why}')
+def stage_tags(src):
+    """each <Stage3D ...> opening tag, whole: braces are tracked, so an arrow function's '>' inside {} doesn't end it"""
+    out = []
+    for m in re.finditer(r"<Stage3D\b", src):
+        depth, i = 0, m.end()
+        while i < len(src) and not (src[i] == ">" and depth == 0):
+            depth += src[i] == "{"; depth -= src[i] == "}"; i += 1
+        out.append(src[m.start():i + 1])
+    return out
+
 # 3D (FORMAT.md "3D"): every reel draws its subject with the kit's 3D layer; a flat topic has exactly one 3D moment.
-# RESTORE=1 (re-rendering a post archived before 3D) skips only these rules.
-if not os.environ.get("RESTORE"):
+# RESTORE=1 (re-rendering a post archived before 3D) skips only these rules; any other value keeps them.
+if os.environ.get("RESTORE") != "1":
     slug = script.get("topic") or os.path.basename(os.path.abspath(d))   # a repeat post (<topic>-<n>) names its topic in script.json
     topics_path = os.environ.get("TOPICS_JSON") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "topics.json")
     try: visual = next((t.get("visual") for t in json.load(open(topics_path))["topics"] if t.get("slug") == slug), None)
@@ -70,13 +80,16 @@ if not os.environ.get("RESTORE"):
     alls = "\n".join(files.values())
     if "<Stage3D" not in reel:
         problems.append("Reel.tsx: draw the subject with the kit's 3D layer (<Stage3D> + Solid/Arrow3D/Tube/Ball/Surface; FORMAT.md \"3D\")")
-    for m in re.finditer(r"\buseFrame\b", alls): problems.append('"useFrame" — the 3D camera and motion are pure functions of the frame (kit Stage3D), never useFrame')
+    code = re.sub(r"/\*.*?\*/|(?<!:)//[^\n]*", "", alls, flags=re.S)   # comments may mention it; code may not
+    for m in re.finditer(r"\buseFrame\b", code): problems.append('"useFrame" — the 3D camera and motion are pure functions of the frame (kit Stage3D), never useFrame')
     if visual != "3d":
         n = len(re.findall(r"\bmoment=\{MOMENT\}", reel))
         if not re.search(r"export\s+const\s+MOMENT\b", reel):
             problems.append(f'Reel.tsx: a flat topic ("{slug}" is {visual or "not in topics.json"}) has one 3D moment: export const MOMENT = {{ at, dur }} (from beats) and pass moment={{MOMENT}} to <Stage3D>')
         elif n != 1:
             problems.append(f"Reel.tsx: pass moment={{MOMENT}} to exactly one <Stage3D> (found {n}): one 3D moment per reel")
+        elif not any("moment={MOMENT}" in tag and "end={END_AT}" in tag for tag in stage_tags(reel)):
+            problems.append("Reel.tsx: the <Stage3D> with moment={MOMENT} also takes end={END_AT}, so the swing is over before the end card")
 
 if problems:
     print("LINT FAILED"); [print("  - " + p) for p in problems]; sys.exit(1)

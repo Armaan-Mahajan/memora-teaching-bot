@@ -67,7 +67,8 @@ Every reel draws its subject as lit 3D objects (kit/three.tsx, on three.js). A r
 - **Never:** 3D as decoration (spinning logos, floating shapes that aren't the subject), a skewed view while a value is
   read off the picture, `useFrame`, clocks or random numbers.
 - Examples: `times-i` and `brachistochrone` (flat + one moment), `mobius-one-side` (a 3D topic).
-- The lint enforces `<Stage3D>`, the one moment for flat topics and the banned imports. Rendering uses Chromium's
+- The lint enforces `<Stage3D>`, the one moment for flat topics (with `end={END_AT}`) and the banned imports. `<Stage3D>`
+  refuses to render a moment that lasts less than 2 s or more than 3 s inside the reel and says by how much. Rendering uses Chromium's
   software GL (`--gl=swangle`): a reel takes about 2.5× as long as a 2D one (~8 min for 50 s).
 
 ## The script

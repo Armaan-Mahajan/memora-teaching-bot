@@ -1,7 +1,7 @@
 // Camera maths for the kit's 3D layer. Run: cd reels/remotion && node --test tools/test_cam3d.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { flatCam, orbitCam, momentK, blendCam, project } from '../src/kit/cam3d.ts';
+import { flatCam, orbitCam, momentK, blendCam, project, momentProblem } from '../src/kit/cam3d.ts';
 
 const plane = (cx, cy, unit) => ({ cx, cy, unit, p: (x, y) => [cx + x * unit, cy - y * unit] });
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol, `${msg}: ${a} vs ${b}`);
@@ -47,4 +47,13 @@ test('orbit at az 0 el 0 looks along -z, centred', () => {
   near(project(c, [0, 0, 0]), [540, 835], 0.01, 'origin at the stage centre');
   const pa = project(c, [0, 0, 1]), pb = project(c, [0, 0, -1]);
   near(pa, [540, 835], 0.01, 'a point toward the camera stays centred'); near(pb, [540, 835], 0.01, 'and one away');
+});
+
+test('a moment must last 2–3 s inside the reel', () => {
+  assert.equal(momentProblem({ at: 40, dur: 2.5 }, 50), null);
+  assert.match(momentProblem({ at: 40, dur: 1.4 }, 50), /1\.40 s/);               // too short
+  assert.match(momentProblem({ at: 49, dur: 2.5 }, 50), /1\.00 s/);               // clamped by END_AT
+  assert.match(momentProblem({ at: 51, dur: 2.5 }, 50), /0\.00 s/);               // starts after the end: no moment at all
+  assert.match(momentProblem({ at: 10, dur: 4 }, 50), /4\.00 s/);                 // too long
+  assert.equal(momentProblem(null, 50), null);                                    // 3D topics have none
 });

@@ -46,6 +46,14 @@ export const momentK = (t: number, m: Moment | null | undefined, end = Infinity)
   const u = (t - m.at) / dur; if (u <= 0 || u >= 1) return 0;
   return u < 0.4 ? ease(u / 0.4) : u <= 0.6 ? 1 : ease((1 - u) / 0.4); };
 
+/** Why a flat topic's moment won't do (FORMAT.md "3D": 2–3 s, inside the reel), or null. Stage3D refuses to render one,
+ *  so a short last line can't shrink the swing to a flicker or remove it without anyone noticing. */
+export const momentProblem = (m: Moment | null | undefined, end = Infinity): string | null => {
+  if (!m) return null;
+  const d = Math.max(0, Math.min(m.dur, end - m.at));
+  return d >= 2 - 1e-6 && d <= 3 + 1e-6 ? null : `the 3D moment lasts ${d.toFixed(2)} s inside the reel; it must last 2–3 s ` +
+    '(FORMAT.md "3D"): start it earlier, or put it on a longer line; it is cut off at END_AT'; };
+
 export type CamSpec = 'flat' | { az: number; el: number; fov?: number; dist?: number; framing?: number; target?: V3 } | ((t: number) => Cam);
 /** The camera a <Stage3D> uses at time t: its spec, swung to the moment's peak by momentK. 2D layers call it too, to pin
  *  labels to 3D points with project(). */
