@@ -4,7 +4,7 @@
 // Slow motion is honest: one constant factor per sequence, shown on screen with <SpeedTag>.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
-import { C, Dot, FONT, GlowDefs, Label, Path, SpeedTag, TeachShell, beats, enter, exit, plane, sampleAt } from '../../kit';
+import { C, Dot, FONT, GlowDefs, Label, Path, Region, SpeedTag, TeachShell, beats, enter, exit, plane, sampleAt } from '../../kit';
 import type { Sfx, Vo } from '../../kit';
 import voJson from './vo.json';
 import D from './data.json';
@@ -20,6 +20,8 @@ const KS: K[] = ['straight', 'dive', 'cycloid'];
 const COL: Record<K, string> = { straight: C.blueL, dive: C.violetL, cycloid: C.amber };
 const A = D.tracks.cycloid[0] as [number, number];
 const Bpt = D.tracks.cycloid[D.tracks.cycloid.length - 1] as [number, number];
+/** A ramp as a solid: the track, then down to the floor under the start (FORMAT.md "Fill the frame"). */
+const solid = (k: K): [number, number][] => [...(D.tracks[k] as [number, number][]), [A[0], Bpt[1]]];
 
 const t = {
   ramps: B.word('race', 'ramps'), start: B.word('race', 'start'), finish: B.word('race', 'finish'),
@@ -79,10 +81,14 @@ export const Reel: React.FC = () => {
     <AbsoluteFill>
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
         <GlowDefs />
-        {KS.map((k, i) => <Path key={k} P={P} pts={D.tracks[k]} color={COL[k]} width={7}
+        {/* the ramp being talked about is drawn solid; after the twist the cycloid is the only ramp, so it stays solid */}
+        <Region P={P} pts={solid('straight')} color={COL.straight} edge={false} opacity={onS * twistOut} />
+        <Region P={P} pts={solid('dive')} color={COL.dive} edge={false} opacity={onD * twistOut} />
+        <Region P={P} pts={solid('cycloid')} color={COL.cycloid} edge={false} opacity={enter(s, t.twist, 0.6)} />
+        {KS.map((k, i) => <Path key={k} P={P} pts={D.tracks[k]} color={COL[k]} width={12}
           reveal={enter(s, t.ramps + 0.25 * i, 0.9)} opacity={dim(k) * (k === 'cycloid' ? 1 : twistOut)} />)}
         {/* the straight ramp turns red when it's named last */}
-        <Path P={P} pts={D.tracks.straight} color={C.red} width={7} opacity={enter(s, t.last, 0.3) * twistOut} />
+        <Path P={P} pts={D.tracks.straight} color={C.red} width={12} opacity={enter(s, t.last, 0.3) * twistOut} />
         {/* start and finish */}
         <circle cx={P.x(A[0])} cy={P.y(A[1])} r={26} fill="none" stroke={C.faint} strokeWidth={3} opacity={enter(s, t.start, 0.3)} />
         <circle cx={P.x(Bpt[0])} cy={P.y(Bpt[1])} r={26} fill="none" stroke={C.faint} strokeWidth={3} opacity={enter(s, t.finish, 0.3)} />

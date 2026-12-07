@@ -82,7 +82,7 @@ export const Region: React.FC<{ P: Plane; pts: [number, number][]; color?: strin
   if (pts.length < 3) return null;
   const d = pts.map(([re, im]) => P.p(re, im).join(',')).join(' ');
   return <g opacity={opacity}>
-    <polygon points={d} fill={color} fillOpacity={0.35} />
+    <polygon points={d} fill={color} fillOpacity={0.45} />
     <polygon points={d} fill="url(#shine)" />
     {edge && <polygon points={d} fill="none" stroke={color} strokeWidth={6} strokeLinejoin="round" filter="url(#glowSoft)" />}
   </g>; };

@@ -3,18 +3,19 @@
 
 plan.sh check renders one frame 60% through every voiceover line (sheet/NN-<line id>.jpg, plus zz-end for the end card,
 which is skipped). Inside the stage band (x 60–1020, y 340–1330) a pixel counts as drawn when it is brighter than LUMA,
-so the faint grid (#16161d) and grey tick labels (#52525b) never count; the title and caption sit outside the band.
+so the faint grid (#16161d) never counts, while a filled <Region>/<Sector> (colour at 45% over black) does; grey tick
+labels count but are tiny. The title and caption sit outside the band.
 A frame fails when the drawn pixels cover less than MIN_AREA of the band, or their bounding box spans less than MIN_SPAN
 of the band's width and of its height. Exit 1 naming each failing frame and its numbers.
 
-Calibration (2026-12-07): the old times-i covered 0.0–1.1% on every line (best span 68%); the reference Shorts' frames
-covered 12–25% with spans of 79–100%. 4% / 55% sits well below the references and well above an empty frame.
+Calibration (2026-12-07, LUMA 60): the old times-i covered at most 1.5% on any line; the reference Shorts' frames
+covered 21–33% with spans of 80–100%. 4% / 55% sits well below the references and well above an empty frame.
 """
 import glob, os, sys
 from PIL import Image
 
 BAND = (60, 340, 1020, 1330)       # x0, y0, x1, y1 at 1080×1920
-LUMA = 100
+LUMA = 60
 MIN_AREA, MIN_SPAN = 0.04, 0.55
 
 
