@@ -1,9 +1,8 @@
 {
- "_doc": "Teaching reels config. No secrets here: in the routine the ElevenLabs key is a network secret on the cloud environment (the proxy adds xi-api-key to api.elevenlabs.io requests); locally set ELEVENLABS_API_KEY. Male voices only (the two male voices of the outreach roster; same model).",
+ "_doc": "Teaching reels config. No secrets here: in the routine the ElevenLabs key is a network secret on the cloud environment (the proxy adds xi-api-key to api.elevenlabs.io requests); locally set ELEVENLABS_API_KEY. One voice for every teaching post: Clyde (ElevenLabs library, British male narrator). The outreach bot keeps its own roster.",
  "voice_model": "eleven_v4",
  "voices": [
-  {"name": "Justin Case", "id": "DtQLDxHbTiQTpVVanTy1", "feel": "male, calm, educational, less hype"},
-  {"name": "Lucan Rock", "id": "15CVCzDByBinCIoCblXo", "feel": "male, energetic"}
+  {"name": "Clyde", "id": "wyWA56cQNU2KqUW4eCsI", "feel": "male, British, deep, deadpan and knowledgeable"}
  ],
  "voice_settings": {"stability": 0.5, "similarity_boost": 0.75},
  "seconds": [30, 60],

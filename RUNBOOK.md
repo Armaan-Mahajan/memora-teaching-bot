@@ -135,9 +135,8 @@ bash ~/tb/reels/plan.sh check <slug>
   the way you'd say it out loud, not with a synonym.
 - `history.py check` refuses a title or voiceover that repeats an earlier post, and a shape that isn't today's.
 - `voice` makes one ElevenLabs take of the whole script and aligns every word. The picture follows the real timings
-  with no edits. Male voices only: `reels/config.json` has Justin Case (calm, explanatory) and Lucan Rock
-  (energetic). In a run of two, use one of each; otherwise use the one used least recently in `posts.json`. Never add a voice
-  outside the roster.
+  with no edits. Every post uses **Clyde** (`plan.sh voice <slug> "Clyde"`), the only voice in
+  `reels/config.json`. Never add or swap a voice.
 - `check` renders a contact sheet, one frame 60% through each line. **Read `~/teach-run/check/<slug>/sheet.jpg`**. Each
   frame must show what its line says (FORMAT.md "Narrate the screen"); a line about something not on screen gets rewritten
   or its beat moved. Also look for: text overlapping text or

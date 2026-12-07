@@ -2,7 +2,7 @@
 
 Usage: python3 tools/estimate_vo.py <reel_dir>   → writes <reel_dir>/vo.json (source "estimate")
 Same shape align_vo.py writes from the real take, so scene code keyed to line ids and words doesn't change when the
-voice arrives; only the timings move. Rate: 2.4 words/s, measured on the roster voices (eleven_v4).
+voice arrives; only the timings move. Rate: 2.4 words/s (eleven_v4; Clyde reads close to this).
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
