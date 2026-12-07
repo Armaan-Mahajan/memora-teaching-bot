@@ -37,13 +37,38 @@ An empty frame is the main thing that makes a reel look cheap. On every line:
 - **The subject fills the stage** (x 60–1020, y 340–1330): it spans most of the band's width or height, not a dot or a
   thin line in the middle of black. Size the plane so the shapes that matter reach the edges of the band.
 - **Filled shapes carry the colour, not hairlines.** Draw the thing itself as an area: a number as a thick arrow, a turn
-  as a swept wedge (`<Sector>`), a ramp as a solid (`<Region>`), with `bloom` on big shapes. Strokes are thick (the kit's
+  as a swept wedge, a ramp as a block: in 3D, `<Arrow3D>` / `<Solid>` (see "3D"), with `bloom` on big 2D shapes. Strokes are thick (the kit's
   defaults: arcs 12 px, arrows 14 px, dots r 22).
 - **No box, no always-on grid.** Axes and grid appear only in the lines that use them, faint (`<Grid>` defaults to 40%).
 - **Every line changes the picture**, and the subject stays big while it does.
 - `plan.sh check` runs `fill_check.py` on the contact sheet: a frame fails when drawn shapes cover less than 4% of the
   stage, or span less than 50% of both its width and height. Pass it by making the subject bigger or filling it.
   **Never** pass it with decoration (background shapes, extra labels, patterns): one subject, big.
+
+## 3D
+
+Every reel draws its subject as lit 3D objects (kit/three.tsx, on three.js). A reel never imports three.js itself.
+- **`<Stage3D P={P} ...>`** covers the stage band (y 340–1330) with the house lights, material and glow. Put it inside
+  `<TeachShell>` like an SVG layer; 2D layers (labels, maths, readouts) go **after** it so they sit on top.
+- **Primitives** (plane units; sizes in px): `Solid` (a 2D outline extruded into a slab: wedges, ramps, areas),
+  `Arrow3D` (a number or a vector as a thick arrow), `Tube` (tracks, number lines, curves, a path in 3D), `Ball` (a
+  point or a moving body), `Surface` (a mesh through a grid of 3D points from data.json; seams shade smoothly).
+  Every vertex still comes from data.json; 3D paths and grids are written by compute.py like any other number.
+- **Flat topics** (topics.json `visual` is not `"3d"`): `cam="flat"` (the default). The camera faces the plane, so a 3D
+  point `(x, y, 0)` lands on exactly the pixel `P.p(x, y)` and 2D labels stay aligned; it drifts very slightly.
+  **Exactly one 3D moment** per reel: `export const MOMENT = { at, dur }` (from beats, 2–3 s) and
+  `<Stage3D moment={MOMENT} end={END_AT}>`. The camera swings to an oblique view and back. Put it where nothing is read
+  off the picture: on the payoff line once the answer is shown, never while a number, angle or label is being said.
+  2D labels fade while it runs: `const flat = 1 - useMoment(MOMENT, END_AT)` and multiply their opacity by `flat`.
+  Stills (carousel, image, thumbnails) are refused inside the moment, like the title change and the end fade.
+- **3D topics** (`visual: "3d"`): an orbit camera, `cam={(t) => orbitCam({ az, el, fov, framing })}`, moving slowly and
+  driven by beats (closer when the subject forms, a dip or turn when the voice points at a side you can't see). No
+  `MOMENT`. Pin a 2D label to a 3D point with `project(camAt(P, camFn, s), point)`.
+- **Never:** 3D as decoration (spinning logos, floating shapes that aren't the subject), a skewed view while a value is
+  read off the picture, `useFrame`, clocks or random numbers.
+- Examples: `times-i` and `brachistochrone` (flat + one moment), `mobius-one-side` (a 3D topic).
+- The lint enforces `<Stage3D>`, the one moment for flat topics and the banned imports. Rendering uses Chromium's
+  software GL (`--gl=swangle`): a reel takes about 2.5× as long as a 2D one (~8 min for 50 s).
 
 ## The script
 

@@ -82,13 +82,14 @@ restore it in the Supabase dashboard, then run again." Never restore it yourself
 
 ### 2. Write the post (you)
 Before writing, read both pilots end to end, because they are the reference for what good looks like:
-`src/reels/times-i/` (maths, a 2D diagram) and `src/reels/brachistochrone/` (physics, a simulation). Each folder holds:
+`src/reels/times-i/` (maths, a diagram) and `src/reels/brachistochrone/` (physics, a simulation), both flat topics with
+one 3D moment, and `src/reels/mobius-one-side/` (a `visual: "3d"` topic with an orbit camera). Each folder holds:
 
 | file | what it holds |
 |---|---|
 | `script.json` | `slug`, `topic`, `subject`, `level`, `shape`, `title`, `reveal`, `lines` [{id, text}], `carousel` [{line, at, plus}], `image`, `thumbnail` and optional `thumbnail_alt` (each {line, at, plus}) |
 | `compute.py` | every number the post shows, and a `claim(...)` for every statement in the voice; it writes `data.json` only if all of them hold |
-| `Reel.tsx` | the scene, built from `../../kit` and wrapped in `<TeachShell>`; it exports `Reel`, `DURATION`, `END_AT` and `REVEAL_AT` (the reveal uses `at: REVEAL_AT`) |
+| `Reel.tsx` | the scene, built from `../../kit` and wrapped in `<TeachShell>`; it exports `Reel`, `DURATION`, `END_AT` and `REVEAL_AT` (the reveal uses `at: REVEAL_AT`), and `MOMENT` on a flat topic |
 
 Rules (FORMAT.md has the full grammar):
 - **The hook is line 1.** Lines are stage directions as narration: one visual change per line, a twist at 40–60%, and the
@@ -103,6 +104,9 @@ Rules (FORMAT.md has the full grammar):
     `SpeedTag`, `GlowDefs`.
   - Motion: `enter`, `exit`, `move`, `lerp`, `rand(seed)`.
   - Tokens: `C`, `TYPE`, `BAND`, `FONT`.
+  - 3D (FORMAT.md "3D", required): `Stage3D`, `Solid`, `Arrow3D`, `Tube`, `Ball`, `Surface`, `useMoment`, `orbitCam`,
+    `camAt`, `project`. The subject is drawn with these; a flat topic gets exactly one `MOMENT`, a `visual: "3d"` topic
+    an orbit camera.
   - `beats(vo)`.
   - `TeachShell` adds the title, captions, corner mark, end card, voice and `sfx` (tick, pop, whoosh, chime), and the Memora backing
     track (kit/Music.tsx: ducked under the voice, its last chord on the end card). Never pass `music={false}` or change
@@ -147,7 +151,9 @@ bash ~/tb/reels/plan.sh check <slug>
   drawing (from compute.py / Reel.tsx), or, on a carousel / image slide (whose caption is the whole line), shorten the line.
 - `check` also runs the **fill check** (`fill_check.py`) on every sheet frame: it fails a frame whose subject covers
   less than 4% of the stage or spans less than 50% of it, and names the frame (FORMAT.md "Fill the frame"). Make the
-  subject bigger (the plane's unit) or draw it filled (`Region`, `Sector`); never add unrelated shapes to pass.
+  subject bigger (the plane's unit) or draw it filled (`Solid`, `Surface`); never add unrelated shapes to pass.
+- **3D:** on the sheet, check that 2D labels sit on their shapes (flat camera) and look at the frame inside the 3D moment
+  (or, for a 3D topic, every frame): the subject is readable, nothing is edge-on while the voice reads a value off it.
 
 **Repair** at most **3** times per post, then drop it and report why. A repair is one round of fixes after `check` fails
 or after you see a problem on the sheet, carousel or thumbnails, followed by `check` again. Fixing what `validate`, the
@@ -160,7 +166,7 @@ is retried inside it (logged to `~/teach-run/retries.txt`). A refused key is not
 bash ~/tb/reels/plan.sh render <slug>
 bash ~/tb/reels/plan.sh deliver <slug> <post no>
 ```
-`render` produces and checks:
+`render` takes about 8 minutes for a 50 s reel (3D is drawn on the CPU). It produces and checks:
 - the MP4 (size, fps, length, an audio stream when voiced, loudness −15 LUFS);
 - the carousel, the image, and the thumbnail(s);
 - the 3:4 grid crop: it prints where the title and the diagram sit on each thumbnail, and fails if either would be cut off.
@@ -195,7 +201,9 @@ Then archive the code, so the posts can be re-rendered or fixed after this sessi
 bash ~/tb/reels/plan.sh archive
 ```
 It commits each delivered post's reel folder and voice take to `claude/posts-<date>` and pushes that branch (never `main`).
-If you revise a post after review and deliver it again, run it again: it adds a commit. If the push fails, say so in the
+If you revise a post after review and deliver it again, run it again: it adds a commit. To re-render a post archived
+before the 3D kit (no `<Stage3D>`), check out its folder from that branch and run `RESTORE=1 bash ~/tb/reels/plan.sh render <slug>`:
+`RESTORE=1` skips only the 3D lint rules. Never set it for a new post. If the push fails, say so in the
 report; it doesn't stop the run.
 
 ### 5. Report
