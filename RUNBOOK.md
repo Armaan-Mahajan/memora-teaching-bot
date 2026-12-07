@@ -67,7 +67,8 @@ restore it in the Supabase dashboard, then run again." Never restore it yourself
    ```bash
    python3 ~/tb/reels/remotion/tools/history.py assign --posts ~/teach-run/posts.json --topics ~/tb/topics.json --date $(TZ=Asia/Kolkata date +%F) > ~/teach-run/assignment.json
    ```
-   **Use the assignment as given.** It skips recent topics, alternates Math and Physics, hook and curriculum, and gives each
+   **Use the assignment as given.** It skips recent topics, alternates Math and Physics, hook and curriculum, keeps about
+   60% of posts on `visual: "3d"` topics (built like `mobius-one-side`, FORMAT.md "3D"), and gives each
    post a `shape` (FORMAT.md "Shapes"). Write that shape; use `shape_alt` only if the topic truly can't take it, and say why
    in the report. Then read its `feedback` lines (from `feedback.md`): adjustments measured on how earlier posts actually
    did, kept current weekly by memora-improvement-bot. Apply each one that fits today's posts when you write the script and

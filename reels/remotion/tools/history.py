@@ -20,6 +20,10 @@ Rules (why each exists):
   - Subjects alternate Math / Physics across the day's picks, starting with whichever was used less recently, so the
     account reads as both.
   - Tiers alternate hook / curriculum the same way: a feed of only paradoxes, or only syllabus, both get old.
+  - 3D / 2D split (Armaan, 2026-12-07): about 60% of posts are visual "3d" topics ("2d" and "sim" count as 2D). Each pick
+    looks at the last WINDOW − 1 posts plus today's earlier picks and takes 3D while that keeps 3D at or under 60% of the
+    window, so any 10 posts in a row hold 6 3D ones, whatever the cadence. Subject outranks it, it outranks tier; with no
+    free topic of the wanted kind the pick falls back rather than skipping the post (the next picks make up for it).
   - Shapes rotate by date (SHAPES order, FORMAT.md "Shapes"): each post gets a "shape" and a fallback "shape_alt", never
     the same as another post's today, so the feed doesn't settle into one arc. `check --assignment` holds the script to them.
   - Steering (steering.json at the repo root, written weekly by memora-improvement-bot from how posted reels performed):
@@ -31,13 +35,20 @@ Rules (why each exists):
   - A script fails `check` if its title matches an earlier title (normalised) or its voiceover shares ≥ 60% of its
     word set with an earlier post's (Jaccard): a different angle on a topic is fine, the same video twice is not.
 """
-import argparse, datetime as dt, json, os, re, sys
+import argparse, datetime as dt, json, math, os, re, sys
 
 POSTED_DAYS, SENT_DAYS = 180, 21
 SHAPES = ["puzzle", "build-up", "wrong-guess", "picture-first", "backwards"]   # FORMAT.md "Shapes"
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
 STEERING, FEEDBACK = os.path.join(ROOT, "steering.json"), os.path.join(ROOT, "feedback.md")
 W_MIN, W_MAX = 0.5, 2.0
+TARGET_3D, WINDOW = 0.6, 10
+
+def want_3d(recent):
+    """recent: is-3D flags of the latest posts, newest first (today's earlier picks included). True when one more 3D
+    post keeps 3D at or under TARGET_3D of the window it completes."""
+    r = recent[:WINDOW - 1]
+    return sum(r) + 1 <= math.floor(TARGET_3D * (len(r) + 1) + 0.5)
 
 def steering_weights(dim, names, path=STEERING):
     """{name: weight} for one dimension of steering.json; missing, unreadable or odd values are 1, the rest clamped."""
@@ -85,11 +96,17 @@ def assign(a):
         return max(ds, default=dt.date.min)
     subj = sorted(["Math", "Physics"], key=lambda s: last_used("subject", s))
     tier = sorted(["hook", "curriculum"], key=lambda s: last_used("tier", s))
+    vis = {t["slug"]: t.get("visual") == "3d" for t in topics}
+    dated = sorted((r for r in posts if r.get("topic_slug") in vis), key=lambda r: r.get("created_at") or r.get("run_date") or "", reverse=True)
+    recent = [vis[r["topic_slug"]] for r in dated]
     picks = []
     for i in range(a.n):
-        want_s, want_t = subj[i % 2], tier[i % 2]
+        want_s, want_t, want_v = subj[i % 2], tier[i % 2], want_3d([vis[t["slug"]] for t in reversed(picks)] + recent)
         cands = [t for t in pool if t not in picks]
-        best = next((t for t in cands if t["subject"] == want_s and t["tier"] == want_t), None) \
+        is3 = lambda t: (t.get("visual") == "3d") == want_v
+        best = next((t for t in cands if t["subject"] == want_s and is3(t) and t["tier"] == want_t), None) \
+            or next((t for t in cands if t["subject"] == want_s and is3(t)), None) \
+            or next((t for t in cands if t["subject"] == want_s and t["tier"] == want_t), None) \
             or next((t for t in cands if t["subject"] == want_s), None) or (cands[0] if cands else None)
         if not best: break
         picks.append(best)
