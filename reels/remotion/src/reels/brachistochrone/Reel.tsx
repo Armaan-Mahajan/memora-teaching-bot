@@ -4,7 +4,7 @@
 // Slow motion is honest: one constant factor per sequence, shown on screen with <SpeedTag>.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
-import { C, Dot, FONT, GlowDefs, Label, Path, Region, SpeedTag, TeachShell, beats, enter, exit, plane, sampleAt } from '../../kit';
+import { Ball, C, FONT, GlowDefs, Label, Solid, SpeedTag, Stage3D, TeachShell, Tube, beats, enter, exit, plane, sampleAt, useMoment } from '../../kit';
 import type { Sfx, Vo } from '../../kit';
 import voJson from './vo.json';
 import D from './data.json';
@@ -22,6 +22,12 @@ const A = D.tracks.cycloid[0] as [number, number];
 const Bpt = D.tracks.cycloid[D.tracks.cycloid.length - 1] as [number, number];
 /** A ramp as a solid: the track, then down to the floor under the start (FORMAT.md "Fill the frame"). */
 const solid = (k: K): [number, number][] => [...(D.tracks[k] as [number, number][]), [A[0], Bpt[1]]];
+/** A track as a 3D path, drawn up to `reveal` (0..1) of its length in points. */
+const track = (k: K, reveal = 1): [number, number, number][] => {
+  const pts = D.tracks[k] as [number, number][]; const n = Math.max(2, Math.ceil(pts.length * reveal));
+  return reveal <= 0 ? [] : pts.slice(0, n).map(([x, y]) => [x, y, FRONT]); };
+const RAMP_DEPTH = 40, TRACK_R = 7, BALL_R = 17;   // px
+const FRONT = RAMP_DEPTH / 2 / P.unit;             // tracks and balls run along the blocks' front edge (plane units, z)
 
 const t = {
   ramps: B.word('race', 'ramps'), start: B.word('race', 'start'), finish: B.word('race', 'finish'),
@@ -31,6 +37,8 @@ const t = {
   moment: B.word('taut', 'moment'), close: B.line('close'), balls: B.word('twist', 'balls'),
 };
 export const REVEAL_AT = t.close;           // the title swaps to the answer as the last line starts
+// the one 3D moment: the payoff line, once the race and the tautochrone are over (and clear of every still)
+export const MOMENT = { at: t.close + 0.3, dur: Math.min(2.8, END_AT - 0.5 - (t.close + 0.3)) };
 const STAGGER = 0.15, APPEAR = 0.25;                                 // tautochrone balls pop in one after another
 const LEAD = 2 * STAGGER + APPEAR + 0.15;                            // all three fully visible before release
 
@@ -76,30 +84,33 @@ export const Reel: React.FC = () => {
   const boardIn = enter(s, t.straight, 0.4) * twistOut;
   const pulse = enter(s, t.same, 0.3) * (1 - enter(s, t.name, 0.4));
   const nameIn = enter(s, t.name + 0.2, 0.4) * (1 - enter(s, t.twist, 0.3));
+  const flat = 1 - useMoment(MOMENT, END_AT);                     // 2D labels step aside while the camera swings
 
   return <TeachShell vo={vo} title="Which ramp is *fastest*?" reveal={{ at: REVEAL_AT, text: 'The fastest slide is a *cycloid*' }} endAt={END_AT} sfx={SFX}>
     <AbsoluteFill>
-      <svg width={1080} height={1920} style={{ position: 'absolute' }}>
+      <Stage3D P={P} moment={MOMENT} end={END_AT}>
+        {/* the ramp being talked about is drawn as a lit block; after the twist the cycloid is the only ramp, so it stays */}
+        <Solid pts={solid('straight')} color={COL.straight} depth={RAMP_DEPTH} opacity={0.7 * onS * twistOut} />
+        <Solid pts={solid('dive')} color={COL.dive} depth={RAMP_DEPTH} opacity={0.7 * onD * twistOut} />
+        <Solid pts={solid('cycloid')} color={COL.cycloid} depth={RAMP_DEPTH} opacity={0.7 * enter(s, t.twist, 0.6)} />
+        {KS.map((k, i) => <Tube key={k} path={track(k, enter(s, t.ramps + 0.25 * i, 0.9))} r={TRACK_R} color={COL[k]}
+          opacity={dim(k) * (k === 'cycloid' ? 1 : twistOut)} />)}
+        {/* the straight ramp turns red when it's named last (a slightly fatter tube over the blue one) */}
+        <Tube path={track('straight')} r={TRACK_R + 1} color={C.red} opacity={enter(s, t.last, 0.3) * twistOut} />
+        {/* the race */}
+        {KS.map(k => { const [x, y] = at(k); return <Ball key={k} at={[x, y, FRONT]} color={COL[k]} r={BALL_R}
+          opacity={enter(s, t.start, 0.3) * dim(k) * twistOut} />; })}
+        {/* the tautochrone: three balls, three heights, one arrival */}
+        {D.taut.map((b, i) => { const [x, y] = sampleAt(b.samples, D.hz, tautT, b.t); return <Ball key={'t' + i} at={[x, y, FRONT]} color={TAUT_COL[i]} r={BALL_R}
+          opacity={enter(s, t.balls + STAGGER * i, APPEAR) * (1 - enter(s, t.close + 0.6, 0.5))} />; })}
+      </Stage3D>
+      <svg width={1080} height={1920} style={{ position: 'absolute', opacity: flat }}>
         <GlowDefs />
-        {/* the ramp being talked about is drawn solid; after the twist the cycloid is the only ramp, so it stays solid */}
-        <Region P={P} pts={solid('straight')} color={COL.straight} edge={false} opacity={onS * twistOut} />
-        <Region P={P} pts={solid('dive')} color={COL.dive} edge={false} opacity={onD * twistOut} />
-        <Region P={P} pts={solid('cycloid')} color={COL.cycloid} edge={false} opacity={enter(s, t.twist, 0.6)} />
-        {KS.map((k, i) => <Path key={k} P={P} pts={D.tracks[k]} color={COL[k]} width={12}
-          reveal={enter(s, t.ramps + 0.25 * i, 0.9)} opacity={dim(k) * (k === 'cycloid' ? 1 : twistOut)} />)}
-        {/* the straight ramp turns red when it's named last */}
-        <Path P={P} pts={D.tracks.straight} color={C.red} width={12} opacity={enter(s, t.last, 0.3) * twistOut} />
         {/* start and finish */}
         <circle cx={P.x(A[0])} cy={P.y(A[1])} r={26} fill="none" stroke={C.faint} strokeWidth={3} opacity={enter(s, t.start, 0.3)} />
         <circle cx={P.x(Bpt[0])} cy={P.y(Bpt[1])} r={26} fill="none" stroke={C.faint} strokeWidth={3} opacity={enter(s, t.finish, 0.3)} />
         <Label P={P} at={A} dx={30} dy={-44} size={32} color={C.muted} opacity={enter(s, t.start, 0.3) * twistOut}>start</Label>
         <Label P={P} at={Bpt} dx={-40} dy={-48} size={32} color={C.muted} opacity={enter(s, t.finish, 0.3) * twistOut}>finish</Label>
-        {/* the race */}
-        {KS.map(k => { const [x, y] = at(k); return <Dot key={k} P={P} at={[x, y]} color={COL[k]} r={15}
-          opacity={enter(s, t.start, 0.3) * dim(k) * twistOut} />; })}
-        {/* the tautochrone: three balls, three heights, one arrival */}
-        {D.taut.map((b, i) => { const [x, y] = sampleAt(b.samples, D.hz, tautT, b.t); return <Dot key={'t' + i} P={P} at={[x, y]} color={TAUT_COL[i]} r={15}
-          opacity={enter(s, t.balls + STAGGER * i, APPEAR) * (1 - enter(s, t.close + 0.6, 0.5))} />; })}
         {ring > 0 && ring < 1 && <circle cx={P.x(Bpt[0])} cy={P.y(Bpt[1])} r={20 + 90 * ring} fill="none" stroke={C.amber} strokeWidth={5} opacity={1 - ring} />}
       </svg>
 
@@ -135,7 +146,7 @@ export const Reel: React.FC = () => {
 
       {/* tautochrone readout */}
       <div style={{ position: 'absolute', left: 0, right: 0, top: 1210, textAlign: 'center', fontFamily: FONT, fontSize: 52, fontWeight: 800,
-        color: C.amber, transform: 'translateY(-50%)', opacity: enter(s, ARRIVE, 0.3) }}>{`all three: ${D.tautLabel}`}</div>
+        color: C.amber, transform: 'translateY(-50%)', opacity: enter(s, ARRIVE, 0.3) * flat }}>{`all three: ${D.tautLabel}`}</div>
 
       <SpeedTag slow={RACE_SLOW} x={1000} y={456} opacity={enter(s, RACE_AT - 0.4, 0.3) * twistOut * (1 - nameIn)} />
       <SpeedTag slow={TAUT_SLOW} x={1000} y={456} opacity={enter(s, TAUT_AT - 0.5, 0.3) * (1 - enter(s, t.close, 0.4))} />
