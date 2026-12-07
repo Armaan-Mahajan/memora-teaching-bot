@@ -8,6 +8,7 @@
 #   bash reels/plan.sh voice <slug> "<voice>"    ElevenLabs one take → aligned vo.json (then validates again)
 #   bash reels/plan.sh check <slug>              contact sheet of stills → $WORK/check/<slug>/sheet.jpg (look at it),
 #                                                and the caption collision check (sheet frames + carousel/image slides)
+#                                                and the fill check (the subject fills the stage on every line)
 #   bash reels/plan.sh render <slug>             MP4 + loudness + checks, carousel, image, thumbnail(s) + 3:4 crop check → $WORK/out/<slug>/
 #   bash reels/plan.sh deliver <slug> <n> [date] named copies for review → $WORK/out/deliver/ (+ manifest.json for teach_sql.py)
 #   bash reels/plan.sh archive                   today's delivered reel code + voice takes → branch claude/posts-<date> (pushed)
@@ -62,6 +63,7 @@ case "$PHASE" in
     say "check $SLUG: stills"
     rm -rf "$WORK/check/$SLUG"; cd "$RM" && node tools/stills.mjs "$SLUG" "$WORK/check/$SLUG" sheet 2>&1 | quiet
     python3 tools/caption_check.py "$WORK/check/$SLUG/capcheck" | tee -a "$LOG"
+    python3 tools/fill_check.py "$WORK/check/$SLUG/sheet" | tee -a "$LOG"
     echo "look at $WORK/check/$SLUG/sheet.jpg before rendering" ;;
   render)
     need_slug; validate
