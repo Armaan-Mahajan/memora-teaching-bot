@@ -39,7 +39,8 @@ const stripAt = (m: number): V3[][] => {
 
 // the pen: loop one on "walk"→"other", loop two on "again"→"home"; the flip demo runs the same path on "why" and "twice"
 const ARRIVE1 = t.other, ARRIVE2 = t.home;
-const penK = (s: number) => LOOP * (move(s, t.draw + 0.2, ARRIVE1 - t.draw - 0.2) + move(s, t.again + 0.1, ARRIVE2 - t.again - 0.1));
+const PEN_AT = Math.max(t.draw + 0.2, t.tape + 1.6);       // never before the ring has closed (bendK ends at tape + 1.5)
+const penK = (s: number) => LOOP * (move(s, PEN_AT, ARRIVE1 - PEN_AT) + move(s, t.again + 0.1, ARRIVE2 - t.again - 0.1));
 const flipK = (s: number) => LOOP * (move(s, t.swaps - 0.2, t.whyEnd - t.swaps + 0.1) + move(s, t.twice + 0.1, t.cancel - t.twice - 0.1));
 const sample = (k: number) => {
   const i = Math.max(0, Math.min(PEN.length - 2, Math.floor(k))), f = Math.max(0, Math.min(1, k - i)), a = PEN[i], b = PEN[i + 1];
@@ -70,7 +71,7 @@ export const Reel: React.FC = () => {
     const pts: V3[] = []; for (let i = Math.ceil(from); i < to; i++) { const q = PEN[i]; pts.push(off([q[0], q[1], q[2]], [q[3], q[4], q[5]], TRAIL_UP / unit)); }
     const e = sample(to); pts.push(off(e.p, e.n, TRAIL_UP / unit)); return pts; };
   const drawn = k > 0.05 ? trail(0, k) : [];
-  const penIn = enter(s, t.draw, 0.3) * exit(s, t.swaps - 0.3, 0.4);
+  const penIn = enter(s, PEN_AT - 0.3, 0.3) * exit(s, t.swaps - 0.3, 0.4);
   // the flip demo: a needle standing out of the paper on the pen's side
   const fk = flipK(s), f = sample(fk);
   const needleIn = enter(s, t.swaps - 0.5, 0.3) * exit(s, t.close + 0.8, 0.5);
