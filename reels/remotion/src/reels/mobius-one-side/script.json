@@ -1,0 +1,33 @@
+{
+ "slug": "mobius-one-side",
+ "subject": "Math",
+ "level": "both",
+ "shape": "picture-first",
+ "title": "How many *sides* does this have?",
+ "reveal": "A _Möbius strip_ has only *one side*",
+ "lines": [
+  {"id": "start", "text": "Here's a strip of paper."},
+  {"id": "join", "text": "Half a twist, then tape it."},
+  {"id": "walk", "text": "Draw a line down the middle and keep going."},
+  {"id": "back", "text": "You get back to the start, on the *other face*."},
+  {"id": "again", "text": "One more loop brings you back home."},
+  {"id": "never", "text": "The pen never left the paper, and it covered *both sides*."},
+  {"id": "so", "text": "So there's only *one side*. It's a _Möbius strip_."},
+  {"id": "why", "text": "The half twist swaps top and bottom every time you go round."},
+  {"id": "twice", "text": "Go round twice and the two swaps cancel."},
+  {"id": "close", "text": "Which is why you can't paint it in two colours."}
+ ],
+ "carousel": [
+  {"line": "start", "at": 1.0},
+  {"line": "join", "at": 1.0, "plus": 1.6},
+  {"line": "walk", "at": 1.0},
+  {"line": "back", "at": 1.0, "plus": 0.2},
+  {"line": "again", "at": 1.0},
+  {"line": "never", "at": 1.0},
+  {"line": "why", "at": 1.0},
+  {"line": "twice", "at": 1.0}
+ ],
+ "image": {"line": "never", "at": 1.0},
+ "thumbnail": {"line": "never", "at": 1.0},
+ "thumbnail_alt": {"line": "back", "at": 1.0, "plus": 0.2}
+}

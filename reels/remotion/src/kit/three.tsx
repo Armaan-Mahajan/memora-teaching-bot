@@ -11,6 +11,7 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { C } from './tokens';
 import { STAGE3D, basis, camAt, momentK } from './cam3d';
+import { weldNormals } from './mesh3d';
 import type { Cam, CamSpec, Moment, PlaneLike, V3 } from './cam3d';
 
 const Unit = createContext(100);
@@ -103,6 +104,8 @@ export const Surface: React.FC<{ grid: V3[][]; color?: string; colors?: string[]
       const a = i * K + j, b = a + K; idx.push(a, b, a + 1, b, b + 1, a + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     if (colors) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.setIndex(idx); g.computeVertexNormals(); return g; }, [JSON.stringify(grid), JSON.stringify(colors)]);
+    g.setIndex(idx); g.computeVertexNormals();
+    weldNormals(pos, g.getAttribute('normal').array as Float32Array);   // seams (a closed or Möbius grid) shade smoothly
+    return g; }, [JSON.stringify(grid), JSON.stringify(colors)]);
   if (!geo || opacity <= 0) return null;
   return <mesh geometry={geo}><Mat color={color} opacity={opacity} side={THREE.DoubleSide} vertexColors={!!colors} /></mesh>; };
