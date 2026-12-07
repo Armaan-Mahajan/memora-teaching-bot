@@ -16,6 +16,8 @@
 # Temporary failures (network, 429, 5xx) are retried inside the voice step and logged to $WORK/retries.txt.
 # A refused ElevenLabs key stops the voice phase at once (exit 2): that's a settings problem, not a retry.
 # Env: WORK (default ~/teach-run) · ELEVENLABS_API_KEY only when run locally (the routine uses a network secret).
+# RESTORE=1: re-render an archived post made before 3D (skips only lint_reel.py's 3D rules). Never for a new post.
+# 3D layers render on the CPU through SwiftShader (--gl=swangle): a reel takes ~2.5× as long as a 2D one.
 set -Eeuo pipefail
 PHASE="${1:-}"; SLUG="${2:-}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; RM="$HERE/remotion"
@@ -69,7 +71,7 @@ case "$PHASE" in
     need_slug; validate
     OUT="$WORK/out/$SLUG"; rm -rf "$OUT"; mkdir -p "$OUT"
     say "render $SLUG"
-    cd "$RM" && npx remotion render src/index.ts "$SLUG" "$OUT/raw.mp4" --concurrency="$(nproc)" --log=error "${BROWSER_ARG[@]}" 2>&1 | quiet
+    cd "$RM" && npx remotion render src/index.ts "$SLUG" "$OUT/raw.mp4" --gl=swangle --concurrency="$(nproc)" --log=error "${BROWSER_ARG[@]}" 2>&1 | quiet
     python3 tools/finish_render.py "$OUT/raw.mp4" "$D" "$OUT/$SLUG.mp4" && rm -f "$OUT/raw.mp4"
     node tools/stills.mjs "$SLUG" "$OUT" all 2>&1 | quiet
     [ -f "$OUT/thumbnail.jpg" ] || { echo "no thumbnail rendered (stills failed above?)"; exit 1; }

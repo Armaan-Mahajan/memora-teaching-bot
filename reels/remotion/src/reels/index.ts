@@ -2,7 +2,7 @@
 import type React from 'react';
 import { Reel as C0, DURATION as D0, END_AT as E0, REVEAL_AT as R0 } from './brachistochrone/Reel';
 import { Reel as C1, DURATION as D1, END_AT as E1, REVEAL_AT as R1 } from './times-i/Reel';
-export const REELS: { slug: string; Component: React.FC; duration: number; endAt: number; revealAt: number | null }[] = [
-  { slug: 'brachistochrone', Component: C0, duration: D0, endAt: E0, revealAt: R0 },
-  { slug: 'times-i', Component: C1, duration: D1, endAt: E1, revealAt: R1 },
+export const REELS: { slug: string; Component: React.FC; duration: number; endAt: number; revealAt: number | null; moment: { at: number; dur: number } | null }[] = [
+  { slug: 'brachistochrone', Component: C0, duration: D0, endAt: E0, revealAt: R0, moment: null },
+  { slug: 'times-i', Component: C1, duration: D1, endAt: E1, revealAt: R1, moment: null },
 ];

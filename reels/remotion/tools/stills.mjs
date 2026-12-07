@@ -40,7 +40,9 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const browserExecutable = process.env.REMOTION_BROWSER || null;
 const serveUrl = await bundle({ entryPoint: path.join(root, 'src', 'index.ts'), publicDir: path.join(root, 'public') });
-const comp = await selectComposition({ serveUrl, id: slug, inputProps: {}, browserExecutable });
+// 3D layers (kit/three.tsx) render on the CPU through SwiftShader: the same GL as plan.sh render.
+const chromiumOptions = { gl: 'swangle' };
+const comp = await selectComposition({ serveUrl, id: slug, inputProps: {}, browserExecutable, chromiumOptions });
 const last = comp.durationInFrames - 1;
 const frameAt = s => Math.max(0, Math.min(last, Math.round(s * 30)));
 
@@ -53,7 +55,7 @@ const planned = [
   ...(script.thumbnail ? [{ what: `thumbnail (line "${script.thumbnail.line}")`, s: script.thumbnail }] : []),
   ...(script.thumbnail_alt ? [{ what: `thumbnail_alt (line "${script.thumbnail_alt.line}")`, s: script.thumbnail_alt }] : []),
 ];
-const NAME = { title: 'the title changing to the answer', end: 'the fade into the end card' };
+const NAME = { title: 'the title changing to the answer', end: 'the fade into the end card', moment: 'the 3D moment (camera off flat, labels hidden)' };
 const clashes = [];
 for (const p of planned) {
   const t = frameAt(timeOf(p.s)) / 30;
@@ -64,7 +66,7 @@ if (clashes.length) { console.error('STILL FRAME IN A TRANSITION'); clashes.forE
 
 const shot = async (frame, file, inputProps = {}) => {
   const jpeg = file.endsWith('.jpg');
-  await renderStill({ composition: comp, serveUrl, frame, output: file, imageFormat: jpeg ? 'jpeg' : 'png', ...(jpeg ? { jpegQuality: 90 } : {}), inputProps, browserExecutable });
+  await renderStill({ composition: comp, serveUrl, frame, output: file, imageFormat: jpeg ? 'jpeg' : 'png', ...(jpeg ? { jpegQuality: 90 } : {}), inputProps, browserExecutable, chromiumOptions });
 };
 const crop = (src, dst) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-vf', 'crop=1080:1350:0:200', dst]);
 

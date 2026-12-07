@@ -12,4 +12,5 @@ export type Vo = { source: 'estimate' | 'elevenlabs'; lines: VoLine[]; end: numb
 export type StillProps = { slide?: { line: string }; thumb?: boolean; nocap?: boolean };
 /** A span of reel time where the shell is mid-animation (the title swapping to the answer, the stage fading into the end
  *  card). A still taken inside one catches two states at once, so tools/stills.mjs refuses those frames. */
-export type Window = { kind: 'title' | 'end'; from: number; to: number };
+/** 'moment': the reel's one 3D moment (the camera off flat, labels hidden; FORMAT.md "3D"). */
+export type Window = { kind: 'title' | 'end' | 'moment'; from: number; to: number };

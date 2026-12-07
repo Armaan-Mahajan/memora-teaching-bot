@@ -14,8 +14,9 @@ export const END_FADE = 0.4;           // the stage fades out over this long bef
 export const END_CARD_IN = 0.8;        // the end card's logo, line and address finish arriving this long after `endAt`
 /** Cover/thumbnail title centre (y): inside Instagram's 3:4 grid crop of the 9:16 frame (y 240…1680). */
 export const THUMB_TITLE_Y = 330;
-export const shellWindows = (revealAt: number | null, endAt: number): Window[] => [
+export const shellWindows = (revealAt: number | null, endAt: number, moment: { at: number; dur: number } | null = null): Window[] => [
   ...(revealAt === null ? [] : [{ kind: 'title' as const, from: revealAt - 0.05, to: revealAt + TITLE_SWAP + 0.05 }]),
+  ...(moment === null ? [] : [{ kind: 'moment' as const, from: moment.at - 0.05, to: Math.min(moment.at + moment.dur, endAt) + 0.05 }]),
   { kind: 'end', from: endAt - END_FADE - 0.05, to: endAt + END_CARD_IN + 0.05 }];
 
 const HL: Record<NonNullable<Word['hl']>, string> = { accent: C.amber, brand: C.violetL, wrong: C.red };
