@@ -36,6 +36,10 @@ export const Title: React.FC<{ text: string; reveal?: { at: number; text: string
   const style: React.CSSProperties = { position: 'absolute', left: SAFE.left, right: SAFE.left, top: thumb ? THUMB_TITLE_Y : BAND.title, textAlign: 'center',
     fontSize: TYPE.title, fontWeight: 800, letterSpacing: -1.5, lineHeight: 1.12, color: C.text, transform: 'translateY(-50%)' };
   return <>
+    {/* On a cover the title sits lower (THUMB_TITLE_Y), over the top of the stage: a short black scrim keeps it legible
+        when the subject fills the band right up to its top edge (FORMAT.md "Fill the frame"). */}
+    {thumb && <div style={{ position: 'absolute', left: 0, right: 0, top: THUMB_TITLE_Y - 110, height: 260,
+      background: 'linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.85) 60%, rgba(0,0,0,0) 100%)' }} />}
     <div style={{ ...style, opacity: 1 - swap }}><Marked s={text} /></div>
     {reveal && swap > 0 && <div style={{ ...style, opacity: swap, transform: `translateY(-50%) scale(${0.96 + 0.04 * swap})` }}><Marked s={reveal.text} /></div>}
   </>; };

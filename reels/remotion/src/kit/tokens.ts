@@ -17,4 +17,4 @@ export const FONT = 'Geist, sans-serif';
 // Type scale (px at 1080 wide). Nothing under 28 px: it's unreadable on a phone.
 export const TYPE = { title: 64, caption: 60, math: 72, label: 40, small: 32 };
 // Layout bands (y, px). The diagram owns the middle; the title sits above it and the caption below it, as in the format brief.
-export const BAND = { title: 250, stage: { top: 440, bottom: 1290 }, caption: 1400, mark: 1525 };
+export const BAND = { title: 250, stage: { top: 340, bottom: 1330 }, caption: 1400, mark: 1525 };
