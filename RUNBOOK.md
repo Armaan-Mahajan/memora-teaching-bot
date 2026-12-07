@@ -201,9 +201,10 @@ Then archive the code, so the posts can be re-rendered or fixed after this sessi
 bash ~/tb/reels/plan.sh archive
 ```
 It commits each delivered post's reel folder and voice take to `claude/posts-<date>` and pushes that branch (never `main`).
-If you revise a post after review and deliver it again, run it again: it adds a commit. To re-render a post archived
-before the 3D kit (no `<Stage3D>`), check out its folder from that branch and run `RESTORE=1 bash ~/tb/reels/plan.sh render <slug>`:
-`RESTORE=1` skips only the 3D lint rules. Never set it for a new post. If the push fails, say so in the
+If you revise a post after review and deliver it again, run it again: it adds a commit. Re-rendering an archived post is a
+maintainer step, never the routine's (it runs no git): check out the post's reel folder and its voice take
+(`reels/remotion/public/vo/<slug>.mp3`) from that branch, then, for a post made before the 3D kit (no `<Stage3D>`), run
+`RESTORE=1 bash reels/plan.sh render <slug>`. `RESTORE=1` skips only the 3D lint rules. The routine never sets it. If the push fails, say so in the
 report; it doesn't stop the run.
 
 ### 5. Report

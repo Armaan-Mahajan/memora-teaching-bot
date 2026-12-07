@@ -76,3 +76,10 @@ def test_restore_skips_only_3d_rules(tmp_path):
     assert lint(old, restore=True).returncode == 0
     (old / 'Reel.tsx').write_text((old / 'Reel.tsx').read_text() + '\nconst r = Math.random();\n')
     assert lint(old, restore=True).returncode == 1          # every other rule still applies
+
+
+def test_repeat_post_on_3d_topic_uses_script_topic(tmp_path):
+    # RUNBOOK 1.3: a second post on a topic lives in <topic>-<n> with "topic" set in script.json
+    d = make(tmp_path, 'solid-one-2', stage='<Stage3D P={P} cam={{ az: 0.3, el: 0.4 }}>{null}</Stage3D>', moment_export='')
+    (d / 'script.json').write_text(json.dumps({"title": "T", "topic": "solid-one", "lines": []}))
+    r = lint(d); assert r.returncode == 0, r.stdout

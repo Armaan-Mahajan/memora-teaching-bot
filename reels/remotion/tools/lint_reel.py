@@ -63,7 +63,7 @@ for pat, why in [(r"\b(only|just)\s+\d+\s+(spots?|left|hours?)\b|\blimited time\
 # 3D (FORMAT.md "3D"): every reel draws its subject with the kit's 3D layer; a flat topic has exactly one 3D moment.
 # RESTORE=1 (re-rendering a post archived before 3D) skips only these rules.
 if not os.environ.get("RESTORE"):
-    slug = os.path.basename(os.path.abspath(d))
+    slug = script.get("topic") or os.path.basename(os.path.abspath(d))   # a repeat post (<topic>-<n>) names its topic in script.json
     topics_path = os.environ.get("TOPICS_JSON") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "topics.json")
     try: visual = next((t.get("visual") for t in json.load(open(topics_path))["topics"] if t.get("slug") == slug), None)
     except (OSError, ValueError, KeyError): visual = None

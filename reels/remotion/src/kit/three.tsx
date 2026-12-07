@@ -4,7 +4,7 @@
 // screen. Sizes default from pixels through the plane's unit, so a solid looks the same weight on any plane.
 // Rendered on the CPU by SwiftShader (plan.sh / stills.mjs pass gl 'swangle'). Determinism: geometry in useMemo, the camera
 // set during render, no useFrame, no clocks.
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { C } from './tokens';
 import { STAGE3D, basis, camAt, momentK } from './cam3d';
 import { weldNormals } from './mesh3d';
+import { solidGeometry } from './geo3d';
 import type { Cam, CamSpec, Moment, PlaneLike, V3 } from './cam3d';
 
 const Unit = createContext(100);
@@ -47,8 +48,14 @@ export const Stage3D: React.FC<{ P: PlaneLike; cam?: CamSpec; moment?: Moment | 
 /** 0 → 1 → 0 across the moment: fade 2D labels with `opacity * (1 - useMoment(MOMENT, END_AT))`. */
 export const useMoment = (m: Moment | null | undefined, end = Infinity) => momentK(useCurrentFrame() / useVideoConfig().fps, m, end);
 
+/** Free a geometry's GPU buffers when it is replaced or unmounted: animated shapes rebuild their geometry every frame,
+ *  and R3F only disposes objects it created itself, so without this a render's memory grows frame by frame. */
+const useFreed = (geo: THREE.BufferGeometry | null) => useEffect(() => () => { geo?.dispose(); }, [geo]);
+
 const Mat: React.FC<{ color: string; opacity: number; side?: THREE.Side; vertexColors?: boolean }> = ({ color, opacity, side, vertexColors }) =>
-  <meshPhysicalMaterial color={vertexColors ? '#ffffff' : color} vertexColors={vertexColors} roughness={0.34} metalness={0.05}
+  // keyed on the fade so the material is rebuilt when it turns opaque: three keeps a material's transparent setup (no
+  // depth writes, two-pass double-sided) after `transparent` flips, and a long render then draws the far side through
+  <meshPhysicalMaterial key={opacity < 1 ? 'fade' : 'solid'} color={vertexColors ? '#ffffff' : color} vertexColors={vertexColors} roughness={0.34} metalness={0.05}
     clearcoat={0.6} clearcoatRoughness={0.25} transparent={opacity < 1} opacity={opacity} side={side ?? THREE.FrontSide} depthWrite={opacity >= 1} />;
 
 /** A 2D outline (plane values) extruded into a lit slab with bevelled edges, centred on z = 0: the 3D Region/Sector.
@@ -58,10 +65,8 @@ export const Solid: React.FC<{ pts: [number, number][]; color?: string; depth?: 
   const unit = useContext(Unit);
   const geo = useMemo(() => {
     if (pts.length < 3) return null;
-    const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
-    const d = px(depth, unit), b = Math.min(px(bevel, unit), d / 3);
-    const g = new THREE.ExtrudeGeometry(sh, { depth: d - 2 * b, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 4 });
-    g.translate(0, 0, -(d - 2 * b) / 2); return g; }, [JSON.stringify(pts), depth, bevel, unit]);
+    return solidGeometry(pts, px(depth, unit), px(bevel, unit)); }, [JSON.stringify(pts), depth, bevel, unit]);
+  useFreed(geo);
   if (!geo || opacity <= 0) return null;
   return <mesh geometry={geo} position={[0, 0, z]}><Mat color={color} opacity={opacity} /></mesh>; };
 
@@ -82,6 +87,7 @@ export const Tube: React.FC<{ path: V3[]; r?: number; color?: string; opacity?: 
     if (path.length < 2) return null;
     const curve = new THREE.CatmullRomCurve3(path.map(p => new THREE.Vector3(...p)), false, 'centripetal');
     return new THREE.TubeGeometry(curve, Math.max(16, path.length * 2), px(r, unit), 16, false); }, [JSON.stringify(path), r, unit]);
+  useFreed(geo);
   if (!geo || opacity <= 0) return null;
   return <mesh geometry={geo}><Mat color={color} opacity={opacity} /></mesh>; };
 
@@ -107,5 +113,6 @@ export const Surface: React.FC<{ grid: V3[][]; color?: string; colors?: string[]
     g.setIndex(idx); g.computeVertexNormals();
     weldNormals(pos, g.getAttribute('normal').array as Float32Array);   // seams (a closed or Möbius grid) shade smoothly
     return g; }, [JSON.stringify(grid), JSON.stringify(colors)]);
+  useFreed(geo);
   if (!geo || opacity <= 0) return null;
   return <mesh geometry={geo}><Mat color={color} opacity={opacity} side={THREE.DoubleSide} vertexColors={!!colors} /></mesh>; };
