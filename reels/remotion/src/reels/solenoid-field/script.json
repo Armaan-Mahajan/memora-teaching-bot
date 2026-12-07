@@ -1,0 +1,85 @@
+{
+ "slug": "solenoid-field",
+ "topic": "solenoid-field",
+ "subject": "Physics",
+ "level": "upper",
+ "shape": "wrong-guess",
+ "title": "Where's a coil's field *strongest*?",
+ "reveal": "Inside a coil, the field is *straight and even*",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Run a current through this coil. Where's the magnetic field strongest?"
+  },
+  {
+   "id": "guess",
+   "text": "Near the wire, surely. ~The middle must be weaker~."
+  },
+  {
+   "id": "mid",
+   "text": "Put a probe in the middle. *One point two two* millitesla."
+  },
+  {
+   "id": "wall",
+   "text": "Now slide it out, to six millimetres from the wire."
+  },
+  {
+   "id": "same",
+   "text": "[deadpan] *One point two two*. Same number."
+  },
+  {
+   "id": "arrows",
+   "text": "Fill the coil with arrows. They all point the same way, nearly the same length."
+  },
+  {
+   "id": "out",
+   "text": "Now pull the probe just outside the wire."
+  },
+  {
+   "id": "tiny",
+   "text": "*Point zero four*. Its arrow's too short to see."
+  },
+  {
+   "id": "rule",
+   "text": "A long coil gets about *mu nought*, times turns per metre, times current."
+  }
+ ],
+ "carousel": [
+  {
+   "line": "hook",
+   "at": 0.98
+  },
+  {
+   "line": "guess",
+   "at": 0.98
+  },
+  {
+   "line": "mid",
+   "at": 0.98
+  },
+  {
+   "line": "same",
+   "at": 0.98
+  },
+  {
+   "line": "tiny",
+   "at": 0.98
+  },
+  {
+   "line": "rule",
+   "at": 0.98
+  }
+ ],
+ "image": {
+  "line": "rule",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "same",
+  "at": 0.98
+ },
+ "thumbnail_alt": {
+  "line": "mid",
+  "at": 0.98
+ }
+}
