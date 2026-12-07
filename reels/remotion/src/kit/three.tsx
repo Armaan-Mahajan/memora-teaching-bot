@@ -70,7 +70,7 @@ export const Arrow3D: React.FC<{ to: [number, number]; from?: [number, number]; 
   const unit = useContext(Unit);
   const dx = to[0] - from[0], dy = to[1] - from[1], L = Math.hypot(dx, dy);
   if (L < px(30, unit) || opacity <= 0) return null;
-  const ux = dx / L, uy = dy / L, w = px(width, unit) / 2, hw = w * 1.9, h = Math.min(w * 3.6, L * 0.45);
+  const ux = dx / L, uy = dy / L, w = px(width, unit) / 2, hw = w * 1.85, h = Math.min(w * 2, L * 0.4);
   const at = (a: number, b: number): [number, number] => [from[0] + ux * a - uy * b, from[1] + uy * a + ux * b];
   return <Solid pts={[at(0, -w), at(L - h, -w), at(L - h, -hw), at(L, 0), at(L - h, hw), at(L - h, w), at(0, w)]} color={color} depth={depth} z={z} opacity={opacity} />; };
 

@@ -3,7 +3,7 @@
 // voiceover via beats(). Nothing here is a hand-typed number except layout (where the plane sits on the frame).
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
-import { Arc, C, GlowDefs, Grid, Label, Region, Sector, TeachShell, Tex, beats, enter, lerp, move, plane, exit } from '../../kit';
+import { Arrow3D, C, GlowDefs, Grid, Label, Solid, Stage3D, TeachShell, Tex, Tube, beats, enter, lerp, move, plane, exit, useMoment } from '../../kit';
 import type { Vo } from '../../kit';
 import voJson from './vo.json';
 import D from './data.json';
@@ -23,18 +23,23 @@ const t = {
   result: B.word('any', 'minus'), close: B.line('close'),
 };
 export const REVEAL_AT = t.close;           // the title swaps to the answer as the last line starts
+// the one 3D moment: the payoff line, once nothing is read off the picture any more (and clear of every still)
+export const MOMENT = { at: t.close + 0.3, dur: Math.min(2.8, END_AT - 0.5 - (t.close + 0.3)) };
 const three = D.three as [number, number];
 // the half turn must finish before the question resets the dot, whatever the real voice's pace
 const HALF_DUR = Math.min(1.2, t.ask - t.half - 0.1);
 const r3 = Math.hypot(...three);
-const W = 0.3, HEAD_W = 0.55, HEAD = 0.6;   // the number's arrow: half-width, head half-width, head length (plane units)
+const W = 0.3;                              // the number's arrow: half-width (plane units)
+const LIFT = 0.22;                          // the arrow sits in front of the turn wedges (plane units, z)
 
-/** A number drawn as a thick filled arrow from the origin to `tip` (plane values): the subject of every line. */
-const Bar: React.FC<{ tip: [number, number]; color: string; opacity?: number }> = ({ tip, color, opacity = 1 }) => {
-  const L = Math.hypot(...tip); if (L < 0.25 || opacity <= 0) return null;
-  const ux = tip[0] / L, uy = tip[1] / L, h = Math.min(HEAD, L * 0.4);
-  const at = (a: number, b: number): [number, number] => [ux * a - uy * b, uy * a + ux * b];
-  return <Region P={P} pts={[at(0, -W), at(L - h, -W), at(L - h, -HEAD_W), at(L, 0), at(L - h, HEAD_W), at(L - h, W), at(0, W)]} color={color} opacity={opacity} />; };
+/** A filled wedge from the origin (plane values): a turn, as a solid. */
+const wedge = (rad: number, a0: number, a1: number): [number, number][] => {
+  if (Math.abs(a1 - a0) < 1e-3) return [];
+  const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) / (PI / 48)));
+  return [[0, 0], ...Array.from({ length: n + 1 }, (_, k) => { const a = a0 + (a1 - a0) * k / n; return [rad * Math.cos(a), rad * Math.sin(a)] as [number, number]; })]; };
+/** A number drawn as a thick solid arrow from the origin to `tip`: the subject of every line. */
+const Num: React.FC<{ tip: [number, number]; color: string; opacity?: number }> = ({ tip, color, opacity = 1 }) =>
+  <Arrow3D to={tip} color={color} width={2 * W * P.unit} z={LIFT} opacity={opacity} />;
 
 /** angle of the dot (radians) at time s, for the turning phases; null while it is sliding or hidden */
 const dotAngle = (s: number): number => {
@@ -68,39 +73,36 @@ export const Reel: React.FC = () => {
   const pIn = enter(s, t.any + 0.5, 0.4);
   const eq = enter(s, t.so, 0.35) * exit(s, t.any + 0.4, 0.4);
 
+  const mk = useMoment(MOMENT, END_AT), flat = 1 - mk;     // 2D labels step aside while the camera swings
+
   return <TeachShell vo={vo} title="Why does *i × i* = *−1*?" reveal={{ at: REVEAL_AT, text: 'Multiplying by *i* = a _quarter turn_' }} endAt={END_AT}>
     <AbsoluteFill>
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
         <GlowDefs />
-        {/* the number line is the subject of the opening lines: drawn as an object, it settles into an axis once the plane arrives */}
-        <line x1={P.x(-3.2)} y1={P.cy} x2={P.x(3.2)} y2={P.cy} stroke={C.gridAxis} strokeWidth={4} opacity={enter(s, 0.1, 0.5) * planeIn} />
-        <g opacity={enter(s, 0.1, 0.5) * (1 - planeIn)}>
-          <line x1={P.x(-3.2)} y1={P.cy} x2={P.x(3.2)} y2={P.cy} stroke={C.muted} strokeWidth={8} strokeLinecap="round" />
-          {[-3, -2, -1, 0, 1, 2, 3].map(n => <line key={n} x1={P.x(n)} y1={P.cy - 22} x2={P.x(n)} y2={P.cy + 22} stroke={C.muted} strokeWidth={6} strokeLinecap="round" />)}
-        </g>
-        <Grid P={P} r={3} reveal={planeIn} axes="both" opacity={0.4 * planeIn} />
-        {/* number-line ticks, faded once the plane is up */}
-        {[-3, -2, -1, 0, 1, 2, 3].map(n => <Label key={n} P={P} at={[n, 0]} dy={W * P.unit + 44} size={40} color={C.muted} opacity={enter(s, 0.3 + 0.05 * (n + 3), 0.3) * (1 - 0.75 * planeIn)}>{n < 0 ? `−${-n}` : n}</Label>)}
-        <Sector P={P} rad={r3} a0={0} a1={halfArc} color={C.amber} opacity={halfOut} />
-        <Arc P={P} rad={r3} a0={0} a1={halfArc} color={C.amber} opacity={halfOut} />
+        <line x1={P.x(-3.2)} y1={P.cy} x2={P.x(3.2)} y2={P.cy} stroke={C.gridAxis} strokeWidth={4} opacity={enter(s, 0.1, 0.5) * planeIn * flat} />
+        <Grid P={P} r={3} reveal={planeIn} axes="both" opacity={0.4 * planeIn * flat} />
+      </svg>
+      <Stage3D P={P} moment={MOMENT} end={END_AT}>
+        {/* the number line is the subject of the opening lines: a lit rod with ticks, until the plane arrives */}
+        <Tube path={[[-3.2, 0, 0], [3.2, 0, 0]]} r={6} color={C.muted} opacity={enter(s, 0.1, 0.5) * (1 - planeIn)} />
+        {[-3, -2, -1, 0, 1, 2, 3].map(n => <Tube key={n} path={[[n, -0.15, 0], [n, 0.15, 0]]} r={5} color={C.muted} opacity={enter(s, 0.1, 0.5) * (1 - planeIn)} />)}
+        <Solid pts={wedge(r3, 0, halfArc)} color={C.amber} depth={24} opacity={halfOut} />
+        <Solid pts={wedge(r3, 0, q1)} color={C.amber} depth={24} opacity={arcsOut} />
+        <Solid pts={wedge(r3, PI / 2, PI / 2 + q2)} color={C.violetL} depth={24} opacity={arcsOut} />
+        <Num tip={[dot[0] * (s < t.flip ? grow : 1), dot[1]]} color={C.blueL} opacity={dotOpacity} />
+        {/* the any-point demo */}
+        {s >= t.any && <>
+          <Num tip={D.p as [number, number]} color={C.faint} opacity={pIn * enter(s, t.turns, 0.3) * 0.8} />
+          <Solid pts={wedge(pr, pAng, pAng + pTurn)} color={C.amber} depth={24} />
+          <Num tip={pNow} color={C.blueL} opacity={pIn} />
+        </>}
+      </Stage3D>
+      {/* labels, printed from data.json */}
+      <svg width={1080} height={1920} style={{ position: 'absolute', opacity: flat }}>
         {/* "half of a half turn": the half disc split down the middle while the question is asked */}
         {s >= t.ask + 0.4 && s < t.quarter && <line x1={P.cx} y1={P.cy} x2={P.cx} y2={P.y(r3)} stroke={C.text} strokeWidth={6}
           strokeDasharray="14 16" strokeLinecap="round" opacity={enter(s, t.ask + 1.0, 0.4) * halfOut} />}
-        <Sector P={P} rad={r3} a0={0} a1={q1} color={C.amber} opacity={arcsOut} />
-        <Sector P={P} rad={r3} a0={PI / 2} a1={PI / 2 + q2} color={C.violetL} opacity={arcsOut} />
-        <Arc P={P} rad={r3} a0={0} a1={q1} color={C.amber} opacity={arcsOut} />
-        <Arc P={P} rad={r3} a0={PI / 2} a1={PI / 2 + q2} color={C.violetL} opacity={arcsOut} />
-        <Bar tip={[dot[0] * (s < t.flip ? grow : 1), dot[1]]} color={C.blueL} opacity={dotOpacity} />
-        {/* the any-point demo */}
-        {s >= t.any && <>
-          <Bar tip={D.p as [number, number]} color={C.faint} opacity={pIn * enter(s, t.turns, 0.3) * 0.8} />
-          <Sector P={P} rad={pr} a0={pAng} a1={pAng + pTurn} color={C.amber} />
-          <Arc P={P} rad={pr} a0={pAng} a1={pAng + pTurn} color={C.amber} />
-          <Bar tip={pNow} color={C.blueL} opacity={pIn} />
-        </>}
-      </svg>
-      {/* labels, printed from data.json */}
-      <svg width={1080} height={1920} style={{ position: 'absolute' }}>
+        {[-3, -2, -1, 0, 1, 2, 3].map(n => <Label key={n} P={P} at={[n, 0]} dy={W * P.unit + 44} size={40} color={C.muted} opacity={enter(s, 0.3 + 0.05 * (n + 3), 0.3) * (1 - 0.75 * planeIn)}>{n < 0 ? `−${-n}` : n}</Label>)}
         <Label P={P} at={three} dy={-72} opacity={enter(s, 0.6, 0.3) * (1 - enter(s, t.flip, 0.2))} color={C.blueL}>{D.labels.three}</Label>
         <Label P={P} at={D.flipped as [number, number]} dy={-72} opacity={enter(s, t.flip + 0.8, 0.3) * (1 - enter(s, t.half - 0.2, 0.2))} color={C.amber}>{D.labels.flipped}</Label>
         <Label P={P} at={D.up as [number, number]} dx={-110} dy={-10} opacity={enter(s, t.up, 0.3) * arcsOut} color={C.blueL}>{D.labels.up}</Label>
@@ -111,8 +113,8 @@ export const Reel: React.FC = () => {
       {/* "× i" tags on each quarter turn, and the equation */}
       {[[t.quarter, PI / 4, C.amber], [t.again, (3 * PI) / 4, C.violetL]].map(([at, a, col], k) =>
         <div key={k} style={{ position: 'absolute', left: P.p(3.6 * Math.cos(a as number), 0)[0] - 60, top: P.p(0, 3.6 * Math.sin(a as number))[1] - 45, width: 120, textAlign: 'center',
-          opacity: enter(s, (at as number) + 0.3, 0.3) * arcsOut }}><Tex tex={String.raw`\times\, i`} color={col as string} size={56} /></div>)}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: P.y(-1.8), display: 'flex', justifyContent: 'center', opacity: eq,
+          opacity: enter(s, (at as number) + 0.3, 0.3) * arcsOut * flat }}><Tex tex={String.raw`\times\, i`} color={col as string} size={56} /></div>)}
+      <div style={{ position: 'absolute', left: 0, right: 0, top: P.y(-1.8), display: 'flex', justifyContent: 'center', opacity: eq * flat,
         transform: `translateY(-50%) scale(${0.92 + 0.08 * eq})` }}>
         <div style={{ padding: '10px 34px', borderRadius: 20, background: 'rgba(0,0,0,0.85)', border: `2px solid ${C.line}` }}>
           <Tex tex={String.raw`i \times i = -1`} color={C.text} size={76} /></div>
