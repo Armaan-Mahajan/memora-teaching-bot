@@ -47,8 +47,10 @@ The caption and title use the same color as the thing they name, so the eye link
 
 ### How it should sound
 
-Said, not written: a sharp student explaining it to a friend at a desk. Mostly short sentences, some very short ("A quarter
-turn."), the odd longer one; contractions; plain words; concrete nouns. Read every line out loud before running validate.
+Said, not written: someone who knows this cold, explaining it to a friend at a desk. Mostly short sentences, some very
+short ("A quarter turn."), the odd longer one; contractions; plain words; concrete nouns. Aim for a median of about five
+words a sentence, with half the sentences five words or fewer and the longest under twenty. Read every line out loud
+before running validate.
 `tools/voice_lint.py` (run by `validate` on the lines, title and reveal) refuses the habits that make a script read as
 LLM-made:
 - contrast framing: "not just X", "it's not X, it's Y";
@@ -63,14 +65,27 @@ When it flags a line, rewrite the line the way you'd say it; don't swap in a syn
 
 ### Attitude
 
-Properly cynical: the student who has heard "it's obvious" from one textbook too many, and is quietly delighted when the
-maths or physics refuses to behave. Dry, deadpan and a little sarcastic, never gushing. Aim it at how the topic usually gets taught (the formula
-with no reason, "it's obvious", the bit the textbook skips) or at the picture being stubborn. A few lines it fits:
+Deadpan and knowledgeable: the person who has known this for years and says the surprising part as if it were routine.
+Calm and certain, never gushing; the surprise comes from the maths, not the voice. Dry rather than sarcastic, and quietly
+unimpressed by how the topic usually gets taught (the formula with no reason, "it's obvious", the bit the textbook skips)
+or by the picture being stubborn. What that sounds like:
+- **Ask, then answer flat.** A real question, then the answer in one to three words, no build-up: "Which ramp wins? The
+  curved one." / "How many sides does it have? One."
+- **Understate.** Say the strange thing in the plainest words available and stop. No "incredibly", no "mind-blowing".
+- **Show the numbers.** Work one small example out loud, step by step, before the general rule: "Two times i is two i.
+  Times i again. Minus two."
+- **One exact fact.** Where the topic has a real, checked history, one year or one name, said like a date on a receipt
+  (never "legend has it"). Skip it when there isn't one.
+- **Let the maths act.** A dry line can treat the maths as if it were behaving on purpose: "The i's cancel and nobody
+  mentions them again."
+- **Pause before the flat answer**, not after the joke: `[short pause]` on the answer line is usually enough.
+
+A few lines it fits:
 - "Obviously the big wheel. Except no."
 - "They all arrive together. Rude."
 - "Your textbook gives you the formula and leaves."
 - "Same answer, every time. Physics doesn't care what you guessed."
-- "Ah yes, the formula they make you memorise and never explain."
+- "The straight ramp is shorter. It loses anyway."
 - "Eight balls, one finish line. Physics being difficult on purpose."
 Limits:
 - **Two or three dry lines a script**, around the hook and the twist. The payoff line stays straight: the name or the rule,
@@ -86,7 +101,7 @@ put one tag at the start of the line it colours, e.g. `[deadpan] They all arrive
 `[dry]`, `[flat]`, `[sarcastic]`, `[unimpressed]`, `[matter-of-fact]`, `[sighs]`, `[pause]`, `[short pause]`,
 `[quietly]`, `[under breath]`, `[amused]`, `[curious]`, `[surprised]`. At most one per line and four per script, only on
 spoken lines (never the title, reveal, carousel copy or captions), and only where the delivery matters, usually the dry
-lines. Tags are sent to the voice but never shown or counted: captions, timing, word counts and the history drop them.
+lines. Reach for `[deadpan]`, `[matter-of-fact]`, `[flat]` and `[short pause]` first; `[sarcastic]` rarely. Tags are sent to the voice but never shown or counted: captions, timing, word counts and the history drop them.
 `voice_lint` enforces all of this. List the tagged lines in the report so Armaan can check them by ear; if he hears a
 tag read aloud or overacted, drop it and record a new take.
 
