@@ -1,0 +1,78 @@
+"""lint_reel.py's 3D rules (FORMAT.md "3D"). Run: cd reels/remotion/tools && python3 -m pytest test_lint_3d.py -q"""
+import json, os, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOPICS = {"topics": [{"slug": "flat-one", "visual": "2d"}, {"slug": "solid-one", "visual": "3d"}]}
+
+BASE = """import React from 'react';
+import { TeachShell, Stage3D, beats, plane } from '../../kit';
+import voJson from './vo.json';
+import D from './data.json';
+const B = beats(voJson as any);
+const P = plane(540, 835, 100);
+export const END_AT = 10; export const DURATION = 12; export const REVEAL_AT = null;
+%(moment_export)s
+export const Reel: React.FC = () => <TeachShell vo={voJson as any} title="T" endAt={END_AT}>
+  %(stage)s
+</TeachShell>;
+"""
+
+
+def make(tmp, slug, stage='<Stage3D P={P} moment={MOMENT} end={END_AT}>{null}</Stage3D>',
+         moment_export='export const MOMENT = { at: 5, dur: 2.5 };', extra=''):
+    d = tmp / slug; d.mkdir()
+    (d / 'Reel.tsx').write_text(BASE % {'stage': stage, 'moment_export': moment_export} + extra)
+    (d / 'script.json').write_text(json.dumps({"title": "T", "lines": []}))
+    (d / 'compute.py').write_text('')
+    t = tmp / 'topics.json'; t.write_text(json.dumps(TOPICS))
+    return d
+
+
+def lint(d, restore=False):
+    env = {**os.environ, 'TOPICS_JSON': str(d.parent / 'topics.json')}
+    env.pop('RESTORE', None)
+    if restore: env['RESTORE'] = '1'
+    return subprocess.run([sys.executable, os.path.join(HERE, 'lint_reel.py'), str(d)], capture_output=True, text=True, env=env)
+
+
+def test_flat_reel_with_one_moment_passes(tmp_path):
+    r = lint(make(tmp_path, 'flat-one')); assert r.returncode == 0, r.stdout
+
+
+def test_no_stage3d_fails(tmp_path):
+    r = lint(make(tmp_path, 'flat-one', stage='{null}')); assert r.returncode == 1 and 'Stage3D' in r.stdout
+
+
+def test_flat_without_moment_fails(tmp_path):
+    r = lint(make(tmp_path, 'flat-one', stage='<Stage3D P={P}>{null}</Stage3D>', moment_export=''))
+    assert r.returncode == 1 and 'MOMENT' in r.stdout
+
+
+def test_flat_with_two_moments_fails(tmp_path):
+    two = '<Stage3D P={P} moment={MOMENT}>{null}</Stage3D><Stage3D P={P} moment={MOMENT}>{null}</Stage3D>'
+    r = lint(make(tmp_path, 'flat-one', stage=two)); assert r.returncode == 1 and 'one' in r.stdout
+
+
+def test_3d_topic_needs_no_moment(tmp_path):
+    r = lint(make(tmp_path, 'solid-one', stage="<Stage3D P={P} cam={{ az: 0.5, el: 0.4 }}>{null}</Stage3D>", moment_export=''))
+    assert r.returncode == 0, r.stdout
+
+
+def test_unknown_slug_is_flat(tmp_path):
+    r = lint(make(tmp_path, 'not-listed', stage='<Stage3D P={P}>{null}</Stage3D>', moment_export=''))
+    assert r.returncode == 1 and 'MOMENT' in r.stdout
+
+
+def test_useframe_banned(tmp_path):
+    r = lint(make(tmp_path, 'flat-one', extra='\nconst x = useFrame;\n')); assert r.returncode == 1 and 'useFrame' in r.stdout
+
+
+def test_three_import_banned(tmp_path):
+    r = lint(make(tmp_path, 'flat-one', extra="\nimport * as THREE from 'three';\n")); assert r.returncode == 1
+
+
+def test_restore_skips_only_3d_rules(tmp_path):
+    old = make(tmp_path, 'flat-one', stage='{null}', moment_export='')
+    assert lint(old, restore=True).returncode == 0
+    (old / 'Reel.tsx').write_text((old / 'Reel.tsx').read_text() + '\nconst r = Math.random();\n')
+    assert lint(old, restore=True).returncode == 1          # every other rule still applies

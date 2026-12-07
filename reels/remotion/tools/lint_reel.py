@@ -60,6 +60,24 @@ for pat, why in [(r"\b(only|just)\s+\d+\s+(spots?|left|hours?)\b|\blimited time\
                  (r"memora\s*(\.|dot)\s*com|\bwww\.", "never read the address out: it's on the end card"),
                  (r"\bsubscribe\b|\bfollow (us|for)\b|\blink in (the )?bio\b|\bin this video\b|\bsmash\b", "no CTA or filler in the voice (FORMAT.md)")]:
     for m in re.finditer(pat, copy, re.I): problems.append(f'script: "{m.group(0)}" — {why}')
+# 3D (FORMAT.md "3D"): every reel draws its subject with the kit's 3D layer; a flat topic has exactly one 3D moment.
+# RESTORE=1 (re-rendering a post archived before 3D) skips only these rules.
+if not os.environ.get("RESTORE"):
+    slug = os.path.basename(os.path.abspath(d))
+    topics_path = os.environ.get("TOPICS_JSON") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "topics.json")
+    try: visual = next((t.get("visual") for t in json.load(open(topics_path))["topics"] if t.get("slug") == slug), None)
+    except (OSError, ValueError, KeyError): visual = None
+    alls = "\n".join(files.values())
+    if "<Stage3D" not in reel:
+        problems.append("Reel.tsx: draw the subject with the kit's 3D layer (<Stage3D> + Solid/Arrow3D/Tube/Ball/Surface; FORMAT.md \"3D\")")
+    for m in re.finditer(r"\buseFrame\b", alls): problems.append('"useFrame" — the 3D camera and motion are pure functions of the frame (kit Stage3D), never useFrame')
+    if visual != "3d":
+        n = len(re.findall(r"\bmoment=\{MOMENT\}", reel))
+        if not re.search(r"export\s+const\s+MOMENT\b", reel):
+            problems.append(f'Reel.tsx: a flat topic ("{slug}" is {visual or "not in topics.json"}) has one 3D moment: export const MOMENT = {{ at, dur }} (from beats) and pass moment={{MOMENT}} to <Stage3D>')
+        elif n != 1:
+            problems.append(f"Reel.tsx: pass moment={{MOMENT}} to exactly one <Stage3D> (found {n}): one 3D moment per reel")
+
 if problems:
     print("LINT FAILED"); [print("  - " + p) for p in problems]; sys.exit(1)
 print(f"lint ok ({len(files)} file(s))")
