@@ -145,6 +145,9 @@ bash ~/tb/reels/plan.sh check <slug>
 - `check` also runs the **caption check** (`caption_check.py`) on every sheet frame and every carousel / image slide:
   it fails if a label, formula or readout sits on or within 24 px of the caption, and names the frame and rows. Move the
   drawing (from compute.py / Reel.tsx), or, on a carousel / image slide (whose caption is the whole line), shorten the line.
+- `check` also runs the **fill check** (`fill_check.py`) on every sheet frame: it fails a frame whose subject covers
+  less than 4% of the stage or spans less than 55% of it, and names the frame (FORMAT.md "Fill the frame"). Make the
+  subject bigger (the plane's unit) or draw it filled (`Region`, `Sector`); never add unrelated shapes to pass.
 
 **Repair** at most **3** times per post, then drop it and report why. A repair is one round of fixes after `check` fails
 or after you see a problem on the sheet, carousel or thumbnails, followed by `check` again. Fixing what `validate`, the

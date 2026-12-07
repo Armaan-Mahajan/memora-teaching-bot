@@ -8,13 +8,12 @@ The brief for anyone, human or planner, writing a reel. The reasoning and source
    y=0    ┌──────────────────────────┐
           │   (Instagram top UI)     │
    y=250  │   Hook title, held       │  ← Title: bold, 1–2 keywords colored; swaps to the answer/name at the end
-          │                          │
-   y=440  │ ┌──────────────────────┐ │
-          │ │                      │ │
-          │ │   ONE diagram on     │ │  ← the stage: faint grid, glowing strokes, numbers from compute.py
-          │ │   black              │ │
-          │ │                      │ │
-   y=1290 │ └──────────────────────┘ │
+   y=340  │                          │
+          │      ╭──────────╮        │
+          │    ONE subject, big:     │  ← the stage (no box): the subject fills it edge to edge, filled shapes on
+          │    fills the band        │     black, numbers from compute.py
+          │      ╰──────────╯        │
+   y=1330 │                          │
    y=1400 │    caption phrase        │  ← ≤ 4 words, keywords in the diagram's colors
    y=1525 │ ◎ Memora                 │  ← corner mark, the whole teaching part
    y=1590 │   (Instagram bottom UI)  │
@@ -31,6 +30,20 @@ The brief for anyone, human or planner, writing a reel. The reasoning and source
 - **Green**: correct.
 
 The caption and title use the same color as the thing they name, so the eye links word to shape.
+
+## Fill the frame
+
+An empty frame is the main thing that makes a reel look cheap. On every line:
+- **The subject fills the stage** (x 60–1020, y 340–1330): it spans most of the band's width or height, not a dot or a
+  thin line in the middle of black. Size the plane so the shapes that matter reach the edges of the band.
+- **Filled shapes carry the colour, not hairlines.** Draw the thing itself as an area: a number as a thick arrow, a turn
+  as a swept wedge (`<Sector>`), a ramp as a solid (`<Region>`), with `bloom` on big shapes. Strokes are thick (the kit's
+  defaults: arcs 12 px, arrows 14 px, dots r 22).
+- **No box, no always-on grid.** Axes and grid appear only in the lines that use them, faint (`<Grid>` defaults to 40%).
+- **Every line changes the picture**, and the subject stays big while it does.
+- `plan.sh check` runs `fill_check.py` on the contact sheet: a frame fails when drawn shapes cover less than 4% of the
+  stage, or span less than 55% of both its width and height. Pass it by making the subject bigger or filling it.
+  **Never** pass it with decoration (background shapes, extra labels, patterns): one subject, big.
 
 ## The script
 
