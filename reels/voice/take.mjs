@@ -18,7 +18,10 @@ const voice = cfg.voices.find(v => v.name.toLowerCase() === voiceName.toLowerCas
 if (!voice) { console.error(`no voice "${voiceName}" in reels/config.json (have: ${cfg.voices.map(v => v.name).join(', ')})`); process.exit(2); }
 const script = JSON.parse(fs.readFileSync(path.join(dir, 'script.json'), 'utf8'));
 const strip = s => s.replace(/[*_~]/g, '');
-const text = script.lines.map(l => strip(l.text)).join(' ');
+// One tone for the whole reel (FORMAT.md "Tone", tools/tone.py): said once, at the start of the take; on eleven_v4 a tag
+// holds until the next one. align_vo.py drops tags from the alignment, so the words still line up.
+const tone = script.tone || 'matter-of-fact';
+const text = `[${tone}] ` + script.lines.map(l => strip(l.text)).join(' ');
 if (text.length > 1200) { console.error(`script is ${text.length} characters; keep a reel under 1200`); process.exit(2); }
 
 const API = process.env.ELEVENLABS_API_BASE || 'https://api.elevenlabs.io/v1';

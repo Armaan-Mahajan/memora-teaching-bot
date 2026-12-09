@@ -135,14 +135,13 @@ Limits:
 - **Jokes don't make claims.** The accuracy contract covers every line, dry ones included: no invented history, numbers
   or "nobody knows this".
 
-**Delivery tags.** The voice model (eleven_v4) takes audio tags in square brackets, so the dry lines can be *said* dry:
-put one tag at the start of the line it colours, e.g. `[deadpan] They all arrive together. Rude.`. Allowed: `[deadpan]`,
-`[dry]`, `[flat]`, `[sarcastic]`, `[unimpressed]`, `[matter-of-fact]`, `[sighs]`, `[pause]`, `[short pause]`,
-`[quietly]`, `[under breath]`, `[amused]`, `[curious]`, `[surprised]`. At most one per line and four per script, only on
-spoken lines (never the title, reveal, carousel copy or captions), and only where the delivery matters, usually the dry
-lines. Reach for `[deadpan]`, `[matter-of-fact]`, `[flat]` and `[short pause]` first; `[sarcastic]` rarely. Tags are sent to the voice but never shown or counted: captions, timing, word counts and the history drop them.
-`voice_lint` enforces all of this. List the tagged lines in the report so Armaan can check them by ear; if he hears a
-tag read aloud or overacted, drop it and record a new take.
+**Tone.** One tone for the entire reel. The voiceover is one take, and `script.json` names its tone once, as `"tone"`:
+`matter-of-fact` (the default), `deadpan`, `dry` or `flat`. The voice is told it once, at the start of the take, and keeps
+it for every line; the dry lines are dry in their words, not in a change of delivery. So no line carries its own delivery
+tag (`[deadpan]`, `[sarcastic]`, `[sighs]` … in a line are refused by `validate`); the only tags allowed inside a line are
+`[pause]` and `[short pause]`, for the beat before a flat answer. Say the tone in the report; if Armaan hears it
+overacted, change `"tone"` and record a new take. Tags are never shown or counted: captions, timing, word counts and the
+history drop them.
 
 ## Shapes
 

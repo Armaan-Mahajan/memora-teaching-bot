@@ -8,6 +8,7 @@ a "shape" from FORMAT.md with its visible signature; and voice_lint.py (written-
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from voice_lint import lint, untag
+from tone import tone_problems   # one tone for the whole reel (FORMAT.md "Tone")
 from history import SHAPES
 
 d = sys.argv[1].rstrip("/"); p = []
@@ -66,6 +67,7 @@ elif L:
     if shape == "backwards" and L[0].rstrip().endswith("?"):
         p.append("shape backwards: line 1 states the surprising result as a fact (not a question); the rest works back to why")
 p += lint([l.get("text", "") for l in s.get("lines", [])], spoken=True, label=lambda i: f"line '{ids[i]}'")
+p += tone_problems(s, where='')
 p += lint([s.get("title", ""), s.get("reveal", "")], spoken=False, label=lambda i: ("title", "reveal")[i])
 if p:
     print("SCRIPT CHECK FAILED"); [print("  - " + x) for x in p]; sys.exit(1)
