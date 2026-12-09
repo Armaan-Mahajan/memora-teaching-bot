@@ -1,0 +1,34 @@
+{
+ "slug": "hatbox-sphere-area-2",
+ "topic": "hatbox-sphere-area",
+ "subject": "Math",
+ "level": "upper",
+ "shape": "wrong-guess",
+ "tone": "deadpan",
+ "title": "Which has more *area*, the ball or its label?",
+ "reveal": "Same *area*, slice by slice",
+ "lines": [
+  {"id": "ball", "text": "Here's a ball in a can. A perfect fit."},
+  {"id": "ask", "text": "Which has more area, the ball or the can's label? No lids."},
+  {"id": "wrong", "text": "The ~label~, you'd think. The ball only touches it round the middle."},
+  {"id": "slice", "text": "Slice both at the same height. Two thin *rings*."},
+  {"id": "ring", "text": "At this height, the ball's ring has *four fifths* of the can's radius."},
+  {"id": "strip", "text": "But the ball slopes here. Its strip is *five quarters* as wide."},
+  {"id": "cancel", "text": "Four fifths times five quarters. One. [short pause] *Same area*."},
+  {"id": "any", "text": "Move the slice anywhere. It always cancels."},
+  {"id": "stack", "text": "Stack every slice, and both come to four pi r squared."},
+  {"id": "close", "text": "A ball has exactly the *area* of the label on its can."}
+ ],
+ "carousel": [
+  {"line": "ball", "at": 0.98},
+  {"line": "wrong", "at": 0.98},
+  {"line": "slice", "at": 0.98},
+  {"line": "ring", "at": 0.98},
+  {"line": "strip", "at": 0.98},
+  {"line": "cancel", "at": 0.98},
+  {"line": "stack", "at": 0.98}
+ ],
+ "image": {"line": "cancel", "at": 0.98},
+ "thumbnail": {"line": "cancel", "at": 0.98},
+ "thumbnail_alt": {"line": "slice", "at": 0.98}
+}

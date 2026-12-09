@@ -1,0 +1,34 @@
+{
+ "slug": "two-charge-field-2",
+ "topic": "two-charge-field",
+ "subject": "Physics",
+ "level": "upper",
+ "shape": "build-up",
+ "tone": "matter-of-fact",
+ "title": "What does the field of *two charges* look like?",
+ "reveal": "The field is the *sum* of both arrows",
+ "lines": [
+  {"id": "one", "text": "One positive charge. Its field points straight out, every way."},
+  {"id": "far", "text": "Twice as far out, it's a *quarter* as strong."},
+  {"id": "neg", "text": "Now add an equal _negative_ charge. Its field points in."},
+  {"id": "pick", "text": "Pick a point. Each charge gives it an arrow."},
+  {"id": "sum", "text": "Put them tip to tail. The *sum* lies parallel to the line between them."},
+  {"id": "follow", "text": "Do that everywhere, and follow the arrows."},
+  {"id": "lines", "text": "They leave the plus, curve round, and land on the minus."},
+  {"id": "count", "text": "Twenty-four lines out. [short pause] Every one lands on the minus."},
+  {"id": "spin", "text": "Spin it round the line through both charges. Same shape all round."},
+  {"id": "close", "text": "Each charge gives k q over r squared. Add the arrows, and that's the *field*."}
+ ],
+ "carousel": [
+  {"line": "one", "at": 0.98},
+  {"line": "far", "at": 0.98},
+  {"line": "neg", "at": 0.98},
+  {"line": "sum", "at": 0.98},
+  {"line": "lines", "at": 0.98},
+  {"line": "count", "at": 0.98},
+  {"line": "spin", "at": 0.9}
+ ],
+ "image": {"line": "count", "at": 0.98},
+ "thumbnail": {"line": "count", "at": 0.98},
+ "thumbnail_alt": {"line": "sum", "at": 0.98}
+}

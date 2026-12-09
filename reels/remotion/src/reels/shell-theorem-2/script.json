@@ -1,0 +1,36 @@
+{
+ "slug": "shell-theorem-2",
+ "topic": "shell-theorem",
+ "subject": "Physics",
+ "level": "upper",
+ "shape": "picture-first",
+ "tone": "matter-of-fact",
+ "title": "Where does a *planet* pull from?",
+ "reveal": "From outside, all its mass acts at the *centre*",
+ "lines": [
+  {"id": "shell", "text": "A hollow shell pulls this ball."},
+  {"id": "squash", "text": "Squash it to a point."},
+  {"id": "same", "text": "From out here, the pull doesn't change. *Point two five*, both times."},
+  {"id": "patches", "text": "Why? Split the shell into patches."},
+  {"id": "each", "text": "Each patch pulls the ball toward it."},
+  {"id": "pairs", "text": "The sideways pulls come in pairs, and cancel."},
+  {"id": "left", "text": "What's left points at the centre. It adds up to one point's pull, exactly."},
+  {"id": "inside", "text": "Now move the ball _inside_."},
+  {"id": "cone", "text": "A thin cone through the ball cuts out two patches."},
+  {"id": "match", "text": "The far one's twice as far, so four times the area. The pulls cancel."},
+  {"id": "zero", "text": "Every patch has a partner across the ball. *Zero* pull, anywhere inside."},
+  {"id": "close", "text": "So from outside, a planet in round layers pulls as if all its mass were at the *centre*."}
+ ],
+ "carousel": [
+  {"line": "shell", "at": 0.98},
+  {"line": "same", "at": 0.98},
+  {"line": "each", "at": 0.98},
+  {"line": "pairs", "at": 0.98},
+  {"line": "cone", "at": 0.98},
+  {"line": "match", "at": 0.98},
+  {"line": "zero", "at": 0.98}
+ ],
+ "image": {"line": "match", "at": 0.98},
+ "thumbnail": {"line": "same", "at": 0.98},
+ "thumbnail_alt": {"line": "shell", "at": 0.98}
+}

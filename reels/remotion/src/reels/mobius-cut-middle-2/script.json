@@ -1,0 +1,34 @@
+{
+ "slug": "mobius-cut-middle-2",
+ "topic": "mobius-cut-middle",
+ "subject": "Math",
+ "level": "both",
+ "shape": "puzzle",
+ "tone": "deadpan",
+ "title": "Cut it down the middle. How many *pieces*?",
+ "reveal": "Still *one piece*, now with _two sides_",
+ "lines": [
+  {"id": "strip", "text": "Here's a _Möbius strip_. Half a twist, then taped."},
+  {"id": "ask", "text": "Cut it down the middle. How many *pieces*?"},
+  {"id": "guess", "text": "Two, you'd think. One each side of the line."},
+  {"id": "cut", "text": "So cut all the way round, back to the start."},
+  {"id": "paint", "text": "Now paint one side of what's left."},
+  {"id": "lap", "text": "One lap. It's across the cut from where it started."},
+  {"id": "lap2", "text": "It keeps going. Two laps to get back. [short pause] *One piece*."},
+  {"id": "long", "text": "About twice as long as the strip, and half as wide."},
+  {"id": "side", "text": "And there's still blue showing. That's a *second side*."},
+  {"id": "close", "text": "Cut a _Möbius strip_ down the middle, and you get one band with *two sides*."}
+ ],
+ "carousel": [
+  {"line": "strip", "at": 0.98},
+  {"line": "guess", "at": 0.98},
+  {"line": "cut", "at": 0.98, "plus": 0.3},
+  {"line": "lap", "at": 0.98},
+  {"line": "lap2", "at": 0.98},
+  {"line": "long", "at": 0.98},
+  {"line": "side", "at": 0.98}
+ ],
+ "image": {"line": "side", "at": 0.98},
+ "thumbnail": {"line": "lap2", "at": 0.98},
+ "thumbnail_alt": {"line": "guess", "at": 0.98}
+}
