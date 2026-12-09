@@ -89,3 +89,15 @@ def test_twenty_runs_give_sixty_percent(tmp_path):
         posts.insert(0, {"run_date": day.isoformat(), "slug": a["slug"], "topic_slug": a["slug"], "subject": a["subject"],
                          "tier": a["tier"], "status": "sent", "created_at": day.isoformat() + "T12:00:00Z"})
     assert sum(picks) == 12, picks
+
+
+def test_a_run_makes_four_posts_with_four_shapes(tmp_path):
+    """Armaan, 2026-12-09: 4 posts per run (alternate days). Without --n, assign gives 4, each its own shape."""
+    tp, pp = tmp_path / "topics.json", tmp_path / "posts.json"
+    tp.write_text(json.dumps({"topics": pool()})); pp.write_text("[]")
+    r = subprocess.run([sys.executable, os.path.join(HERE, "history.py"), "assign", "--posts", str(pp), "--topics", str(tp),
+                        "--date", TODAY.isoformat()], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    a = json.loads(r.stdout)["assignments"]
+    assert len(a) == 4 and len({x["shape"] for x in a}) == 4
+    assert [x["subject"] for x in a].count("Math") == 2

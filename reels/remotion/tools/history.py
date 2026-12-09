@@ -10,7 +10,7 @@ an empty table is []):
 
 Subcommands:
   assign   today's topics (deterministic; don't override it)
-             history.py assign --posts posts.json --topics ../../topics.json --date 2026-12-04 [--n 2]
+             history.py assign --posts posts.json --topics ../../topics.json --date 2026-12-04 [--n 4]
   check    a written script against earlier posts; exit 1 if it repeats one
              history.py check <reel_dir> --posts posts.json [--assignment assignment.json]   (also: the script's shape)
 
@@ -158,6 +158,6 @@ def check(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     x = sub.add_parser("assign"); x.add_argument("--posts", required=True); x.add_argument("--topics", required=True)
-    x.add_argument("--date", required=True); x.add_argument("--n", type=int, default=2)
+    x.add_argument("--date", required=True); x.add_argument("--n", type=int, default=4)   # posts per run (Armaan, 2026-12-09: 4)
     y = sub.add_parser("check"); y.add_argument("reel_dir"); y.add_argument("--posts", required=True); y.add_argument("--assignment")
     a = ap.parse_args(); assign(a) if a.cmd == "assign" else check(a)

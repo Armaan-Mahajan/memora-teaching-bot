@@ -14,7 +14,7 @@ something wrong.**
 
 ## What a run produces
 
-**2 posts** (unless the routine's prompt says otherwise). A post is one topic, made once and exported three ways from the
+**4 posts** (unless the routine's prompt says otherwise; `history.py assign` gives 4 by default). A post is one topic, made once and exported three ways from the
 same code: a **reel** (1080×1920, 30–60 s, ElevenLabs voice) with its **thumbnail** (Instagram cover and YouTube Shorts
 thumbnail), a **carousel** (1080×1350 slides) and a **single image**. Approved reels go to Instagram and YouTube Shorts.
 They're delivered in this session's chat for Armaan to review. Nothing is posted anywhere: Armaan posts himself.
@@ -217,7 +217,7 @@ Your final message is what Armaan reads:
 4. End with: "Tell me which posts (and which formats) are approved and I'll write the Instagram and YouTube text."
 
 ## After review: Instagram and YouTube text
-Armaan replies in this session, e.g. "1 as a reel, 2 as a carousel", or "both reels, YouTube only". Approved **reels** go to
+Armaan replies in this session, e.g. "1 and 3 as reels, 2 as a carousel", or "all reels, YouTube only". Approved **reels** go to
 Instagram and YouTube Shorts unless he names one platform; approved **carousels or images** only to Instagram. Write the
 text only for the platforms each post was approved for. FORMAT.md "Platforms" has the limits. Every word on every
 platform follows the content rules: only claims the post itself shows, numbers exactly as compute.py printed them, no user
