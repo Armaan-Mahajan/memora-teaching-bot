@@ -54,7 +54,9 @@ TAG = re.compile(r"\[([^\[\]\n]{1,40})\]")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tone import tone_of   # the reel's one tone (FORMAT.md "Tone")
 said = {l.get("id"): l.get("text", "") for l in s["lines"]}   # script text keeps the audio tags vo.json may have dropped
-timeline = {"seconds": round(dur, 1), "tone": tone_of(s), "lines": [
+timeline = {"seconds": round(dur, 1), "tone": tone_of(s), "length": s.get("length", "short"),
+            "famous": bool(topics[topic].get("famous")), "series": s.get("series"),   # FORMAT.md "Length", "Series": for the improvement bot
+            "cold_open": True, "lines": [
     {"id": l.get("id"), "at": round(l["at"], 2), "dur": round(l["dur"], 2), "text": strip(l["text"]),
      "tags": [t.strip().lower() for t in TAG.findall(said.get(l.get("id"), l["text"]))]} for l in vo["lines"]]}
 man["posts"] = [p for p in man["posts"] if p["post_no"] != n] + [{

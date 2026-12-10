@@ -3,14 +3,14 @@
 
 Instagram shows a reel's cover in the profile grid cropped to 3:4: 1080×1440, centred, i.e. rows 240…1680 of the
 1080×1920 frame. This finds everything drawn on the thumbnail (pixels brighter than the black ground) and checks it all
-sits inside that crop. It reports the title (the cover title is centred at y 330, so two lines reach ≈ 402: y < 410) and the diagram
-(y ≥ 410) separately.
+sits inside that crop. It reports the title block (kicker, title, subtitle from y 250; the stage starts at y 520) and the
+diagram (y ≥ 520) separately. The navy ground stays under LUMA (tools/make_ground.py).
 Exit 1 if anything would be cut off. (The full 9:16 frame is what YouTube Shorts and the reel itself show.)
 """
 import sys
 from PIL import Image
 
-CROP = (240, 1680); STAGE_TOP = 410; LUMA = 60
+CROP = (240, 1680); STAGE_TOP = 520; LUMA = 60
 
 def rows_with_content(img, y0, y1):
     px = img.load(); w = img.size[0]

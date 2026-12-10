@@ -10,7 +10,7 @@ d = sys.argv[1].rstrip("/"); problems = []
 files = {f: open(os.path.join(d, f)).read() for f in os.listdir(d) if f.endswith((".tsx", ".ts"))}
 for need in ("script.json", "compute.py", "Reel.tsx"):
     if not os.path.exists(os.path.join(d, need)): problems.append(f"{need} is missing")
-ALLOWED = re.compile(r"^(react|remotion|\.\./\.\./kit|\./[A-Za-z0-9_\-]+|\./(data|vo)\.json)$")
+ALLOWED = re.compile(r"^(react|remotion|\.\./\.\./kit|\./[A-Za-z0-9_\-]+|\./(data|vo|script)\.json)$")
 BANNED = [
     (r"\bfetch\s*\(|XMLHttpRequest|WebSocket|navigator\.|localStorage|sessionStorage", "no network or browser storage"),
     (r"\beval\s*\(|new\s+Function\s*\(|\bimport\s*\(", "no eval / dynamic code"),
@@ -24,7 +24,7 @@ BANNED = [
 for name, src in files.items():
     for m in re.finditer(r"""(?:import|export)\s[^;]*?from\s+['"]([^'"]+)['"]|import\s+['"]([^'"]+)['"]""", src):
         mod = m.group(1) or m.group(2)
-        if not ALLOWED.match(mod): problems.append(f'{name}: import "{mod}" not allowed (react, remotion, ../../kit, ./data.json, ./vo.json, local ./files)')
+        if not ALLOWED.match(mod): problems.append(f'{name}: import "{mod}" not allowed (react, remotion, ../../kit, ./data.json, ./vo.json, ./script.json, local ./files)')
     for pat, why in BANNED:
         for m in re.finditer(pat, src): problems.append(f'{name}: "{m.group(0)}" — {why}')
     # TeX must be String.raw`…` (a plain string silently loses backslashes: "\;" renders as ";")
@@ -71,8 +71,27 @@ def stage_tags(src):
     return out
 
 # 3D (FORMAT.md "3D"): every reel draws its subject with the kit's 3D layer; a flat topic has exactly one 3D moment.
-# RESTORE=1 (re-rendering a post archived before 3D) skips only these rules; any other value keeps them.
+# The hook and the look (FORMAT.md, 2026-12-10): a cold open, and the title block read from script.json.
+# RESTORE=1 (re-rendering a post archived before these rules) skips only these rules; any other value keeps them.
 if os.environ.get("RESTORE") != "1":
+    if not re.search(r"export\s+const\s+COLD_OPEN\s*=\s*coldOpen\(", reel):
+        problems.append('Reel.tsx: open cold (FORMAT.md "The hook"): export const COLD_OPEN = coldOpen(vo, <payoff time from beats>)')
+    elif not re.search(r"<TeachShell\b[^>]*\bcoldOpen=\{COLD_OPEN\}", reel, re.S):
+        problems.append("Reel.tsx: pass coldOpen={COLD_OPEN} to <TeachShell>")
+    if not re.search(r"import\s+\w+\s+from\s+['\"]\./script\.json['\"]", reel) or not re.search(r"<TeachShell\b[^>]*\bscript=\{\w+\}", reel, re.S):
+        problems.append("Reel.tsx: import S from './script.json' and pass script={S} to <TeachShell>: the title block "
+                        "(kicker, title, subtitle, series) comes from the script")
+    # the cold open hands the shell's children a frozen frame; a hook called in the component that renders <TeachShell>
+    # reads the real frame, so the open would show the hook-time picture (empty), not the payoff
+    for m in re.finditer(r"<TeachShell\b", reel):
+        start = max(reel.rfind("\nexport const ", 0, m.start()), reel.rfind("\nconst ", 0, m.start()))
+        end = min([i for i in (reel.find("\nexport const ", m.start()), reel.find("\nconst ", m.start())) if i >= 0] or [len(reel)])
+        body = re.sub(r"/\*.*?\*/|(?<!:)//[^\n]*", "", reel[start:end], flags=re.S)
+        hooks = sorted(set(re.findall(r"\b(useCurrentFrame|useMoment|useT)\s*\(", body)))
+        if hooks:
+            problems.append(f"Reel.tsx: the component that renders <TeachShell> calls {', '.join(hooks)}: move the drawing into a "
+                            "Scene component (const Scene: React.FC = () => {...}) and render <TeachShell ...><Scene /></TeachShell>, "
+                            "or the cold open can't freeze it")
     slug = script.get("topic") or os.path.basename(os.path.abspath(d))   # a repeat post (<topic>-<n>) names its topic in script.json
     topics_path = os.environ.get("TOPICS_JSON") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "topics.json")
     try: visual = next((t.get("visual") for t in json.load(open(topics_path))["topics"] if t.get("slug") == slug), None)

@@ -13,4 +13,11 @@ export type StillProps = { slide?: { line: string }; thumb?: boolean; nocap?: bo
 /** A span of reel time where the shell is mid-animation (the title swapping to the answer, the stage fading into the end
  *  card). A still taken inside one catches two states at once, so tools/stills.mjs refuses those frames. */
 /** 'moment': the reel's one 3D moment (the camera off flat, labels hidden; FORMAT.md "3D"). */
-export type Window = { kind: 'title' | 'end' | 'moment'; from: number; to: number };
+/** 'cold': the cold open rewinding from the payoff picture to the start of the story (FORMAT.md "The hook"). */
+export type Window = { kind: 'title' | 'end' | 'moment' | 'cold'; from: number; to: number };
+/** The cold open: line 1 plays over the scene frozen at `show` (its payoff picture); at `at` it rewinds over `dur` s to the
+ *  scene's own time and the story runs from there. Made by kit coldOpen(vo, show). */
+export type ColdOpen = { show: number; at: number; dur: number };
+/** What the shell reads from script.json: the title block (FORMAT.md "The look") and the series part, if any. */
+export type ScriptMeta = { title: string; kicker?: string; subtitle?: string; reveal?: string;
+  series?: { id: string; name?: string; part: number; of: number } };

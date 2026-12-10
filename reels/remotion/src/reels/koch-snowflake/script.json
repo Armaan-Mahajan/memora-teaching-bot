@@ -1,0 +1,51 @@
+{
+ "slug": "koch-snowflake",
+ "subject": "Math",
+ "level": "both",
+ "shape": "build-up",
+ "length": "long",
+ "tone": "matter-of-fact",
+ "series": {"id": "infinity-drawn", "name": "Infinity, drawn", "part": 1, "of": 3},
+ "kicker": "The Koch snowflake",
+ "title": "This *edge* never ends",
+ "subtitle": "and a small tin of paint fills it",
+ "reveal": "Endless *edge*, finite _area_",
+ "lines": [
+  {"id": "hook", "text": "This snowflake has an edge that *never ends*. A small tin of paint still fills it."},
+  {"id": "triangle", "text": "Start with a triangle. Each side is *one* long."},
+  {"id": "thirds", "text": "Cut every side into thirds."},
+  {"id": "bumps", "text": "On each middle third, build a smaller triangle."},
+  {"id": "four", "text": "Now every side is four pieces instead of three."},
+  {"id": "example", "text": "Four thirds as long. The edge went from three to *four*."},
+  {"id": "again", "text": "Do it again. Every short side grows a point."},
+  {"id": "again-num", "text": "Four thirds again. Five and a third."},
+  {"id": "every", "text": "Every round multiplies the edge by four thirds, and there's no last round."},
+  {"id": "fifty", "text": "After fifty rounds, the edge is over *five million* sides long."},
+  {"id": "area-ask", "text": "So the inside should grow forever too, right?"},
+  {"id": "area-add", "text": "Each round does add triangles. They shrink faster than they multiply."},
+  {"id": "area-nums", "text": "Round one adds a third of the triangle. Round two, four twenty-sevenths."},
+  {"id": "area-sum", "text": "All of it together is eight fifths of the triangle. [short pause] Never more."},
+  {"id": "history", "text": "Helge von Koch published this curve in nineteen oh four."},
+  {"id": "coast", "text": "A coastline does this too. A shorter ruler measures it *longer*."},
+  {"id": "payoff", "text": "An edge that *never ends*, around an area a tin of paint can fill."},
+  {"id": "next", "text": "Part two is a horn you can fill with paint but never paint. Follow so you catch it."}
+ ],
+ "story": {"example": "example", "history": "history", "real_world": "coast"},
+ "sources": [
+  {"line": "history", "url": "https://en.wikipedia.org/wiki/Koch_snowflake", "claim": "Helge von Koch described the curve in a 1904 paper (Arkiv för Matematik, Astronomi och Fysik)"},
+  {"line": "coast", "url": "https://doi.org/10.1126/science.156.3775.636", "claim": "Mandelbrot 1967, How Long Is the Coast of Britain? (Science 156:636): measured coastline length grows as the ruler shrinks (after Richardson)"}
+ ],
+ "carousel": [
+  {"line": "triangle", "at": 0.98},
+  {"line": "bumps", "at": 1.0, "plus": 0.4},
+  {"line": "example", "at": 0.98},
+  {"line": "again-num", "at": 0.98},
+  {"line": "fifty", "at": 0.98},
+  {"line": "area-nums", "at": 0.98},
+  {"line": "area-sum", "at": 0.98},
+  {"line": "coast", "at": 0.98}
+ ],
+ "image": {"line": "area-sum", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "bumps", "at": 1.0, "plus": 0.4}
+}

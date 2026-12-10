@@ -89,7 +89,24 @@ def assign(a):
             if age < SENT_DAYS: return True
         return False
     def recency(t): return max((d for d, _ in last.get(t["slug"], [])), default=dt.date.min)
-    pool = sorted([t for t in topics if not blocked(t) and t.get("status") != "retired"],
+    approved = {r.get("topic_slug") for r in posts if r.get("status") == "approved"}
+    started = {r.get("topic_slug") for r in posts}
+    series = {}                                                  # series id → {part: topic}
+    for t in topics:
+        if t.get("series"): series.setdefault(t["series"]["id"], {})[t["series"]["part"]] = t
+    def unfinished(sid):     # under way: some part made, not every part approved
+        parts = series[sid].values()
+        return any(t["slug"] in started for t in parts) and not all(t["slug"] in approved for t in parts)
+    busy = {sid for sid in series if unfinished(sid)}
+    def series_ok(t):
+        """part n waits for part n−1 to be approved; a series' first part waits while another series is under way"""
+        x = t.get("series")
+        if not x: return True
+        if x["part"] > 1:
+            prev = series[x["id"]].get(x["part"] - 1)
+            return bool(prev) and prev["slug"] in approved
+        return not (busy - {x["id"]})
+    pool = sorted([t for t in topics if not blocked(t) and t.get("status") != "retired" and series_ok(t)],
                   key=lambda t: (t["slug"] in last, recency(t), topics.index(t)))
     def last_used(field, value):
         ds = [day(r.get("run_date") or r["created_at"]) for r in posts if r.get(field) == value]
@@ -99,17 +116,27 @@ def assign(a):
     vis = {t["slug"]: t.get("visual") == "3d" for t in topics}
     dated = sorted((r for r in posts if r.get("topic_slug") in vis), key=lambda r: r.get("created_at") or r.get("run_date") or "", reverse=True)
     recent = [vis[r["topic_slug"]] for r in dated]
-    picks = []
-    for i in range(a.n):
-        want_s, want_t, want_v = subj[i % 2], tier[i % 2], want_3d([vis[t["slug"]] for t in reversed(picks)] + recent)
-        cands = [t for t in pool if t not in picks]
-        is3 = lambda t: (t.get("visual") == "3d") == want_v
-        best = next((t for t in cands if t["subject"] == want_s and is3(t) and t["tier"] == want_t), None) \
-            or next((t for t in cands if t["subject"] == want_s and is3(t)), None) \
-            or next((t for t in cands if t["subject"] == want_s and t["tier"] == want_t), None) \
-            or next((t for t in cands if t["subject"] == want_s), None) or (cands[0] if cands else None)
-        if not best: break
+    # a series part that's due (its previous part approved) goes first, one per series and run
+    picks, seen_series = [], set()
+    for t in pool:
+        x = t.get("series")
+        if x and x["part"] > 1 and x["id"] not in seen_series and len(picks) < a.n:
+            picks.append(t); seen_series.add(x["id"])
+    off = 1 if picks and picks[-1]["subject"] == subj[len(picks) % 2] else 0   # the next pick takes the other subject
+    n_long = a.n // 2
+    for i in range(len(picks), a.n):
+        want_s, want_t = subj[(i + off) % 2], tier[(i + off) % 2]
+        want_v = want_3d([vis[t["slug"]] for t in reversed(picks)] + recent)
+        want_f = sum(1 for t in picks if t.get("famous") or t.get("series")) < n_long   # famous topics fill the long slots
+        cands = [t for t in pool if t not in picks and not (t.get("series") and t["series"]["id"] in seen_series)]
+        if not cands: break
+        best = min(cands, key=lambda t: (t["subject"] != want_s, (t.get("visual") == "3d") != want_v,
+                                         want_f and not t.get("famous"), t["tier"] != want_t, pool.index(t)))
         picks.append(best)
+        if best.get("series"): seen_series.add(best["series"]["id"])
+    # long posts: series parts first, then famous topics, then the earliest picks; n // 2 of them
+    order = sorted(range(len(picks)), key=lambda i: (not picks[i].get("series"), not picks[i].get("famous"), i))
+    long_ = set(order[:n_long])
     w = steering_weights("shape", SHAPES); cyc = shape_cycle(w); pos = (today.toordinal() * max(1, a.n)) % len(cyc)
     def take(avoid):   # next shape round the cycle not in avoid (or, if every shape is, simply the next one)
         nonlocal pos
@@ -124,7 +151,8 @@ def assign(a):
         s = take(set(shapes) | set(alts))
         alts.append(s if s != shapes[i] else take({shapes[i]}))
     out = [{"n": i + 1, **{k: t[k] for k in ("slug", "subject", "tier", "level", "visual", "formats", "topic", "claim")},
-            "shape": shapes[i], "shape_alt": alts[i],
+            "shape": shapes[i], "shape_alt": alts[i], "length": "long" if i in long_ else "short",
+            **({"famous": True} if t.get("famous") else {}), **({"series": t["series"]} if t.get("series") else {}),
             **({"seen": t["seen"]} if t.get("seen") else {})} for i, t in enumerate(picks)]
     tilt = {k: v for k, v in w.items() if v != 1}; feedback = feedback_lines()
     print(json.dumps({"date": a.date, "assignments": out,
@@ -150,8 +178,11 @@ def check(a):
         e = next((x for x in A.get("assignments", []) if x.get("slug") == topic), None)
         if not e: bad.append(f"topic '{topic}' is not in today's assignment")
         elif os.path.basename(os.path.normpath(a.reel_dir)) == topic: pass   # a pilot used as is keeps its own shape
-        elif e.get("shape") and s.get("shape") not in (e["shape"], e.get("shape_alt")):
-            bad.append(f"shape '{s.get('shape')}': today this post is assigned '{e['shape']}' (or, if the topic truly can't take it, '{e.get('shape_alt')}')")
+        else:
+            if e.get("shape") and s.get("shape") not in (e["shape"], e.get("shape_alt")):
+                bad.append(f"shape '{s.get('shape')}': today this post is assigned '{e['shape']}' (or, if the topic truly can't take it, '{e.get('shape_alt')}')")
+            if e.get("length") and s.get("length", "short") != e["length"]:
+                bad.append(f"length '{s.get('length', 'short')}': today this post is assigned '{e['length']}' (FORMAT.md \"Length\")")
     if bad: print("REPEAT OR OFF-ASSIGNMENT"); [print("  - " + b) for b in bad]; sys.exit(1)
     print(f"no repeats against {len(posts)} earlier post(s)")
 

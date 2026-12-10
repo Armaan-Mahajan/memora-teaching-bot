@@ -1,5 +1,5 @@
 """Tests for fill_check.py. Run: cd reels/remotion/tools && python3 -m pytest test_fill_check.py -q"""
-import os, subprocess, sys
+import os, subprocess, sys, tempfile
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -79,3 +79,18 @@ def test_brand_blue_fill_counts(tmp_path):
     # C.blue (#3b82f6) at the kit's 45% Region fill over black: a big filled subject in the brand ink must pass
     im, d = frame(); d.pieslice((120, 415, 960, 1255), 180, 360, fill=(27, 59, 111))
     assert fc.judge(fc.measure(save(im, tmp_path, 'a.jpg'))) is None
+
+
+def test_the_ground_is_not_a_subject():
+    """the navy backdrop (public/ground.jpg, FORMAT.md "The look") never counts as drawn: an empty frame stays empty"""
+    m = fc.measure(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'ground.jpg'))
+    assert m['area'] < 0.005, m
+
+
+def test_a_kit_fill_over_the_ground_counts():
+    """a <Region> at 45% (blue) over the ground still counts"""
+    from PIL import Image
+    g = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'ground.jpg')).convert('RGB')
+    blue = Image.new('RGB', g.size, (59, 130, 246)); im = Image.blend(g, blue, 0.45)
+    p = os.path.join(tempfile.mkdtemp(), 'f.png'); im.save(p)
+    assert fc.measure(p)["area"] > 0.95

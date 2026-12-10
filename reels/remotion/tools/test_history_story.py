@@ -1,0 +1,96 @@
+"""history.py assign: long posts, famous topics and series (FORMAT.md "Length", "Series"; Armaan, 2026-12-10).
+Run: cd reels/remotion/tools && python3 -m pytest test_history_story.py -q"""
+import datetime as dt, json, os, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TODAY = dt.date(2026, 12, 10)
+
+
+def topic(slug, subject, famous=False, series=None, visual="2d", tier="hook"):
+    t = {"slug": slug, "subject": subject, "tier": tier, "level": "both", "visual": visual, "formats": ["reel"],
+         "topic": slug, "claim": "c"}
+    if famous: t["famous"] = True
+    if series: t["series"] = {"id": series[0], "name": series[0].title(), "part": series[1], "of": series[2]}
+    return t
+
+
+def post(slug, subject, status, days_ago):
+    d = (TODAY - dt.timedelta(days=days_ago)).isoformat()
+    return {"run_date": d, "slug": slug, "topic_slug": slug, "subject": subject, "tier": "hook", "status": status,
+            "created_at": d + "T12:00:00Z"}
+
+
+def plain(n=6):
+    return [topic(f"m-{i}", "Math") for i in range(n)] + [topic(f"p-{i}", "Physics") for i in range(n)]
+
+
+def assign(tmp, topics, posts, n=4):
+    tp, pp = tmp / "topics.json", tmp / "posts.json"
+    tp.write_text(json.dumps({"topics": topics})); pp.write_text(json.dumps(posts))
+    r = subprocess.run([sys.executable, os.path.join(HERE, "history.py"), "assign", "--posts", str(pp), "--topics", str(tp),
+                        "--date", TODAY.isoformat(), "--n", str(n)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)["assignments"]
+
+
+def test_two_of_four_are_long(tmp_path):
+    a = assign(tmp_path, plain(), [])
+    assert [x["length"] for x in a].count("long") == 2 and [x["length"] for x in a].count("short") == 2
+
+
+def test_long_posts_go_to_famous_topics(tmp_path):
+    topics = plain() + [topic("m-famous", "Math", famous=True), topic("p-famous", "Physics", famous=True)]
+    a = assign(tmp_path, topics, [])
+    longs = {x["slug"] for x in a if x["length"] == "long"}
+    assert longs == {"m-famous", "p-famous"}
+
+
+def series(sid="inf", subject="Math"):
+    return [topic(f"{sid}-{k}", subject, famous=True, series=(sid, k, 3)) for k in (1, 2, 3)]
+
+
+def test_part_two_waits_for_part_one(tmp_path):
+    # part 2 first in topics.json order, part 1 never made: part 2 can't be picked
+    s = series()
+    a = assign(tmp_path, [s[1], s[2]] + plain(), [])
+    assert not {x["slug"] for x in a} & {"inf-2", "inf-3"}
+
+
+def test_part_two_waits_while_part_one_is_only_sent(tmp_path):
+    s = series()
+    a = assign(tmp_path, s + plain(), [post("inf-1", "Math", "sent", 2)])
+    assert "inf-2" not in {x["slug"] for x in a}
+
+
+def test_part_two_comes_once_part_one_is_approved(tmp_path):
+    s = series(subject="Math")
+    a = assign(tmp_path, plain() + s, [post("inf-1", "Math", "approved", 2), post("p-0", "Physics", "approved", 2)])
+    first = a[0]
+    assert first["slug"] == "inf-2" and first["length"] == "long" and first["series"]["part"] == 2
+    assert sum(x["slug"].startswith("inf-") for x in a) == 1          # one part per run
+
+
+def test_one_series_at_a_time(tmp_path):
+    # series inf is under way (part 1 approved, part 2 due); series fall must not start alongside it
+    a = assign(tmp_path, series("inf") + series("fall", "Physics") + plain(),
+               [post("inf-1", "Math", "approved", 2)])
+    assert "fall-1" not in {x["slug"] for x in a}
+
+
+def test_a_finished_series_frees_the_slot(tmp_path):
+    posts = [post(f"inf-{k}", "Math", "approved", 60 - 2 * k) for k in (1, 2, 3)]
+    a = assign(tmp_path, series("inf") + series("fall", "Physics") + plain(), posts)
+    assert "fall-1" in {x["slug"] for x in a}
+
+
+def test_check_holds_the_length(tmp_path):
+    a = assign(tmp_path, plain(), [])
+    (tmp_path / "assignment.json").write_text(json.dumps({"assignments": a}))
+    e = next(x for x in a if x["length"] == "long")
+    d = tmp_path / (e["slug"] + "-2"); d.mkdir()          # a new folder (a pilot used as is keeps its own shape)
+    (d / "script.json").write_text(json.dumps({"slug": e["slug"] + "-2", "topic": e["slug"], "title": "t", "shape": e["shape"], "length": "short",
+                                               "lines": [{"id": "a", "text": "Words."}]}))
+    (tmp_path / "posts.json").write_text("[]")
+    r = subprocess.run([sys.executable, os.path.join(HERE, "history.py"), "check", str(d), "--posts", str(tmp_path / "posts.json"),
+                        "--assignment", str(tmp_path / "assignment.json")], capture_output=True, text=True)
+    assert r.returncode == 1 and "long" in r.stdout

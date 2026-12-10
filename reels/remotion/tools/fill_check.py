@@ -2,8 +2,9 @@
 """fill_check.py <sheet_dir> — does the subject fill the stage on every line? (FORMAT.md "Fill the frame")
 
 plan.sh check renders one frame 60% through every voiceover line (sheet/NN-<line id>.jpg, plus zz-end for the end card,
-which is skipped). Inside the stage band (x 60–1020, y 340–1330) a pixel counts as drawn when it is coloured
-(saturation > SAT and value > VMIN: every kit colour, including a <Region>/<Sector> fill at 45% over black) or bright
+which is skipped, and 00-open, frame 0: the cold open must already be the full picture). Inside the stage band (x 60–1020, y 520–1330) a pixel counts as drawn when it is coloured
+(saturation > SAT and value > VMIN: every kit colour, including a <Region>/<Sector> fill at 45% over the ground; never the navy
+ground itself) or bright
 (luma > BRIGHT: white text, light lines, highlights). Dark neutral greys never count: the grid (#16161d), axes (#3f3f46) and tick labels
 (#52525b) are scaffolding, so a full-width axis can't make a small subject look wide. The title and caption sit outside
 the band.
@@ -13,12 +14,13 @@ of the band's width and of its height. Exit 1 naming each failing frame and its 
 Calibration (2026-12-07): the old times-i covered 0.1–1.9% on every line; the reference Shorts' frames covered 25–42%
 with spans of 80–100%; the reworked times-i and brachistochrone cover 5.8–37% with spans of 51–100%. 4% / 50% sits well
 below the references and well above an empty frame.
+2026-12-10: the navy ground (value ≤ 62) needs VMIN 72; the stage starts at y 520, under the kicker / title / subtitle block.
 """
 import glob, os, sys
 from PIL import Image, ImageChops
 
-BAND = (60, 340, 1020, 1330)       # x0, y0, x1, y1 at 1080×1920
-SAT, VMIN, BRIGHT = 80, 50, 120
+BAND = (60, 520, 1020, 1330)       # x0, y0, x1, y1 at 1080×1920 (kit tokens BAND.stage: under the title block)
+SAT, VMIN, BRIGHT = 80, 72, 120     # VMIN over the navy ground (public/ground.jpg, value ≤ 62: tools/make_ground.py)
 MIN_AREA, MIN_SPAN = 0.04, 0.50
 
 

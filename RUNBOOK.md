@@ -15,7 +15,7 @@ something wrong.**
 ## What a run produces
 
 **4 posts** (unless the routine's prompt says otherwise; `history.py assign` gives 4 by default). A post is one topic, made once and exported three ways from the
-same code: a **reel** (1080×1920, 30–60 s, ElevenLabs voice) with its **thumbnail** (Instagram cover and YouTube Shorts
+same code: a **reel** (1080×1920, 30–60 s short or 60–125 s long, ElevenLabs voice) with its **thumbnail** (Instagram cover and YouTube Shorts
 thumbnail), a **carousel** (1080×1350 slides) and a **single image**. Approved reels go to Instagram and YouTube Shorts.
 They're delivered in this session's chat for Armaan to review. Nothing is posted anywhere: Armaan posts himself.
 
@@ -76,25 +76,36 @@ restore it in the Supabase dashboard, then run again." Never restore it yourself
    follow the rule and say so in the report. Never edit `feedback.md` or `steering.json` (the shape weights) yourself.
 3. For each assigned topic, choose the folder:
    - If `src/reels/<topic>/` already exists (a pilot) and `posts.json` has no row for that topic, **use it as is**: skip
-     stage 2 and go to stage 3 with that slug.
+     stage 2 and go to stage 3 with that slug. `koch-snowflake` (part 1 of the "Infinity, drawn" series) is one.
    - Otherwise, create a new folder `<topic>-<n>` (`n` = 2, 3, … the first free one), set `"topic": "<topic>"` in its
      script, and **take a different angle** from every earlier post on this topic. `posts.json` has their titles and
      voiceovers. Read them first.
 
 ### 2. Write the post (you)
-Before writing, read both pilots end to end, because they are the reference for what good looks like:
+Before writing, read `src/reels/koch-snowflake/` end to end: it is the reference for the hook, the look and a long story
+script (cold open, claim title, kicker and subtitle, worked example, history and real-world lines with sources, callback,
+series line). The older pilots are still the reference for building scenes, but they predate the hook and look rules:
 `src/reels/times-i/` (maths, a diagram) and `src/reels/brachistochrone/` (physics, a simulation), both flat topics with
 one 3D moment, and `src/reels/mobius-one-side/` (a `visual: "3d"` topic with an orbit camera). Each folder holds:
 
 | file | what it holds |
 |---|---|
-| `script.json` | `slug`, `topic`, `subject`, `level`, `shape`, `title`, `reveal`, `lines` [{id, text}], `carousel` [{line, at, plus}], `image`, `thumbnail` and optional `thumbnail_alt` (each {line, at, plus}) |
+| `script.json` | `slug`, `topic`, `subject`, `level`, `shape`, `length`, `kicker`, `title`, `subtitle`, `reveal`, optional `series`, `story` and `sources`, `lines` [{id, text}], `carousel` [{line, at, plus}], `image`, `thumbnail` and optional `thumbnail_alt` (each {line, at, plus}) |
 | `compute.py` | every number the post shows, and a `claim(...)` for every statement in the voice; it writes `data.json` only if all of them hold |
-| `Reel.tsx` | the scene, built from `../../kit` and wrapped in `<TeachShell>`; it exports `Reel`, `DURATION`, `END_AT` and `REVEAL_AT` (the reveal uses `at: REVEAL_AT`), and `MOMENT` on a flat topic |
+| `Reel.tsx` | the scene, built from `../../kit`: a `Scene` component that draws, and `Reel` = `<TeachShell vo script={S} coldOpen={COLD_OPEN} …><Scene /></TeachShell>` (the cold open freezes only the shell's children, so the frame is read in `Scene`, never in `Reel`); it exports `Reel`, `DURATION`, `END_AT`, `REVEAL_AT` (the reveal uses `at: REVEAL_AT`), `COLD_OPEN = coldOpen(vo, <payoff time>)`, and `MOMENT` on a flat topic |
 
 Rules (FORMAT.md has the full grammar):
-- **The hook is line 1.** Lines are stage directions as narration: one visual change per line, a twist at 40–60%, and the
-  last words are the payoff. Use 85–130 words, numbers spelled the way they're said, and no CTA.
+- **The hook (FORMAT.md "The hook").** The reel opens cold on the finished payoff picture. The title and line 1 are a
+  claim that sounds wrong, never a question; the payoff line calls back to it. Lines are stage directions as narration:
+  one visual change per line, a twist at 40–60%, and the last words are the payoff. Numbers are spelled the way they're
+  said; no CTA, except a series' `next` line.
+- **Length (FORMAT.md "Length").** The assignment gives each post a `length`; write it. `short`: 85–130 words (30–60 s).
+  `long`: 150–260 words (60–125 s), a story: a worked example (`story.example`), a history beat (`story.history`) and a
+  real-world line (`story.real_world`). Every history and real-world line has a `sources` entry: the line id and a URL
+  you opened and read. `history.py check` refuses a length the assignment didn't give.
+- **Series (FORMAT.md "Series").** If the assignment names a `series`, copy it into script.json exactly; every part but
+  the last ends with a `next` line that names the next part and asks to follow (e.g. "Part two: a horn you can fill but
+  never paint. Follow for it.").
 - **Accuracy contract.** compute.py computes positions, labels, times and paths, and asserts each claim. Physics is
   simulated there and checked against a closed form or an independent method. Reel.tsx reads `data.json` and never
   types a number or a label. Beats come from the voice (`B.word('result', 'winner')`), never from hand-picked seconds.
@@ -116,7 +127,7 @@ Rules (FORMAT.md has the full grammar):
 - **Carousel:** 5–9 beats where the picture is complete on its own. The end card is added as the last slide. **Image:**
   the single frame that teaches the idea best.
 - **Thumbnail** (required): the frame that becomes the Instagram cover and the YouTube Shorts thumbnail, rendered with
-  the hook title (never the answer) inside Instagram's 3:4 grid crop and no caption. Pick a complete, labelled diagram.
+  the title block (kicker, claim, subtitle; never the answer) inside Instagram's 3:4 grid crop and no caption. Pick a complete, labelled diagram.
   Add **`thumbnail_alt`** when the main one shows the answer: a frame before the answer appears, for a no-spoiler option.
 - Never put a carousel, image or thumbnail frame on the title's change to the answer or the fade into the end card:
   `plan.sh` refuses it and names the entry to move. Pick a frame a little before the line ends (`"at": 0.98`) rather
@@ -124,7 +135,8 @@ Rules (FORMAT.md has the full grammar):
 
 Then run a **fact check**: a fresh `Agent` call with `model: "sonnet"` per post (never one subagent for two posts). Hand it
 the script's lines, title and reveal, plus compute.py's printed claims, with no "this is ours" framing. Ask it to:
-web-search every historical, naming or date claim (who, when, what a word means); reason through every scientific
+web-search every historical, naming or date claim (who, when, what a word means), open every `sources` URL and say whether
+it supports its line; reason through every scientific
 statement independently; and report what it checked and anything wrong or overstated. Fix whatever it finds. Anything
 below confident goes in the report.
 
@@ -167,7 +179,7 @@ is retried inside it (logged to `~/teach-run/retries.txt`). A refused key is not
 bash ~/tb/reels/plan.sh render <slug>
 bash ~/tb/reels/plan.sh deliver <slug> <post no>
 ```
-`render` takes about 8 minutes for a 50 s reel (3D is drawn on the CPU). It produces and checks:
+`render` takes about 8 minutes for a 50 s reel and 15–20 for a long one (3D is drawn on the CPU). It produces and checks:
 - the MP4 (size, fps, length, an audio stream when voiced, loudness −15 LUFS);
 - the carousel, the image, and the thumbnail(s);
 - the 3:4 grid crop: it prints where the title and the diagram sit on each thumbnail, and fails if either would be cut off.
@@ -205,7 +217,8 @@ It commits each delivered post's reel folder and voice take to `claude/posts-<da
 If you revise a post after review and deliver it again, run it again: it adds a commit. Re-rendering an archived post is a
 maintainer step, never the routine's (it runs no git): check out the post's reel folder and its voice take
 (`reels/remotion/public/vo/<slug>.mp3`) from that branch, then, for a post made before the 3D kit (no `<Stage3D>`), run
-`RESTORE=1 bash reels/plan.sh render <slug>`. `RESTORE=1` skips only the 3D lint rules. The routine never sets it. If the push fails, say so in the
+`RESTORE=1 bash reels/plan.sh render <slug>`. `RESTORE=1` skips only the 3D, hook and look lint rules (posts made before
+2026-12-10 have no cold open). The routine never sets it. If the push fails, say so in the
 report; it doesn't stop the run.
 
 ### 5. Report
@@ -224,7 +237,7 @@ platform follows the content rules: only claims the post itself shows, numbers e
 counts, no urgency, minor-safe.
 
 **Instagram** (every post approved for Instagram):
-- *Cover title* (reels only): the hook title exactly as the reel shows it, markup stripped. The cover image is
+- *Cover title* (reels only): the claim title exactly as the reel shows it, markup stripped. The cover image is
   `-thumbnail.jpg` (or the alt, if Armaan prefers no spoiler).
 - *Caption:* 2–4 short paragraphs in a curious, peer-to-peer voice with the script's dry edge (FORMAT.md "Attitude"):
   what you just saw, why it's surprising, one line that makes you think. A couple of emoji where a real study account would. End with "Link in bio."

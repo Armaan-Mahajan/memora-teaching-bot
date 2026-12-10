@@ -5,23 +5,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOPICS = {"topics": [{"slug": "flat-one", "visual": "2d"}, {"slug": "solid-one", "visual": "3d"}]}
 
 BASE = """import React from 'react';
-import { TeachShell, Stage3D, beats, plane } from '../../kit';
+import { TeachShell, Stage3D, beats, coldOpen, plane } from '../../kit';
 import voJson from './vo.json';
 import D from './data.json';
+import S from './script.json';
 const B = beats(voJson as any);
 const P = plane(540, 835, 100);
 export const END_AT = 10; export const DURATION = 12; export const REVEAL_AT = null;
+export const COLD_OPEN = %(cold)s;
 %(moment_export)s
-export const Reel: React.FC = () => <TeachShell vo={voJson as any} title="T" endAt={END_AT}>
+export const Reel: React.FC = () => <TeachShell vo={voJson as any} %(shell)s endAt={END_AT}>
   %(stage)s
 </TeachShell>;
 """
 
 
 def make(tmp, slug, stage='<Stage3D P={P} moment={MOMENT} end={END_AT}>{null}</Stage3D>',
-         moment_export='export const MOMENT = { at: 5, dur: 2.5 };', extra=''):
+         moment_export='export const MOMENT = { at: 5, dur: 2.5 };', extra='',
+         cold='coldOpen(voJson as any, B.end)', shell='script={S} coldOpen={COLD_OPEN}'):
     d = tmp / slug; d.mkdir()
-    (d / 'Reel.tsx').write_text(BASE % {'stage': stage, 'moment_export': moment_export} + extra)
+    (d / 'Reel.tsx').write_text(BASE % {'stage': stage, 'moment_export': moment_export, 'cold': cold, 'shell': shell} + extra)
     (d / 'script.json').write_text(json.dumps({"title": "T", "lines": []}))
     (d / 'compute.py').write_text('')
     t = tmp / 'topics.json'; t.write_text(json.dumps(TOPICS))

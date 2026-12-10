@@ -7,8 +7,10 @@ The brief for anyone, human or planner, writing a reel. The reasoning and source
 ```
    y=0    ┌──────────────────────────┐
           │   (Instagram top UI)     │
-   y=250  │   Hook title, held       │  ← Title: bold, 1–2 keywords colored; swaps to the answer/name at the end
-   y=340  │                          │
+   y=250  │ PART 1 OF 3 · THE NAME   │  ← kicker: small caps (series part, then the name of the thing)
+          │ The claim, in serif      │  ← title: the hook claim, Newsreader, 1–2 keywords coloured and glowing;
+          │ an italic subtitle       │     swaps to the answer/name at the end; subtitle: one italic line
+   y=520  │                          │
           │      ╭──────────╮        │
           │    ONE subject, big:     │  ← the stage (no box): the subject fills it edge to edge, filled shapes on
           │    fills the band        │     black, numbers from compute.py
@@ -20,6 +22,21 @@ The brief for anyone, human or planner, writing a reel. The reasoning and source
           └──────────────────────────┘
           last 2.8 s: end card (logo, "Learn it. Then actually remember it.", the-memora.com)
 ```
+
+## The look
+
+A lit page, not a dark screen (Armaan, 2026-12-10, after studying the channels that out-perform us):
+- **The navy ground** (`public/ground.jpg`, made by `tools/make_ground.py`): deep blue with light falling from above the
+  title, a slow cloudy texture, grain and a vignette. `TeachShell` lays it under every reel; scenes never paint their own
+  background.
+- **The title block** comes from script.json (`<TeachShell script={S}>`): a **kicker** in small caps (the series part,
+  then the name of the thing: "The Koch snowflake"), the **title** in Newsreader (a book serif) with its keyword coloured
+  and softly glowing, and an optional italic **subtitle** (≤ 48 characters) that finishes the claim. The title block is
+  the same on the reel, the cover and the thumbnail.
+- **Glow belongs to the payoff.** `<Halo x y r color>` puts a soft light behind the answer (amber by default); nothing
+  else glows that way.
+- Captions stay in Geist (they're read at speed); the readouts in the stage corners use the kicker's small caps for their
+  names.
 
 ## Colors mean things
 
@@ -34,7 +51,7 @@ The caption and title use the same color as the thing they name, so the eye link
 ## Fill the frame
 
 An empty frame is the main thing that makes a reel look cheap. On every line:
-- **The subject fills the stage** (x 60–1020, y 340–1330): it spans most of the band's width or height, not a dot or a
+- **The subject fills the stage** (x 60–1020, y 520–1330): it spans most of the band's width or height, not a dot or a
   thin line in the middle of black. Size the plane so the shapes that matter reach the edges of the band.
 - **Filled shapes carry the colour, not hairlines.** Draw the thing itself as an area: a number as a thick arrow, a turn
   as a swept wedge, a ramp as a block: in 3D, `<Arrow3D>` / `<Solid>` (see "3D"), with `bloom` on big 2D shapes. Strokes are thick (the kit's
@@ -48,7 +65,7 @@ An empty frame is the main thing that makes a reel look cheap. On every line:
 ## 3D
 
 Every reel draws its subject as lit 3D objects (kit/three.tsx, on three.js). A reel never imports three.js itself.
-- **`<Stage3D P={P} ...>`** covers the stage band (y 340–1330) with the house lights, material and glow. Put it inside
+- **`<Stage3D P={P} ...>`** covers y 340–1330 (the stage band and the space beside the title block) with the house lights, material and glow. Put it inside
   `<TeachShell>` like an SVG layer; 2D layers (labels, maths, readouts) go **after** it so they sit on top.
 - **Primitives** (plane units; sizes in px): `Solid` (a 2D outline extruded into a slab: wedges, ramps, areas),
   `Arrow3D` (a number or a vector as a thick arrow), `Tube` (tracks, number lines, curves, a path in 3D), `Ball` (a
@@ -66,22 +83,68 @@ Every reel draws its subject as lit 3D objects (kit/three.tsx, on three.js). A r
   `MOMENT`. Pin a 2D label to a 3D point with `project(camAt(P, camFn, s), point)`.
 - **Never:** 3D as decoration (spinning logos, floating shapes that aren't the subject), a skewed view while a value is
   read off the picture, `useFrame`, clocks or random numbers.
-- Examples: `times-i` and `brachistochrone` (flat + one moment), `mobius-one-side` (a 3D topic).
+- Examples: `koch-snowflake` (flat + one moment, and the reference for the hook, the look and a long script), `times-i` and
+  `brachistochrone` (flat + one moment, made before the hook rules), `mobius-one-side` (a 3D topic).
 - The lint enforces `<Stage3D>`, the one moment for flat topics (with `end={END_AT}`) and the banned imports. `<Stage3D>`
   refuses to render a moment that lasts less than 2 s or more than 3 s inside the reel and says by how much. Rendering uses Chromium's
   software GL (`--gl=swangle`): a reel takes about 2.5× as long as a 2D one (~8 min for 50 s).
 
+## The hook
+
+The first second decides whether anyone stays. Three rules, all checked:
+- **Open on the finished picture.** The reel starts on its payoff picture: the full, most striking state of the subject,
+  filling the frame. Line 1 is said over it; then the reel rewinds and builds it. In code:
+  `export const COLD_OPEN = coldOpen(vo, <a time on the payoff line>)` and `<TeachShell coldOpen={COLD_OPEN}>`; the
+  shell freezes the scene at that time under line 1, then scrubs back to the story over 0.8 s (stills avoid the rewind).
+  The shell freezes only its children, so the drawing lives in a `Scene` component that reads the frame, and `Reel` is
+  just `<TeachShell …><Scene /></TeachShell>`; the lint refuses frame hooks in the component that renders the shell.
+  The contact sheet's first frame (`00-open`, frame 0) is the cold open, and the fill check holds it to the same bar.
+- **A claim that sounds wrong, never a question.** The title and line 1 state something that sounds false or impossible
+  and turns out true: "This *edge* never ends" / "This snowflake has an edge that never ends. A small tin of paint still
+  fills it." A plain textbook question ("Which angle throws farthest?") is refused. The puzzle shape asks its question
+  on line 2 or 3, after the claim.
+- **Call back.** The payoff line returns to the hook's claim, now explained, and shares its key word ("An edge that never
+  ends, around an area a tin of paint can fill."). `check_script.py` fails a payoff line with no word in common with line 1
+  or the title.
+
+## Length
+
+Every post is `"length": "short"` or `"long"`, from the assignment (`history.py assign` makes 2 of every 4 long, and
+gives the long ones to famous topics and series parts first):
+
+| length | spoken words | the whole reel | what it holds |
+|---|---|---|---|
+| `short` | 85–130 | 30–60 s | the hook, the build, the twist, the payoff |
+| `long` | 150–260 | 60–125 s | a story: the hook, the build, **one worked example**, the twist, **one exact piece of history** when the topic has one, **one real-world line**, the callback |
+
+A long script names its story beats in `"story"`: `{"example": "<line id>", "real_world": "<line id>", "history":
+"<line id>"}` (history only when there's a real one). The history line and the real-world line state facts compute.py
+can't check, so each has a `"sources"` entry, `{"line", "url", "claim"}`, and the fact check verifies them against the
+source. The **real-world line** is the one exception to "never a line about the topic in general": it names one concrete
+place the idea turns up (a coastline measured with a shorter ruler, a phone's radio, the power grid), with a fact, never
+"it's useful" or "it's everywhere". It still narrates the screen: draw the thing it names.
+
+## Series
+
+A few topics are told over several posts (topics.json `"series"`: `{id, name, part, of}`; two series of three so far).
+`history.py assign` gives part n+1 once part n is approved, one part per run, and starts no new series while one is under
+way. A series post carries the same `"series"` in script.json; the kicker shows "Part 1 of 3". Every part except the
+last ends with one extra line, id **`"next"`**, naming the next part and asking for the follow: "Part two is a horn you
+can fill with paint but never paint. Follow so you catch it." That line is the only place a script may ask for anything;
+the payoff and its callback come just before it.
+
 ## The script
 
-- **35–50 s spoken, 85–130 words**, budgeted at 2.4 words/s.
-- **Line 1 is the hook**: a claim or question that's slightly absurd or contradicts what the viewer learned ("These two wheels travel the same distance, but one is half the size."). Never "In this video…".
+- **The length's word range** (see "Length"), budgeted at 2.4 words/s.
+- **Line 1 is the hook**: a claim that sounds wrong (see "The hook"). Never a question, never "In this video…".
 - **Write stage directions as narration.** Short imperatives the picture obeys: "Multiply by minus one." "Now lock them together." "Mark the bottom." Each line is one visual change.
 - **Twist at 40–60%** (puzzle, build-up, wrong-guess shapes). "But…" / "So where did…" / "What's half of a half turn?"
-- **End on the name or the rule**: the last words are the payoff ("Multiplying by i is just a rotation." / "The Möbius strip."). No CTA in the voice; Memora is in the corner and the end card.
+- **End on the payoff, calling back to the hook** (see "The hook"). No CTA in the voice, except a series part's `"next"`
+  line; Memora is in the corner and the end card.
 - **Spell numbers the way they're said** ("minus three", "three i"), and mark keywords: `*accent*`, `_brand_`, `~wrong~`.
 - **Narrate the screen.** Every line names something the viewer can see at that moment: the thing that just moved, the
   number that just appeared, the ball that's ahead. Never a line about the topic in general, how useful it is, or how the
-  viewer will feel. The contact sheet (one frame 60% through each line) is where this gets checked: each frame shows what
+  viewer will feel (a long script's one real-world line is the exception: see "Length"). The contact sheet (one frame 60% through each line) is where this gets checked: each frame shows what
   its line says.
 
 ### How it should sound
@@ -145,17 +208,17 @@ history drop them.
 
 ## Shapes
 
-Every post has a `"shape"` in `script.json`: the arc it takes. `history.py assign` rotates them by date and gives each post
+Every post has a `"shape"` in `script.json`: the arc it takes, after the cold open and its claim. `history.py assign` rotates them by date and gives each post
 a shape and a fallback (`shape_alt`, only if the topic truly can't take the first); no two posts share one on a day, so the
-feed doesn't settle into one arc. All shapes keep the hook on line 1, the accuracy contract, and the ending on the name or
-the rule.
+feed doesn't settle into one arc. All shapes keep the claim hook on line 1, the cold open, the accuracy contract, and the
+callback ending.
 
 | shape | the arc | checked |
 |---|---|---|
-| `puzzle` | A concrete set-up and a question ("Three ramps. Which ball wins?"); a beat to guess; the picture answers. (brachistochrone) | line 1 or 2 ends with "?" |
+| `puzzle` | The claim, then a concrete set-up and a question ("Three ramps. Which ball wins?"); a beat to guess; the picture answers. (brachistochrone) | line 2 or 3 ends with "?" |
 | `build-up` | Start from something everyone accepts; add one step per line until the strange result falls out. (times-i) | — |
 | `wrong-guess` | Say the answer most people give, out loud; the picture shows it failing (`~wrong~`); then the real one. | `~wrong~` in the first half |
-| `picture-first` | The whole result plays out with almost no words; then walk back through why it works. | first two lines ≤ 12 words |
+| `picture-first` | After the hook, the whole result plays out with almost no words; then walk back through why it works. | lines 2–3 ≤ 12 words |
 | `backwards` | Line 1 states the surprising result as plain fact; the rest works back to why it has to be true. | line 1 isn't a question |
 
 
@@ -197,7 +260,8 @@ One render, two homes for a reel, plus Instagram for the stills. The limits the 
 | Tags | — | one comma-separated line, specific first, `memora` last; **≤ 500 as YouTube counts** (each tag's characters, +2 for the quotes around a tag with a space, + the commas); we stop at 480 |
 | AI label | "AI info" on (AI voice) | "altered or synthetic content" = yes |
 
-Thumbnails: `thumbnail` shows the hook title over the complete, labelled diagram. `thumbnail_alt` (optional) is a frame
+Thumbnails: `thumbnail` shows the title block over the complete, labelled diagram; a frame inside the hook line is
+the cold open's payoff picture, which usually makes the best cover. `thumbnail_alt` (optional) is a frame
 before the answer appears, for a no-spoiler cover. No still (carousel slide, image, thumbnail) may land on the title's
 change to the answer or the fade into the end card. The kit exports those windows (`shellWindows`), and `stills.mjs`
 refuses such frames.

@@ -1,6 +1,6 @@
 """finish_render.py <rendered.mp4> <reel_dir> <final.mp4> — verify a render and, if it has a voice, normalise loudness.
 
-Checks (exit 1 on any failure): 1080×1920, 30 fps, length inside config.json "seconds", an audio stream when the reel
+Checks (exit 1 on any failure): 1080×1920, 30 fps, length inside config.json "seconds" for the script's "length", an audio stream when the reel
 has a real voiceover (vo.json source "elevenlabs"). Loudness: two-pass ffmpeg loudnorm to config "loudness_lufs"
 (-15, as the outreach bot), video stream copied untouched. A silent reel (estimated voice) is copied as is.
 """
@@ -16,8 +16,9 @@ audio = [s for s in probe["streams"] if s["codec_type"] == "audio"]
 dur = float(probe["format"]["duration"]); p = []
 if (v["width"], v["height"]) != (1080, 1920): p.append(f"size {v['width']}×{v['height']}, expected 1080×1920")
 if v["r_frame_rate"] != "30/1": p.append(f"frame rate {v['r_frame_rate']}, expected 30/1")
-lo, hi = cfg["seconds"]
-if not lo <= dur <= hi: p.append(f"length {dur:.1f} s outside {lo}–{hi} s")
+length = json.load(open(os.path.join(d, "script.json"))).get("length", "short")   # FORMAT.md "Length"
+lo, hi = cfg["seconds"][length]
+if not lo <= dur <= hi: p.append(f"length {dur:.1f} s outside {lo}–{hi} s for a {length} reel")
 voiced = vo.get("source") == "elevenlabs"
 if voiced and not audio: p.append("the reel has a voiceover but the render has no audio stream")
 if p:

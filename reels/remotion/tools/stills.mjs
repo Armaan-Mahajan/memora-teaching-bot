@@ -1,6 +1,6 @@
 // stills.mjs <slug> <outDir> [sheet|carousel|image|thumbnail|all] — stills from a reel's own scene code.
 //
-//   sheet      one frame 60% of the way through every voiceover line + one in the end card → <out>/sheet/*.jpg and a
+//   sheet      frame 0 (00-open: the cold open) + one frame 60% of the way through every voiceover line + one in the end card → <out>/sheet/*.jpg and a
 //              contact sheet <out>/sheet.jpg (looked at before anything is delivered). Also the caption check pairs:
 //              every sheet frame and every planned carousel / image slide, rendered with and without its caption →
 //              <out>/capcheck/NN-<name>.png + NN-<name>-nocap.png, for tools/caption_check.py (plan.sh check runs it)
@@ -55,7 +55,8 @@ const planned = [
   ...(script.thumbnail ? [{ what: `thumbnail (line "${script.thumbnail.line}")`, s: script.thumbnail }] : []),
   ...(script.thumbnail_alt ? [{ what: `thumbnail_alt (line "${script.thumbnail_alt.line}")`, s: script.thumbnail_alt }] : []),
 ];
-const NAME = { title: 'the title changing to the answer', end: 'the fade into the end card', moment: 'the 3D moment (camera off flat, labels hidden)' };
+const NAME = { title: 'the title changing to the answer', end: 'the fade into the end card', moment: 'the 3D moment (camera off flat, labels hidden)',
+  cold: "the cold open's rewind to the story" };
 const clashes = [];
 for (const p of planned) {
   const t = frameAt(timeOf(p.s)) / 30;
@@ -72,7 +73,8 @@ const crop = (src, dst) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '
 
 if (mode === 'sheet' || mode === 'all') {
   const d = path.join(outDir, 'sheet'); fs.mkdirSync(d, { recursive: true });
-  const shots = vo.lines.map(l => ({ name: l.id, t: l.at + 0.6 * l.dur })).concat([{ name: 'zz-end', t: comp.durationInFrames / 30 - 0.5 }]);
+  // frame 0 first: the cold open's payoff picture is what a viewer sees before a word is said (FORMAT.md "The hook")
+  const shots = [{ name: 'open', t: 0 }].concat(vo.lines.map(l => ({ name: l.id, t: l.at + 0.6 * l.dur })), [{ name: 'zz-end', t: comp.durationInFrames / 30 - 0.5 }]);
   for (const [i, s] of shots.entries()) await shot(frameAt(s.t), path.join(d, `${String(i).padStart(2, '0')}-${s.name}.jpg`));
   const files = fs.readdirSync(d).filter(f => f.endsWith('.jpg')).sort();
   const cols = 6, rows = Math.ceil(files.length / cols);
