@@ -22,7 +22,8 @@ const strip = s => s.replace(/[*_~]/g, '');
 // holds until the next one. align_vo.py drops tags from the alignment, so the words still line up.
 const tone = script.tone || 'matter-of-fact';
 const text = `[${tone}] ` + script.lines.map(l => strip(l.text)).join(' ');
-if (text.length > 1200) { console.error(`script is ${text.length} characters; keep a reel under 1200`); process.exit(2); }
+// a long script (FORMAT.md "Length", up to 260 words) runs to about 1,500 characters
+if (text.length > 1800) { console.error(`script is ${text.length} characters; keep a reel under 1800`); process.exit(2); }
 
 const API = process.env.ELEVENLABS_API_BASE || 'https://api.elevenlabs.io/v1';
 const H = { 'content-type': 'application/json' };
