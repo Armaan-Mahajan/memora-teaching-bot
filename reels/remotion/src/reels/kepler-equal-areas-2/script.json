@@ -1,0 +1,29 @@
+{
+ "slug": "kepler-equal-areas-2",
+ "topic": "kepler-equal-areas",
+ "subject": "Physics",
+ "level": "upper",
+ "shape": "backwards",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Kepler's second law",
+ "title": "Fast or slow, every wedge is *equal*",
+ "subtitle": "same time, same area, near or far",
+ "reveal": "Equal *areas* in equal times",
+ "lines": [
+  {"id": "hook", "text": "This made-up planet races near the Sun and crawls far out. Every wedge it sweeps has the *same area*."},
+  {"id": "wedge", "text": "Each wedge is a twelfth of its year."},
+  {"id": "near", "text": "Near the Sun, it's quick. A short, fat wedge."},
+  {"id": "far", "text": "Far out, it crawls. A long, thin one."},
+  {"id": "same", "text": "Measure both. [short pause] Equal."},
+  {"id": "why", "text": "Why? Look at the pull."},
+  {"id": "pull", "text": "It points straight at the Sun. Every time."},
+  {"id": "across", "text": "It never pushes sideways to that line."},
+  {"id": "close", "text": "At the near end, it's a quarter as far out. And four times *faster*."},
+  {"id": "product", "text": "So distance times sideways speed comes out the same. Two, both times."},
+  {"id": "payoff", "text": "Half of that, times the time, is the wedge's area. So every wedge has the *same area*."}
+ ],
+ "image": {"line": "same", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "near", "at": 0.98}
+}

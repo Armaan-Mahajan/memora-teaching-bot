@@ -1,0 +1,26 @@
+{
+ "slug": "shm-circle-shadow-2",
+ "topic": "shm-circle-shadow",
+ "subject": "Physics",
+ "level": "upper",
+ "shape": "build-up",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Simple harmonic motion",
+ "title": "A bouncing spring is a *shadow*",
+ "subtitle": "of a ball going round a circle",
+ "reveal": "A spring is a circle seen *side on*",
+ "lines": [
+  {"id": "hook", "text": "This weight on a spring is a *shadow*. The shadow of a ball going round a circle."},
+  {"id": "weight", "text": "Pull the weight down. Let go."},
+  {"id": "bounce", "text": "Fast through the middle. Slow at the top and bottom."},
+  {"id": "circle", "text": "Now a ball, going round a circle at a steady speed."},
+  {"id": "light", "text": "Shine a light at it from the side."},
+  {"id": "shadow", "text": "Its shadow slides up and down the wall. Fast in the middle, slow at the ends."},
+  {"id": "match", "text": "Line them up. [short pause] The shadow and the weight move *together*."},
+  {"id": "pull", "text": "The further the weight gets from the middle, the harder it's pulled back."},
+  {"id": "ball-pull", "text": "The ball needs a pull toward the centre. Its up and down part grows the further the ball is from the middle."},
+  {"id": "payoff", "text": "Same up and down pull, same motion. A bouncing spring is a circle's *shadow*."}
+ ],
+ "thumbnail": {"line": "hook", "at": 0.6}
+}
