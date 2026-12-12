@@ -1,0 +1,46 @@
+{
+ "slug": "point-nine-repeating-2",
+ "topic": "point-nine-repeating",
+ "subject": "Math",
+ "level": "younger",
+ "shape": "picture-first",
+ "length": "long",
+ "tone": "matter-of-fact",
+ "kicker": "Zero point nine repeating",
+ "title": "0.999… is *exactly* 1",
+ "subtitle": "no gap left, not even a tiny one",
+ "reveal": "0.999… and 1 are the *same number*",
+ "lines": [
+  {"id": "hook", "text": "Zero point nine, with nines that never stop, is *exactly* one."},
+  {"id": "fill", "text": "Nine tenths."},
+  {"id": "zoom", "text": "Zoom in. Nine tenths again."},
+  {"id": "again", "text": "And again. And again."},
+  {"id": "each", "text": "Each zoom adds a nine. The *gap* gets ten times smaller."},
+  {"id": "example", "text": "One nine leaves a tenth. Two nines, a hundredth. Three, a thousandth."},
+  {"id": "ask", "text": "So how big is the gap when the nines never stop?"},
+  {"id": "pick", "text": "Pick a tiny gap. A millionth."},
+  {"id": "beat", "text": "Seven nines already get under it."},
+  {"id": "any", "text": "Name a smaller one. A billionth. Ten nines beat that too."},
+  {"id": "only", "text": "The gap is never bigger than any of those. So it can only be *zero*."},
+  {"id": "third", "text": "Check it with thirds. A third is zero point three three three, forever."},
+  {"id": "times", "text": "Times three. Nines, forever. And three thirds is *one*."},
+  {"id": "history", "text": "Euler summed these nines in his algebra book, in seventeen seventy."},
+  {"id": "calc", "text": "A calculator shows a third until it runs out of screen. The threes don't."},
+  {"id": "payoff", "text": "Nines that never stop, and no gap at all. That's *exactly* one."}
+ ],
+ "story": {"example": "example", "history": "history", "real_world": "calc"},
+ "sources": [
+  {"line": "history", "url": "https://en.wikipedia.org/wiki/0.999...", "claim": "Euler's Elements of Algebra (1770) sums 0.999… as a geometric series to get 1. Not opened in this run (en.wikipedia.org is outside the session's network; Armaan waived opening a source for this reel); supported by web search snippets citing the article"},
+  {"line": "calc", "url": "https://en.wikipedia.org/wiki/0.999...", "claim": "a calculator display has a fixed number of digits, so a third shows as 0.333… cut off (an 8-digit display: 0.3333333, checked in compute.py). Not opened in this run, waived by Armaan"}
+ ],
+ "carousel": [
+  {"line": "fill", "at": 0.98},
+  {"line": "zoom", "at": 0.98},
+  {"line": "example", "at": 0.98},
+  {"line": "beat", "at": 0.98},
+  {"line": "only", "at": 0.98},
+  {"line": "times", "at": 0.98}
+ ],
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "zoom", "at": 0.98}
+}
