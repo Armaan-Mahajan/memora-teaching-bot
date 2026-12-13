@@ -1,0 +1,37 @@
+{
+ "slug": "inverse-square-light-2",
+ "topic": "inverse-square-light",
+ "subject": "Physics",
+ "level": "younger",
+ "shape": "picture-first",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "The inverse square law",
+ "title": "Twice as far, a *quarter* of the light",
+ "subtitle": "and half is the tempting guess",
+ "reveal": "Brightness falls as *one over r²*",
+ "lines": [
+  {"id": "hook", "text": "Step twice as far from a small bulb, and each bit of your page gets a *quarter* of the light."},
+  {"id": "one", "text": "One square of light, one step out."},
+  {"id": "two", "text": "Now two steps out."},
+  {"id": "four", "text": "The same light now covers *four* squares."},
+  {"id": "quarter", "text": "Each one gets a *quarter*. [short pause] Not half."},
+  {"id": "three", "text": "Three steps out, it spreads over nine squares. About a ninth each."},
+  {"id": "why", "text": "Why squares? The light spreads wider and taller at once."},
+  {"id": "wide", "text": "Twice as far, it's twice as wide. And twice as tall."},
+  {"id": "area", "text": "Two times two. Four times the area, for the same light."},
+  {"id": "sphere", "text": "All the way round, it's a sphere. Twice the radius, four times the area."},
+  {"id": "payoff", "text": "Twice as far from a small bulb, a *quarter* of the light."}
+ ],
+ "carousel": [
+  {"line": "one", "at": 0.98},
+  {"line": "four", "at": 0.98},
+  {"line": "quarter", "at": 0.98},
+  {"line": "three", "at": 0.98},
+  {"line": "wide", "at": 0.98},
+  {"line": "sphere", "at": 0.98}
+ ],
+ "image": {"line": "quarter", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "one", "at": 0.98}
+}

@@ -1,0 +1,144 @@
+{
+ "slug": "gabriels-horn-2",
+ "topic": "gabriels-horn",
+ "subject": "Math",
+ "level": "upper",
+ "shape": "wrong-guess",
+ "length": "long",
+ "tone": "matter-of-fact",
+ "series": {
+  "id": "infinity-drawn",
+  "name": "Infinity, drawn",
+  "part": 2,
+  "of": 3
+ },
+ "kicker": "Gabriel's horn",
+ "title": "You can't paint this *horn*",
+ "subtitle": "evenly, though three litres of paint fill it",
+ "reveal": "Holds *π litres*, endless _outside_",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "This horn holds just over three litres of paint. An even coat on its *outside* never ends."
+  },
+  {
+   "id": "curve",
+   "text": "Draw one over x, starting at one."
+  },
+  {
+   "id": "spin",
+   "text": "Spin it round the axis. A horn that never ends."
+  },
+  {
+   "id": "mouth",
+   "text": "Make the mouth twenty centimetres across."
+  },
+  {
+   "id": "guess",
+   "text": "It never ends, so it holds ~endless paint~. Surely."
+  },
+  {
+   "id": "cut",
+   "text": "Cut it each time it gets twice as far out."
+  },
+  {
+   "id": "example",
+   "text": "The first piece holds half of pi litres. The next, a quarter."
+  },
+  {
+   "id": "sum",
+   "text": "Then an eighth. All together, *pi litres*. About three point one four."
+  },
+  {
+   "id": "outside",
+   "text": "So the inside's fine. Now the outside."
+  },
+  {
+   "id": "skin",
+   "text": "Every piece has over four hundred square centimetres of skin."
+  },
+  {
+   "id": "forever",
+   "text": "Every one. And the pieces never run out. So the skin *never ends*."
+  },
+  {
+   "id": "history",
+   "text": "Evangelista Torricelli published this shape in sixteen forty-four."
+  },
+  {
+   "id": "coat",
+   "text": "A coat of house paint is under a tenth of a millimetre thick."
+  },
+  {
+   "id": "thin",
+   "text": "A kilometre out, the whole horn is thinner than that."
+  },
+  {
+   "id": "payoff",
+   "text": "Three litres fill this horn. An even coat on its *outside* never ends."
+  },
+  {
+   "id": "next",
+   "text": "Part three is a stack of blocks that leans out as far as you like. Follow so you catch it."
+  }
+ ],
+ "story": {
+  "example": "example",
+  "history": "history",
+  "real_world": "coat"
+ },
+ "sources": [
+  {
+   "line": "history",
+   "url": "https://en.wikipedia.org/wiki/Gabriel%27s_horn",
+   "claim": "Torricelli's 'acute hyperbolic solid' (De solido hyperbolico acuto) appeared in his Opera geometrica, 1644"
+  },
+  {
+   "line": "coat",
+   "url": "https://engineerfix.com/how-thick-is-a-layer-of-paint/",
+   "claim": "one dry coat of household paint is roughly 25–50 microns (1–2 mils), i.e. under 0.1 mm"
+  }
+ ],
+ "carousel": [
+  {
+   "line": "spin",
+   "at": 0.98
+  },
+  {
+   "line": "cut",
+   "at": 0.98
+  },
+  {
+   "line": "example",
+   "at": 0.98
+  },
+  {
+   "line": "sum",
+   "at": 0.98
+  },
+  {
+   "line": "skin",
+   "at": 0.98
+  },
+  {
+   "line": "forever",
+   "at": 0.8
+  },
+  {
+   "line": "thin",
+   "at": 0.75
+  }
+ ],
+ "image": {
+  "line": "forever",
+  "at": 0.8
+ },
+ "thumbnail": {
+  "line": "hook",
+  "at": 0.6
+ },
+ "thumbnail_alt": {
+  "line": "cut",
+  "at": 0.98
+ }
+}

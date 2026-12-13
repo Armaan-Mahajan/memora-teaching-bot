@@ -1,0 +1,36 @@
+{
+ "slug": "tetrahedron-in-cube-2",
+ "topic": "tetrahedron-in-cube",
+ "subject": "Math",
+ "level": "both",
+ "shape": "backwards",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "A tetrahedron in a cube",
+ "title": "This *pyramid* is exactly a third of its cube",
+ "subtitle": "and four corners prove it",
+ "reveal": "Cube minus four corners is *one third*",
+ "lines": [
+  {"id": "hook", "text": "This pyramid fills exactly a *third* of the cube around it."},
+  {"id": "corners", "text": "Pick every other corner of a cube. No two of them share an edge."},
+  {"id": "join", "text": "Join them up. Every edge is a diagonal across a face."},
+  {"id": "same", "text": "So all six edges are the same length."},
+  {"id": "left", "text": "Now pull away what's left over. Four corner pieces."},
+  {"id": "piece", "text": "Each one's a pyramid. Its base is half a face. Its height, one edge."},
+  {"id": "sixth", "text": "A third of base times height. A third of a half is a *sixth*."},
+  {"id": "four", "text": "Four corners, four sixths of the cube."},
+  {"id": "sub", "text": "One whole cube, minus four sixths. Two sixths stay in the middle."},
+  {"id": "payoff", "text": "Two sixths is a *third*. Exactly a third of the cube."}
+ ],
+ "carousel": [
+  {"line": "corners", "at": 0.98},
+  {"line": "join", "at": 0.98},
+  {"line": "left", "at": 0.98},
+  {"line": "piece", "at": 0.98},
+  {"line": "sixth", "at": 0.98},
+  {"line": "sub", "at": 0.98}
+ ],
+ "image": {"line": "sub", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "join", "at": 0.98}
+}
