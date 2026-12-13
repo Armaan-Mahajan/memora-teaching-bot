@@ -189,6 +189,6 @@ def check(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     x = sub.add_parser("assign"); x.add_argument("--posts", required=True); x.add_argument("--topics", required=True)
-    x.add_argument("--date", required=True); x.add_argument("--n", type=int, default=4)   # posts per run (Armaan, 2026-12-09: 4)
+    x.add_argument("--date", required=True); x.add_argument("--n", type=int, default=3)   # posts per run (Armaan, 2026-12-13: 3; was 4)
     y = sub.add_parser("check"); y.add_argument("reel_dir"); y.add_argument("--posts", required=True); y.add_argument("--assignment")
     a = ap.parse_args(); assign(a) if a.cmd == "assign" else check(a)
