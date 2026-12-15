@@ -1,0 +1,48 @@
+{
+ "slug": "block-overhang-2",
+ "topic": "block-overhang",
+ "subject": "Physics",
+ "level": "both",
+ "shape": "picture-first",
+ "length": "long",
+ "tone": "matter-of-fact",
+ "series": {"id": "infinity-drawn", "name": "Infinity, drawn", "part": 3, "of": 3},
+ "kicker": "The harmonic stack",
+ "title": "This *stack* can lean out as far as you like",
+ "subtitle": "no glue, just more blocks",
+ "reveal": "It leans by half the *harmonic sum*",
+ "lines": [
+  {"id": "hook", "text": "A stack of perfect blocks can lean out past the table as far as you like. No glue."},
+  {"id": "four", "text": "Four blocks."},
+  {"id": "slide", "text": "Slide them out, top first, until they just balance."},
+  {"id": "past", "text": "The top block is now *completely past* the edge."},
+  {"id": "balance", "text": "Look at the blocks above any edge. Their balance point sits right on it."},
+  {"id": "example", "text": "The top one sticks out a *half*. Then a quarter, a sixth, an eighth."},
+  {"id": "sum", "text": "Add them up. *Twenty-five twenty-fourths* of a block."},
+  {"id": "ask", "text": "So is there a limit? [short pause] No."},
+  {"id": "double", "text": "Double the stack to eight. It leans out at least another *quarter*."},
+  {"id": "again", "text": "Double it again. Another quarter. You can always double, so the lean never stops."},
+  {"id": "slow", "text": "It's just slow. Two block lengths out takes *thirty-one* blocks."},
+  {"id": "three", "text": "Three lengths out takes *two hundred and twenty-seven*."},
+  {"id": "history", "text": "Paul Johnson wrote it up in nineteen fifty-five, as the Leaning Tower of Lire."},
+  {"id": "corbel", "text": "Mycenaean builders stepped each layer of stone a little further in, to close a roof. The Treasury of Atreus is about thirteen metres high."},
+  {"id": "payoff", "text": "A stack that leans out *as far as you like*. You just need a lot of blocks."}
+ ],
+ "story": {"example": "example", "history": "history", "real_world": "corbel"},
+ "sources": [
+  {"line": "history", "url": "https://en.wikipedia.org/wiki/Block-stacking_problem", "claim": "Paul B. Johnson, 'Leaning Tower of Lire', American Journal of Physics 23(4):240 (1955): a write-up of the harmonic stack (the problem itself is older)"},
+  {"line": "corbel", "url": "https://en.wikipedia.org/wiki/Treasury_of_Atreus", "claim": "the Treasury of Atreus at Mycenae (Mycenaean, c. 1300-1250 BC) is roofed by a corbelled dome: each course of stone steps inward; its chamber is about 13.2 m high and 14.5 m across"}
+ ],
+ "carousel": [
+  {"line": "past", "at": 0.98},
+  {"line": "balance", "at": 0.98},
+  {"line": "example", "at": 0.98},
+  {"line": "sum", "at": 0.98},
+  {"line": "double", "at": 0.98},
+  {"line": "slow", "at": 0.98},
+  {"line": "three", "at": 0.98}
+ ],
+ "image": {"line": "example", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "past", "at": 0.98}
+}

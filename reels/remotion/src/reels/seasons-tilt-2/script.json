@@ -1,0 +1,97 @@
+{
+ "slug": "seasons-tilt-2",
+ "topic": "seasons-tilt",
+ "subject": "Physics",
+ "level": "younger",
+ "shape": "puzzle",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Why we have seasons",
+ "title": "Earth is *closest* to the Sun in January",
+ "subtitle": "in the middle of northern winter",
+ "reveal": "The *tilt* makes the seasons",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Earth is *closest* to the Sun in January. Up north, that's the middle of winter."
+  },
+  {
+   "id": "dist",
+   "text": "January, about a hundred and forty-seven million kilometres. July, a hundred and fifty-two."
+  },
+  {
+   "id": "ask",
+   "text": "Only about three percent different. So what makes July warm up here?"
+  },
+  {
+   "id": "tilt",
+   "text": "The axis is tilted, about twenty-three degrees."
+  },
+  {
+   "id": "same",
+   "text": "And it points the same way all year."
+  },
+  {
+   "id": "june",
+   "text": "In June, the north leans *toward* the Sun."
+  },
+  {
+   "id": "high",
+   "text": "In London, the noon Sun climbs to *sixty-two* degrees."
+  },
+  {
+   "id": "dec",
+   "text": "In December, the north leans away. Noon Sun, *fifteen* degrees."
+  },
+  {
+   "id": "spread",
+   "text": "A low Sun spreads the same light over more than three times the ground."
+  },
+  {
+   "id": "days",
+   "text": "The days shrink too. Over sixteen hours of light in June. Under eight in December."
+  },
+  {
+   "id": "payoff",
+   "text": "So the *tilt* makes winter up north, even when we're closest to the Sun."
+  }
+ ],
+ "carousel": [
+  {
+   "line": "ask",
+   "at": 0.98
+  },
+  {
+   "line": "tilt",
+   "at": 0.98
+  },
+  {
+   "line": "same",
+   "at": 0.98
+  },
+  {
+   "line": "high",
+   "at": 0.98
+  },
+  {
+   "line": "dec",
+   "at": 0.98
+  },
+  {
+   "line": "spread",
+   "at": 0.98
+  }
+ ],
+ "image": {
+  "line": "spread",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "hook",
+  "at": 0.6
+ },
+ "thumbnail_alt": {
+  "line": "dist",
+  "at": 0.98
+ }
+}

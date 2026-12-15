@@ -1,0 +1,109 @@
+{
+ "slug": "platonic-five-2",
+ "topic": "platonic-five",
+ "subject": "Math",
+ "level": "both",
+ "shape": "backwards",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "The Platonic solids",
+ "title": "There is no *sixth* perfect solid",
+ "subtitle": "and one corner proves it",
+ "reveal": "Only *five* corners close up",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Only five perfect solids have no dents. A *sixth* can't exist."
+  },
+  {
+   "id": "corner",
+   "text": "Same regular face everywhere, same number at every corner. Look at one."
+  },
+  {
+   "id": "three",
+   "text": "At least three faces meet. Two can't make a corner."
+  },
+  {
+   "id": "unfold",
+   "text": "Unfold it flat. The angles leave a *gap*."
+  },
+  {
+   "id": "fold",
+   "text": "Fold it up, and the gap closes. So the angles add to under a full turn."
+  },
+  {
+   "id": "tri",
+   "text": "Triangles are sixty degrees. Three, four or five leave a gap."
+  },
+  {
+   "id": "six",
+   "text": "Six make three sixty and lie ~flat~. More won't fit."
+  },
+  {
+   "id": "square",
+   "text": "Squares are ninety. Three make a *cube*. Four lie ~flat~."
+  },
+  {
+   "id": "pent",
+   "text": "Pentagons are a hundred and eight. Three fit. Four ~don't~."
+  },
+  {
+   "id": "hex",
+   "text": "Hexagons are a hundred and twenty. Three lie ~flat~."
+  },
+  {
+   "id": "bigger",
+   "text": "Faces with more sides can't even fit three."
+  },
+  {
+   "id": "payoff",
+   "text": "Five corners that close, each building one solid. No *sixth*."
+  }
+ ],
+ "carousel": [
+  {
+   "line": "three",
+   "at": 0.98
+  },
+  {
+   "line": "unfold",
+   "at": 0.98
+  },
+  {
+   "line": "tri",
+   "at": 0.98
+  },
+  {
+   "line": "six",
+   "at": 0.98
+  },
+  {
+   "line": "square",
+   "at": 0.98
+  },
+  {
+   "line": "pent",
+   "at": 0.98
+  },
+  {
+   "line": "hex",
+   "at": 0.98
+  },
+  {
+   "line": "bigger",
+   "at": 0.98
+  }
+ ],
+ "image": {
+  "line": "unfold",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "hook",
+  "at": 0.6
+ },
+ "thumbnail_alt": {
+  "line": "unfold",
+  "at": 0.98
+ }
+}
