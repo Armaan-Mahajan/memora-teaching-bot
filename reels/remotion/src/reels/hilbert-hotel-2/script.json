@@ -1,0 +1,75 @@
+{
+ "slug": "hilbert-hotel-2",
+ "topic": "hilbert-hotel",
+ "subject": "Math",
+ "level": "both",
+ "shape": "build-up",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Hilbert's hotel",
+ "title": "A *full* hotel still has room",
+ "subtitle": "endless rooms, and every one is taken",
+ "reveal": "Move everyone, and there's *room*",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "This hotel is *full*, and it still has room for one more guest."
+  },
+  {
+   "id": "rooms",
+   "text": "Its rooms go one, two, three, and they never run out."
+  },
+  {
+   "id": "guests",
+   "text": "Every room has a guest. No gaps."
+  },
+  {
+   "id": "arrive",
+   "text": "A new guest turns up. Everyone moves *one room up*."
+  },
+  {
+   "id": "example",
+   "text": "Room one goes to two. Two goes to three. Three goes to four."
+  },
+  {
+   "id": "rule",
+   "text": "Room n goes to n plus one. There's always a next room."
+  },
+  {
+   "id": "empty",
+   "text": "Nobody's left over. [short pause] And room one is *empty*."
+  },
+  {
+   "id": "bus",
+   "text": "Now a bus pulls up. Its passengers are numbered one, two, three, forever."
+  },
+  {
+   "id": "double",
+   "text": "Everyone moves to double their room number. One to two, three to six."
+  },
+  {
+   "id": "odd",
+   "text": "Every odd room is free. There are endless odd rooms."
+  },
+  {
+   "id": "fill",
+   "text": "So the whole bus fits."
+  },
+  {
+   "id": "payoff",
+   "text": "A *full* hotel, and still room for the whole bus."
+  }
+ ],
+ "image": {
+  "line": "fill",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "hook",
+  "at": 0.6
+ },
+ "thumbnail_alt": {
+  "line": "guests",
+  "at": 0.98
+ }
+}

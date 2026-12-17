@@ -1,0 +1,97 @@
+{
+ "slug": "refraction-marching-2",
+ "topic": "refraction-marching",
+ "subject": "Physics",
+ "level": "younger",
+ "shape": "puzzle",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Refraction",
+ "title": "Slowing at an angle makes light *turn*",
+ "subtitle": "like a marching row stepping into mud",
+ "reveal": "Half the speed, half the *sine*",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Slow down one end of a marching row, and the whole row *turns*."
+  },
+  {
+   "id": "mud",
+   "text": "This row hits mud at an angle. In mud, they march at half speed."
+  },
+  {
+   "id": "ask",
+   "text": "So which way does the row turn?"
+  },
+  {
+   "id": "left",
+   "text": "The left end reaches the mud first, and slows down."
+  },
+  {
+   "id": "right",
+   "text": "The right end hasn't heard about the mud. Still full speed."
+  },
+  {
+   "id": "swing",
+   "text": "So the row swings round, to head more *straight into* the mud."
+  },
+  {
+   "id": "angles",
+   "text": "It came in fifty degrees off straight. Now it's twenty-two and a half."
+  },
+  {
+   "id": "sine",
+   "text": "Halve the sine of fifty degrees. You get the sine of the new angle."
+  },
+  {
+   "id": "light",
+   "text": "Light does this too, going into glass. Each wave crest is like a row."
+  },
+  {
+   "id": "payoff",
+   "text": "One end slows first, so the whole wave *turns*."
+  }
+ ],
+ "carousel": [
+  {
+   "line": "mud",
+   "at": 0.98
+  },
+  {
+   "line": "left",
+   "at": 0.98
+  },
+  {
+   "line": "right",
+   "at": 0.98
+  },
+  {
+   "line": "swing",
+   "at": 0.98
+  },
+  {
+   "line": "angles",
+   "at": 0.98
+  },
+  {
+   "line": "sine",
+   "at": 0.98
+  },
+  {
+   "line": "light",
+   "at": 0.98
+  }
+ ],
+ "image": {
+  "line": "light",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "hook",
+  "at": 0.6
+ },
+ "thumbnail_alt": {
+  "line": "mud",
+  "at": 0.98
+ }
+}

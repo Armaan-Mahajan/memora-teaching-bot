@@ -1,0 +1,154 @@
+{
+ "slug": "tesseract-shadow-2",
+ "topic": "tesseract-shadow",
+ "subject": "Math",
+ "level": "both",
+ "shape": "backwards",
+ "length": "long",
+ "tone": "matter-of-fact",
+ "kicker": "The tesseract",
+ "title": "This cube is a *4D* shadow",
+ "subtitle": "sixteen corners, all counted by hand",
+ "reveal": "A _tesseract_ has *eight* cubes for walls",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "This cube inside a cube is the shadow of a *four-dimensional* cube. Its walls are eight cubes."
+  },
+  {
+   "id": "square",
+   "text": "Work back from a square. Each corner is two digits, zero or one."
+  },
+  {
+   "id": "cube",
+   "text": "Add a third digit, and you get a cube. Eight corners."
+  },
+  {
+   "id": "four",
+   "text": "A fourth digit doubles it again. *Sixteen* corners."
+  },
+  {
+   "id": "edges",
+   "text": "An edge joins two corners that differ in one digit."
+  },
+  {
+   "id": "example",
+   "text": "Each corner has four digits to flip. So four edges each. Sixteen times four is sixty-four."
+  },
+  {
+   "id": "twice",
+   "text": "That counts every edge twice. So, *thirty-two*."
+  },
+  {
+   "id": "squares",
+   "text": "Fix two digits. The other two trace a square."
+  },
+  {
+   "id": "squares-n",
+   "text": "Six ways to pick the pair, four ways to set them. *Twenty-four* squares."
+  },
+  {
+   "id": "cells",
+   "text": "Fix one digit, and the other three trace a cube."
+  },
+  {
+   "id": "cells-n",
+   "text": "Four digits to fix, zero or one each. *Eight* cubes."
+  },
+  {
+   "id": "light",
+   "text": "Now put a lamp out along the fourth direction."
+  },
+  {
+   "id": "big",
+   "text": "Fourth digit one is nearer the light. Its cube casts the big shadow."
+  },
+  {
+   "id": "small",
+   "text": "Fourth digit zero is further off. Small shadow, right in the middle."
+  },
+  {
+   "id": "sides",
+   "text": "The other six cubes taper in between them."
+  },
+  {
+   "id": "turn",
+   "text": "Turn it in four dimensions. The small cube rolls out to a side, and a side rolls in."
+  },
+  {
+   "id": "history",
+   "text": "Charles Howard Hinton gave it the name tesseract in eighteen eighty-eight."
+  },
+  {
+   "id": "dali",
+   "text": "Salvador Dalí painted one unfolded, eight cubes in a cross, in nineteen fifty-four."
+  },
+  {
+   "id": "payoff",
+   "text": "That's a tesseract. Eight cubes, and its shadow is a cube inside a cube."
+  }
+ ],
+ "story": {
+  "example": "example",
+  "history": "history",
+  "real_world": "dali"
+ },
+ "sources": [
+  {
+   "line": "history",
+   "url": "https://en.wikipedia.org/wiki/Tesseract",
+   "claim": "Hinton introduced the word tesseract in his 1888 book A New Era of Thought (OED's earliest use; first spelled tessaract)"
+  },
+  {
+   "line": "dali",
+   "url": "https://www.metmuseum.org/art/collection/search/488880",
+   "claim": "Salvador Dalí, Crucifixion (Corpus Hypercubus), 1954, the Met: the cross is an unfolded hypercube (a net of eight cubes)"
+  }
+ ],
+ "carousel": [
+  {
+   "line": "square",
+   "at": 0.98
+  },
+  {
+   "line": "cube",
+   "at": 0.98
+  },
+  {
+   "line": "four",
+   "at": 0.98
+  },
+  {
+   "line": "twice",
+   "at": 0.98
+  },
+  {
+   "line": "squares",
+   "at": 0.98
+  },
+  {
+   "line": "cells-n",
+   "at": 0.98
+  },
+  {
+   "line": "small",
+   "at": 0.98
+  },
+  {
+   "line": "sides",
+   "at": 0.98
+  }
+ ],
+ "image": {
+  "line": "sides",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "hook",
+  "at": 0.6
+ },
+ "thumbnail_alt": {
+  "line": "cube",
+  "at": 0.98
+ }
+}
