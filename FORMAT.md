@@ -109,12 +109,14 @@ The first second decides whether anyone stays. Three rules, all checked:
 
 ## Length
 
-Every post is `"length": "short"` or `"long"`, from the assignment (`history.py assign` makes 2 of every 4 long, and
-gives the long ones to famous topics and series parts first):
+Every post is `"length": "short"` or `"long"`, from the assignment. Short is the default: `history.py assign` makes one
+long post every other day (on even-numbered dates by ordinal), giving it to a series part or a famous topic first, and a
+due series part is always long. Short means short: on YouTube the early 34–45 s reels were watched 60–76 % of the way
+through, and views fell the week everything ran 45–86 s (Armaan, 2026-12-19):
 
 | length | spoken words | the whole reel | what it holds |
 |---|---|---|---|
-| `short` | 85–130 | 30–60 s | the hook, the build, the twist, the payoff |
+| `short` | 55–80 | 25–40 s | the hook, the build, the twist, the payoff: no detours |
 | `long` | 150–260 | 60–125 s | a story: the hook, the build, **one worked example**, the twist, **one exact piece of history** when the topic has one, **one real-world line**, the callback |
 
 A long script names its story beats in `"story"`: `{"example": "<line id>", "real_world": "<line id>", "history":

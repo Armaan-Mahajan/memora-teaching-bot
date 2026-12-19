@@ -14,8 +14,8 @@ something wrong.**
 
 ## What a run produces
 
-**3 posts** (unless the routine's prompt says otherwise; `history.py assign` gives 3 by default). A post is one topic, made once and exported three ways from the
-same code: a **reel** (1080×1920, 30–60 s short or 60–125 s long, ElevenLabs voice) with its **thumbnail** (Instagram cover and YouTube Shorts
+**2 posts** a run, one run a day (unless the routine's prompt says otherwise; `history.py assign` gives 2 by default). A post is one topic, made once and exported three ways from the
+same code: a **reel** (1080×1920, 25–40 s short or, about one post in four, 60–125 s long, ElevenLabs voice) with its **thumbnail** (Instagram cover and YouTube Shorts
 thumbnail), a **carousel** (1080×1350 slides) and a **single image**. Approved reels go to Instagram and YouTube Shorts.
 They're delivered in this session's chat for Armaan to review. Nothing is posted anywhere: Armaan posts himself.
 
@@ -99,7 +99,7 @@ Rules (FORMAT.md has the full grammar):
   claim that sounds wrong, never a question; the payoff line calls back to it. Lines are stage directions as narration:
   one visual change per line, a twist at 40–60%, and the last words are the payoff. Numbers are spelled the way they're
   said; no CTA, except a series' `next` line.
-- **Length (FORMAT.md "Length").** The assignment gives each post a `length`; write it. `short`: 85–130 words (30–60 s).
+- **Length (FORMAT.md "Length").** The assignment gives each post a `length`; write it. `short`: 55–80 words (25–40 s).
   `long`: 150–260 words (60–125 s), a story: a worked example (`story.example`), a history beat (`story.history`) and a
   real-world line (`story.real_world`). Every history and real-world line has a `sources` entry: the line id and a URL
   you opened and read. `history.py check` refuses a length the assignment didn't give.

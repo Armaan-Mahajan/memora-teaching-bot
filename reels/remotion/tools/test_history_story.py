@@ -24,25 +24,38 @@ def plain(n=6):
     return [topic(f"m-{i}", "Math") for i in range(n)] + [topic(f"p-{i}", "Physics") for i in range(n)]
 
 
-def assign(tmp, topics, posts, n=4):
+ODD = TODAY + dt.timedelta(days=1)   # TODAY's ordinal is even: a long day (Armaan, 2026-12-19: one long every other day)
+
+
+def assign(tmp, topics, posts, n=4, date=TODAY):
     tp, pp = tmp / "topics.json", tmp / "posts.json"
     tp.write_text(json.dumps({"topics": topics})); pp.write_text(json.dumps(posts))
     r = subprocess.run([sys.executable, os.path.join(HERE, "history.py"), "assign", "--posts", str(pp), "--topics", str(tp),
-                        "--date", TODAY.isoformat(), "--n", str(n)], capture_output=True, text=True)
+                        "--date", date.isoformat()] + ([] if n is None else ["--n", str(n)]), capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)["assignments"]
 
 
-def test_two_of_four_are_long(tmp_path):
-    a = assign(tmp_path, plain(), [])
-    assert [x["length"] for x in a].count("long") == 2 and [x["length"] for x in a].count("short") == 2
+def test_one_long_on_a_long_day(tmp_path):
+    a = assign(tmp_path, plain(), [], n=2)
+    assert len(a) == 2 and [x["length"] for x in a].count("long") == 1
 
 
-def test_long_posts_go_to_famous_topics(tmp_path):
-    topics = plain() + [topic("m-famous", "Math", famous=True), topic("p-famous", "Physics", famous=True)]
-    a = assign(tmp_path, topics, [])
-    longs = {x["slug"] for x in a if x["length"] == "long"}
-    assert longs == {"m-famous", "p-famous"}
+def test_no_long_on_an_off_day(tmp_path):
+    assert all(x["length"] == "short" for x in assign(tmp_path, plain(), [], n=2, date=ODD))
+
+
+def test_the_long_slot_goes_to_a_famous_topic(tmp_path):
+    a = assign(tmp_path, plain() + [topic("m-famous", "Math", famous=True)], [], n=2)
+    assert {x["slug"] for x in a if x["length"] == "long"} == {"m-famous"}
+
+
+def test_never_more_than_one_long(tmp_path):
+    assert [x["length"] for x in assign(tmp_path, plain(), [], n=4)].count("long") == 1
+
+
+def test_default_is_two_posts(tmp_path):
+    assert len(assign(tmp_path, plain(), [], n=None)) == 2
 
 
 def series(sid="inf", subject="Math"):
@@ -94,3 +107,10 @@ def test_check_holds_the_length(tmp_path):
     r = subprocess.run([sys.executable, os.path.join(HERE, "history.py"), "check", str(d), "--posts", str(tmp_path / "posts.json"),
                         "--assignment", str(tmp_path / "assignment.json")], capture_output=True, text=True)
     assert r.returncode == 1 and "long" in r.stdout
+
+
+def test_a_due_series_part_is_long_even_on_an_off_day(tmp_path):
+    s = series(subject="Math")
+    a = assign(tmp_path, plain() + s, [post("inf-1", "Math", "approved", 2), post("p-0", "Physics", "approved", 2)], n=2, date=ODD)
+    assert next(x for x in a if x["slug"] == "inf-2")["length"] == "long"
+    assert [x["length"] for x in a].count("long") == 1

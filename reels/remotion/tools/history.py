@@ -75,6 +75,11 @@ def feedback_lines(path=FEEDBACK):
 
 def day(s): return dt.date.fromisoformat(str(s)[:10])
 
+def long_day(d):
+    """dates with an even ordinal get today's long post (one every other day with daily runs)"""
+    return d.toordinal() % 2 == 0
+
+
 def assign(a):
     topics = json.load(open(a.topics))["topics"]; posts = json.load(open(a.posts)); today = day(a.date)
     last = {}
@@ -123,7 +128,9 @@ def assign(a):
         if x and x["part"] > 1 and x["id"] not in seen_series and len(picks) < a.n:
             picks.append(t); seen_series.add(x["id"])
     off = 1 if picks and picks[-1]["subject"] == subj[len(picks) % 2] else 0   # the next pick takes the other subject
-    n_long = a.n // 2
+    # one long post every other day (Armaan, 2026-12-19: short by default, the odd long one); a due series part is
+    # always long, since it continues a long story
+    n_long = min(a.n, 1 if long_day(today) or any(t.get("series") and t["series"]["part"] > 1 for t in picks) else 0)
     for i in range(len(picks), a.n):
         want_s, want_t = subj[(i + off) % 2], tier[(i + off) % 2]
         want_v = want_3d([vis[t["slug"]] for t in reversed(picks)] + recent)
@@ -134,7 +141,7 @@ def assign(a):
                                          want_f and not t.get("famous"), t["tier"] != want_t, pool.index(t)))
         picks.append(best)
         if best.get("series"): seen_series.add(best["series"]["id"])
-    # long posts: series parts first, then famous topics, then the earliest picks; n // 2 of them
+    # the long post (if any): series parts first, then famous topics, then the earliest picks
     order = sorted(range(len(picks)), key=lambda i: (not picks[i].get("series"), not picks[i].get("famous"), i))
     long_ = set(order[:n_long])
     w = steering_weights("shape", SHAPES); cyc = shape_cycle(w); pos = (today.toordinal() * max(1, a.n)) % len(cyc)
@@ -189,6 +196,6 @@ def check(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     x = sub.add_parser("assign"); x.add_argument("--posts", required=True); x.add_argument("--topics", required=True)
-    x.add_argument("--date", required=True); x.add_argument("--n", type=int, default=3)   # posts per run (Armaan, 2026-12-13: 3; was 4)
+    x.add_argument("--date", required=True); x.add_argument("--n", type=int, default=2)   # posts per run (Armaan, 2026-12-19: 2, daily runs; was 3 every other day)
     y = sub.add_parser("check"); y.add_argument("reel_dir"); y.add_argument("--posts", required=True); y.add_argument("--assignment")
     a = ap.parse_args(); assign(a) if a.cmd == "assign" else check(a)

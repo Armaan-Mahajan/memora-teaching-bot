@@ -1,7 +1,7 @@
 """check_script.py <reel_dir> — the script against FORMAT.md before anything is computed or voiced.
 
 Checks: required fields; the topic (script "topic", default the slug) is in topics.json; unique, lowercase line ids; the
-word count and estimated length for the script's "length" (config.json: short 85–130 words / 30–60 s, long 150–260 words /
+word count and estimated length for the script's "length" (config.json: short 55–80 words / 25–40 s, long 150–260 words /
 60–125 s, at the 2.4 words/s budget); title and reveal ≤ 52 characters with at least one highlighted word; markup balanced;
 carousel and image and thumbnail refer to real lines (a thumbnail is required); numbers spoken as words ("minus three",
 not "-3") so captions match the voice; a "shape" from FORMAT.md with its visible signature; voice_lint.py (written-not-said

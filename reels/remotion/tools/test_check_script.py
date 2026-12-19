@@ -22,7 +22,7 @@ def base(**kw):   # topic hilbert-hotel: in no series
     s = {"slug": "koch-snowflake-9", "topic": "hilbert-hotel", "subject": "Math", "level": "both", "shape": "build-up",
          "kicker": "The Koch snowflake", "title": "This *edge* never ends", "subtitle": "and one tin of paint covers it",
          "reveal": "Infinite *edge*, finite area", "length": "short",
-         "lines": lines(100, "This snowflake has an edge that never ends.", "So the edge never ends, and the paint runs out."),
+         "lines": lines(65, "This snowflake has an edge that never ends.", "So the edge never ends, and the paint runs out."),
          "thumbnail": {"line": "l1", "at": 0.9}}
     s.update(kw); return s
 
@@ -65,7 +65,7 @@ def test_kicker_required(tmp_path):
 def test_short_word_range(tmp_path):
     s = base(lines=lines(160, "This snowflake has an edge that never ends.", "So the edge never ends, and the paint runs out."))
     rc, out = run(tmp_path, s)
-    assert rc == 1 and "85–130" in out
+    assert rc == 1 and "55–80" in out
 
 
 def long_script(**kw):
@@ -134,3 +134,10 @@ def test_puzzle_asks_on_line_two(tmp_path):
 def test_a_series_topic_needs_its_series(tmp_path):
     rc, out = run(tmp_path, long_script(topic="koch-snowflake"))
     assert rc == 1 and "topics.json" in out
+
+
+def test_old_short_length_is_now_too_long(tmp_path):
+    # 100 words was a fine short script before 2026-12-19; shorts are now 25–40 s (Armaan: shorter content)
+    s = base(lines=lines(100, "This snowflake has an edge that never ends.", "So the edge never ends, and the paint runs out."))
+    rc, out = run(tmp_path, s)
+    assert rc == 1 and "55–80" in out

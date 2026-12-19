@@ -91,12 +91,12 @@ def test_twenty_runs_give_sixty_percent(tmp_path):
     assert sum(picks) == 12, picks
 
 
-def test_a_run_makes_three_posts_with_three_shapes(tmp_path):
-    """Armaan, 2026-12-13: 3 posts per run (alternate days; was 4). Without --n, assign gives 3, each its own shape."""
+def test_a_run_makes_two_posts_with_two_shapes(tmp_path):
+    """Armaan, 2026-12-19: 2 posts per run, daily (was 3 on alternate days). Without --n, assign gives 2, each its own shape."""
     tp, pp = tmp_path / "topics.json", tmp_path / "posts.json"
     tp.write_text(json.dumps({"topics": pool()})); pp.write_text("[]")
     r = subprocess.run([sys.executable, os.path.join(HERE, "history.py"), "assign", "--posts", str(pp), "--topics", str(tp),
                         "--date", TODAY.isoformat()], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     a = json.loads(r.stdout)["assignments"]
-    assert len(a) == 3 and len({x["shape"] for x in a}) == 3
+    assert len(a) == 2 and len({x["shape"] for x in a}) == 2
