@@ -278,8 +278,9 @@ the waiting list; Armaan's `/publish-shorts` (on his Mac) waits for Studio's che
 3. `$U save-url $H/start-<n>.txt $H/url-<n>` (it prints only `saved`). The URL file is a one-time upload link: never print,
    `cat` or quote it.
 4. `$U put $H/url-<n> "<mp4>" --out $H/video-<n>.json`. Exit 3 (the link expired): back to step 2. Exit 5 (the connection
-   kept dropping): run the same `put` again; it picks up where it stopped. Exit 4: YouTube refused the file; stop and put its
-   message in the reply. If `video-<n>.json` says `"privacy"` is anything but `"private"`, stop and tell Armaan.
+   kept dropping): run the same `put` once more; it picks up where it stopped. If that fails too, stop and say so. Exit 4:
+   YouTube refused the file; stop and put its message in the reply. Exit 6: this environment doesn't allow
+   `www.googleapis.com`; stop uploading and tell Armaan to add it to the environment's allowed hosts. If `video-<n>.json` says `"privacy"` is anything but `"private"`, stop and tell Armaan.
 5. A series part after part 1 links back to the part before it:
    `python3 ~/tb/reels/remotion/tools/history.py prev-part <topic_slug>` prints that part's topic slug; then run
    `$U series-sql <that slug>` with `execute_sql`. Its video id goes in step 6 as `--related <id>`. If it is null, say in
