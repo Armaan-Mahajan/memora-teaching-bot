@@ -193,9 +193,22 @@ def check(a):
     if bad: print("REPEAT OR OFF-ASSIGNMENT"); [print("  - " + b) for b in bad]; sys.exit(1)
     print(f"no repeats against {len(posts)} earlier post(s)")
 
+def prev_part(a):
+    """The topic slug of the series part before this one (YouTube's related video for a series part), or nothing."""
+    data = json.load(open(a.topics))
+    topics = data["topics"] if isinstance(data, dict) else data
+    t = next((t for t in topics if t["slug"] == a.slug), None)
+    if t is None: print(f"no topic {a.slug!r} in {a.topics}", file=sys.stderr); sys.exit(2)
+    x = t.get("series")
+    if not x or x["part"] <= 1: return
+    prev = next((p for p in topics if (p.get("series") or {}).get("id") == x["id"] and p["series"]["part"] == x["part"] - 1), None)
+    if prev: print(prev["slug"])
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     x = sub.add_parser("assign"); x.add_argument("--posts", required=True); x.add_argument("--topics", required=True)
     x.add_argument("--date", required=True); x.add_argument("--n", type=int, default=2)   # posts per run (Armaan, 2026-12-19: 2, daily runs; was 3 every other day)
     y = sub.add_parser("check"); y.add_argument("reel_dir"); y.add_argument("--posts", required=True); y.add_argument("--assignment")
-    a = ap.parse_args(); assign(a) if a.cmd == "assign" else check(a)
+    z = sub.add_parser("prev-part"); z.add_argument("slug")
+    z.add_argument("--topics", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "topics.json"))
+    a = ap.parse_args(); {"assign": assign, "check": check, "prev-part": prev_part}[a.cmd](a)

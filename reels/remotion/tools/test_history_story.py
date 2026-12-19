@@ -114,3 +114,28 @@ def test_a_due_series_part_is_long_even_on_an_off_day(tmp_path):
     a = assign(tmp_path, plain() + s, [post("inf-1", "Math", "approved", 2), post("p-0", "Physics", "approved", 2)], n=2, date=ODD)
     assert next(x for x in a if x["slug"] == "inf-2")["length"] == "long"
     assert [x["length"] for x in a].count("long") == 1
+
+
+# ── prev-part: the series part before this one, for YouTube's related video (2026-12-19) ──────────────────────────
+def prev_part(slug, *extra):
+    return subprocess.run([sys.executable, os.path.join(HERE, "history.py"), "prev-part", slug, *extra],
+                          capture_output=True, text=True)
+
+
+def test_prev_part_names_the_previous_topic():
+    p = prev_part("gabriels-horn")
+    assert p.returncode == 0 and p.stdout.strip() == "koch-snowflake"
+    assert prev_part("block-overhang").stdout.strip() == "gabriels-horn"
+
+
+def test_prev_part_is_empty_for_part_one_and_non_series(tmp_path):
+    p = prev_part("koch-snowflake")
+    assert p.returncode == 0 and p.stdout == ""
+    f = tmp_path / "topics.json"
+    f.write_text(json.dumps([topic("m-0", "Math")]))
+    p = prev_part("m-0", "--topics", str(f))
+    assert p.returncode == 0 and p.stdout == ""
+
+
+def test_prev_part_refuses_an_unknown_topic():
+    assert prev_part("no-such-topic").returncode == 2

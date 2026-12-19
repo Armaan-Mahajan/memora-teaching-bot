@@ -265,6 +265,30 @@ Then write each reel's YouTube text to `~/teach-run/yt-<n>.json`
 `python3 ~/tb/reels/remotion/tools/yt_meta.py ~/teach-run/yt-<n>.json`. Fix whatever it flags and run it again until it
 passes.
 
+**Upload to YouTube, private** (each reel approved for YouTube, once its `yt-<n>.json` passes). It goes up as private and onto
+the waiting list; Armaan's `/publish-shorts` (on his Mac) waits for Studio's checks, sets the related video and makes it public.
+`<mp4>` is `~/teach-run/out/deliver/<date>-post <n>.mp4` (quote it: it has a space), `H` is `~/teach-run`, `U` is
+`python3 ~/tb/reels/remotion/tools/yt_upload.py`, and `<slug>` / `<topic_slug>` are the post's `slug` and `topic_slug` in
+`~/teach-run/out/deliver/manifest.json`:
+1. If `$H/video-<n>.json` already exists, this reel is uploaded: go to step 5.
+2. `$U start-sql $H/yt-<n>.json "<mp4>" --bot teaching --date <date> --post <n>`, run the printed SQL with `execute_sql`
+   exactly as printed, and save the whole result to `$H/start-<n>.txt`. If it fails with `already uploaded: <id>`, the reel
+   is on the list already: say so in the reply and move on. Any other error: don't upload this reel; say why in the reply
+   (Armaan uploads it by hand).
+3. `$U save-url $H/start-<n>.txt $H/url-<n>` (it prints only `saved`). The URL file is a one-time upload link: never print,
+   `cat` or quote it.
+4. `$U put $H/url-<n> "<mp4>" --out $H/video-<n>.json`. Exit 3 (the link expired): back to step 2. Exit 5 (the connection
+   kept dropping): run the same `put` again; it picks up where it stopped. Exit 4: YouTube refused the file; stop and put its
+   message in the reply. If `video-<n>.json` says `"privacy"` is anything but `"private"`, stop and tell Armaan.
+5. A series part after part 1 links back to the part before it:
+   `python3 ~/tb/reels/remotion/tools/history.py prev-part <topic_slug>` prints that part's topic slug; then run
+   `$U series-sql <that slug>` with `execute_sql`. Its video id goes in step 6 as `--related <id>`. If it is null, say in
+   the reply that part n−1 isn't on YouTube under the title it was recorded with, so `/publish-shorts` will link the latest
+   Short instead unless Armaan sets it.
+6. `$U queue-sql $H/video-<n>.json $H/yt-<n>.json --bot teaching --date <date> --post <n> --slug <slug>
+   --topic-slug <topic_slug> [--related <id>]` and run the printed SQL with `execute_sql` exactly as printed.
+Never start a second upload for a reel: a `put` that exited 0 is done, even if a later step failed.
+
 Reply in the chat, not as a file. For each approved post, a one-line heading with the reel's file name, then:
 
 **Instagram**
@@ -276,7 +300,9 @@ Reply in the chat, not as a file. For each approved post, a one-line heading wit
 - the title, in a fenced `txt` block, with its character count after the block;
 - the description, in a fenced `txt` block;
 - the tags, in a fenced `txt` block, with yt_meta's count after the block;
-- *AI label: answer "yes" to "altered or synthetic content".*
+- *Uploaded as private: `<video id>`. Run `/publish-shorts` on your Mac to publish it.* (Or why it wasn't uploaded.)
+
+The upload sets the YouTube audience itself: not made for kids, no age restriction, "altered or synthetic content" = yes.
 
 Each block holds exactly what gets pasted: no headings, quotes or notes inside it.
 
@@ -298,11 +324,12 @@ whole set in `platforms` once that column exists (`platforms_column` in its resu
 ## Hard limits
 - **Repository:** write reel folders under `~/tb/reels/remotion/src/reels/` only. Never edit the kit, the tools or the
   pilots. Never run git or commit or push, except `plan.sh archive` (stage 4).
-- **Database:** only stage 0's `get_project`, stage 1's `select`, and the SQL `teach_sql.py` prints. No DDL (never create
+- **Database:** only stage 0's `get_project`, stage 1's `select`, and the SQL `teach_sql.py` and `yt_upload.py` print. No DDL (never create
   the table yourself), no DELETE, nothing on any other table or project.
 - **Secrets:** never read, print or write one. Never print the environment.
-- **Shell:** the lookup above; `bash ~/tb/reels/plan.sh …`; `python3 ~/tb/reels/remotion/tools/history.py|teach_sql.py|yt_meta.py|voice_lint.py …`;
+- **Shell:** the lookup above; `bash ~/tb/reels/plan.sh …`; `python3 ~/tb/reels/remotion/tools/history.py|teach_sql.py|yt_meta.py|yt_upload.py|voice_lint.py …`;
   `node ~/tb/reels/voice/check.mjs`; `python3 compute.py` inside a reel folder; `cp` into your scratchpad; `ls`, `cat`,
   `mkdir`, `readlink`. No curl, wget or package installs. Write files with the file tools.
-- **Posting:** none, anywhere: not Instagram, not YouTube. Armaan posts by hand.
+- **Posting:** none, except After review's private YouTube uploads with `yt_upload.py`. Never make a video public or
+  unlisted; never post to Instagram. Armaan posts Instagram by hand, and `/publish-shorts` makes the Shorts public.
 - **Schema:** never apply `supabase/*.sql`: Armaan runs schema changes himself.
