@@ -1,0 +1,142 @@
+{
+ "slug": "cantor-diagonal-2",
+ "topic": "cantor-diagonal",
+ "subject": "Math",
+ "level": "upper",
+ "shape": "puzzle",
+ "length": "long",
+ "tone": "matter-of-fact",
+ "kicker": "Cantor's diagonal",
+ "title": "More *decimals* than whole numbers",
+ "subtitle": "and both of them go on forever",
+ "reveal": "No list holds every *decimal*",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "There are *more* decimals between zero and one than whole numbers. Both go on forever."
+  },
+  {
+   "id": "number",
+   "text": "Give every decimal a whole number. Row one, row two, row three, and on."
+  },
+  {
+   "id": "ask",
+   "text": "Can one endless list hold every decimal?"
+  },
+  {
+   "id": "guess",
+   "text": "Surely. The rows never run out."
+  },
+  {
+   "id": "list",
+   "text": "Here's a list. Each decimal's digits go on forever, off to the right."
+  },
+  {
+   "id": "diag",
+   "text": "Now read down the *diagonal*. Row one's first digit, row two's second."
+  },
+  {
+   "id": "rule",
+   "text": "Change every one. Not a five? Make it a five. A five? Make it a four."
+  },
+  {
+   "id": "example",
+   "text": "Row one's first digit is a one, so that's a five. Row two's second digit is a five, so that's a four."
+  },
+  {
+   "id": "new",
+   "text": "All the way down, that builds a *new* decimal."
+  },
+  {
+   "id": "check",
+   "text": "Is it on the list? Not in row one. Its first digit's different."
+  },
+  {
+   "id": "check2",
+   "text": "Not row two either. Every row is off by its own digit."
+  },
+  {
+   "id": "missed",
+   "text": "So it's on no row at all. The list *missed* it."
+  },
+  {
+   "id": "again",
+   "text": "Add it as row one, then. The diagonal moves, and builds *another* one that's missing."
+  },
+  {
+   "id": "any",
+   "text": "Any list you write, the diagonal finds a decimal it left out."
+  },
+  {
+   "id": "history",
+   "text": "Georg Cantor published this kind of diagonal in eighteen ninety-one."
+  },
+  {
+   "id": "real",
+   "text": "Alan Turing ran the same trick down a list of machines in nineteen thirty-six. The same idea shows no one program can tell, for every program, whether it ever stops."
+  },
+  {
+   "id": "payoff",
+   "text": "So the decimals can't all get a whole number. There are *more* of them, and both go on forever."
+  }
+ ],
+ "story": {
+  "example": "example",
+  "history": "history",
+  "real_world": "real"
+ },
+ "sources": [
+  {
+   "line": "history",
+   "url": "https://en.wikipedia.org/wiki/Cantor%27s_diagonal_argument",
+   "claim": "Georg Cantor published the diagonal argument in 1891 (Über eine elementare Frage der Mannigfaltigkeitslehre; he used sequences of two symbols)"
+  },
+  {
+   "line": "real",
+   "url": "https://en.wikipedia.org/wiki/Halting_problem",
+   "claim": "Turing's 1936 paper used a diagonal argument over an enumeration of machines; the same argument shows no general algorithm decides whether every program halts (the halting problem, so named later)"
+  }
+ ],
+ "carousel": [
+  {
+   "line": "ask",
+   "at": 0.98
+  },
+  {
+   "line": "diag",
+   "at": 0.98
+  },
+  {
+   "line": "rule",
+   "at": 0.98
+  },
+  {
+   "line": "new",
+   "at": 0.98
+  },
+  {
+   "line": "check2",
+   "at": 0.98
+  },
+  {
+   "line": "missed",
+   "at": 0.98
+  },
+  {
+   "line": "any",
+   "at": 0.98
+  }
+ ],
+ "image": {
+  "line": "missed",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "hook",
+  "at": 0.6
+ },
+ "thumbnail_alt": {
+  "line": "list",
+  "at": 0.98
+ }
+}

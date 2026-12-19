@@ -1,0 +1,32 @@
+{
+ "slug": "moon-phases-2",
+ "topic": "moon-phases",
+ "subject": "Physics",
+ "level": "younger",
+ "shape": "build-up",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Phases of the Moon",
+ "title": "The Moon is always *half* lit",
+ "subtitle": "even when it's a thin crescent",
+ "reveal": "*Phases* are how much of the lit half faces us",
+ "lines": [
+  {"id": "hook", "text": "The Moon is always *half* lit. Even as a thin crescent."},
+  {"id": "ball", "text": "Shine the Sun on a ball. Half lights up."},
+  {"id": "orbit", "text": "Now orbit the Earth. The lit half still faces the Sun."},
+  {"id": "thin", "text": "An eighth of the way round, it's mostly dark. About fifteen percent lit."},
+  {"id": "quarter", "text": "A quarter round, it's side on. Half the disc is lit."},
+  {"id": "full", "text": "Halfway round, the lit half faces us. Full moon."},
+  {"id": "payoff", "text": "Always *half* lit. We just see more or less of the lit half."}
+ ],
+ "carousel": [
+  {"line": "ball", "at": 0.98},
+  {"line": "orbit", "at": 0.98},
+  {"line": "thin", "at": 0.98},
+  {"line": "quarter", "at": 0.98},
+  {"line": "full", "at": 0.98},
+  {"line": "payoff", "at": 0.9}
+ ],
+ "image": {"line": "payoff", "at": 0.9},
+ "thumbnail": {"line": "hook", "at": 0.6}
+}
