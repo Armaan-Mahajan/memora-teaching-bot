@@ -3,11 +3,11 @@
  "updated": null,
  "weights": {
   "shape": {
-   "puzzle": 1,
-   "build-up": 1,
-   "wrong-guess": 1,
-   "picture-first": 1,
-   "backwards": 1
+   "puzzle": 1.0,
+   "build-up": 1.0,
+   "wrong-guess": 1.0,
+   "picture-first": 1.0,
+   "backwards": 1.0
   }
  }
 }
