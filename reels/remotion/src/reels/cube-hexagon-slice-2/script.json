@@ -1,0 +1,89 @@
+{
+ "slug": "cube-hexagon-slice-2",
+ "topic": "cube-hexagon-slice",
+ "subject": "Math",
+ "level": "both",
+ "shape": "wrong-guess",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Slicing a cube",
+ "title": "A cube hides a regular *hexagon*",
+ "subtitle": "one flat cut, six equal sides",
+ "reveal": "Square to the long diagonal, a regular *hexagon*",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "One flat cut through this cube leaves a regular *hexagon*."
+  },
+  {
+   "id": "level",
+   "text": "Cut it level. A square."
+  },
+  {
+   "id": "corner",
+   "text": "Tip the knife across a corner. A triangle."
+  },
+  {
+   "id": "guess",
+   "text": "So ~four sides at most~. Every face is a square."
+  },
+  {
+   "id": "slide",
+   "text": "Keep the tilt. Slide the cut deeper."
+  },
+  {
+   "id": "clip",
+   "text": "Its corners get clipped. *Six sides*, one per face."
+  },
+  {
+   "id": "mid",
+   "text": "At the centre, every side is half a face diagonal."
+  },
+  {
+   "id": "angle",
+   "text": "Every corner is a hundred and twenty degrees."
+  },
+  {
+   "id": "payoff",
+   "text": "One flat cut, and the cube hides a *hexagon*."
+  }
+ ],
+ "carousel": [
+  {
+   "line": "level",
+   "at": 0.98
+  },
+  {
+   "line": "corner",
+   "at": 0.98
+  },
+  {
+   "line": "guess",
+   "at": 0.98
+  },
+  {
+   "line": "clip",
+   "at": 0.98
+  },
+  {
+   "line": "mid",
+   "at": 0.98
+  },
+  {
+   "line": "angle",
+   "at": 0.8
+  }
+ ],
+ "image": {
+  "line": "angle",
+  "at": 0.8
+ },
+ "thumbnail": {
+  "line": "angle",
+  "at": 0.8
+ },
+ "thumbnail_alt": {
+  "line": "corner",
+  "at": 0.98
+ }
+}

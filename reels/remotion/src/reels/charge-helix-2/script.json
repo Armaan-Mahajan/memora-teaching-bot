@@ -1,0 +1,81 @@
+{
+ "slug": "charge-helix-2",
+ "topic": "charge-helix",
+ "subject": "Physics",
+ "level": "upper",
+ "shape": "picture-first",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "A charge in a magnetic field",
+ "title": "Pushed every instant, it never *gains speed*",
+ "subtitle": "an electron in a magnetic field",
+ "reveal": "Always pushed sideways, so it coils into a *spring*",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "This electron is pushed every instant. It never gets faster. It coils into a *spring*."
+  },
+  {
+   "id": "send",
+   "text": "Send it off at an angle to the field."
+  },
+  {
+   "id": "round",
+   "text": "Round and round."
+  },
+  {
+   "id": "push",
+   "text": "The push is always sideways to where it's going."
+  },
+  {
+   "id": "speed",
+   "text": "So it turns, but keeps its speed. *Two thousand kilometres a second*."
+  },
+  {
+   "id": "circle",
+   "text": "Look straight down the field. A *circle*."
+  },
+  {
+   "id": "along",
+   "text": "Along the field, there's no push. It drifts at a steady speed."
+  },
+  {
+   "id": "payoff",
+   "text": "Pushed every instant, never faster. Circle plus drift makes a *spring*."
+  }
+ ],
+ "carousel": [
+  {
+   "line": "round",
+   "at": 0.98
+  },
+  {
+   "line": "push",
+   "at": 0.98
+  },
+  {
+   "line": "speed",
+   "at": 0.98
+  },
+  {
+   "line": "circle",
+   "at": 0.98
+  },
+  {
+   "line": "along",
+   "at": 0.98
+  }
+ ],
+ "image": {
+  "line": "push",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "hook",
+  "at": 0.6
+ },
+ "thumbnail_alt": {
+  "line": "push",
+  "at": 0.98
+ }
+}
