@@ -260,10 +260,21 @@ counts, no urgency, minor-safe.
 Before replying, write each Instagram caption to `~/teach-run/caption-<n>.txt` and run
 `python3 ~/tb/reels/remotion/tools/voice_lint.py caption ~/teach-run/caption-<n>.txt`; rewrite until it passes (the same
 written-not-said habits as the scripts, FORMAT.md "How it should sound").
+For each **reel** approved for Instagram, write `~/teach-run/ig-<n>.txt`: the caption, a blank line, then the 5 hashtags
+on one line (exactly what gets posted). Then add its sources:
+`python3 ~/tb/reels/remotion/tools/sources.py ig ~/tb/reels/remotion/src/reels/<slug>/script.json ~/teach-run/ig-<n>.txt`.
 Then write each reel's YouTube text to `~/teach-run/yt-<n>.json`
-(`{"title": "…", "description": "…", "tags": "a, b, …, memora"}`, exactly what will be pasted) and run
-`python3 ~/tb/reels/remotion/tools/yt_meta.py ~/teach-run/yt-<n>.json`. Fix whatever it flags and run it again until it
-passes.
+(`{"title": "…", "description": "…", "tags": "a, b, …, memora"}`, exactly what will be pasted), add its sources with
+`python3 ~/tb/reels/remotion/tools/sources.py yt ~/tb/reels/remotion/src/reels/<slug>/script.json ~/teach-run/yt-<n>.json`
+and run `python3 ~/tb/reels/remotion/tools/yt_meta.py ~/teach-run/yt-<n>.json`. Fix whatever it flags and run it again
+until it passes.
+
+`sources.py` keeps only reputable sources from the script's `sources` (journals and DOIs, universities, space and science
+agencies, CERN, Britannica, major museums) and puts them in a `Sources:` block: with links on YouTube, without on
+Instagram (links in captions aren't clickable). Wikipedia, blogs, videos, forums and news are left out. No reputable
+source (most short reels): the file stays as it is. Never write or edit a `Sources:` block by hand, and never add a
+source the script doesn't have. Show the text as it is after `sources.py`: `ig-<n>.txt` and the `yt-<n>.json`
+description are what get posted.
 
 **Upload to YouTube, private** (each reel approved for YouTube, once its `yt-<n>.json` passes). It goes up as private and onto
 the waiting list; Armaan's `/publish-shorts` (on his Mac) waits for Studio's checks, sets the related video and makes it public.
@@ -294,8 +305,10 @@ Reply in the chat, not as a file. For each approved post, a one-line heading wit
 
 **Instagram**
 - the cover title (reels), in its own fenced `txt` block;
-- the caption, a blank line, then the 5 hashtags on one line, all in one fenced `txt` block;
-- *AI label: turn on "AI info" when posting* (reels: the voice is AI).
+- the caption, a blank line, then the 5 hashtags on one line, all in one fenced `txt` block (a reel: the text of
+  `ig-<n>.txt`, sources included);
+- reels: *Posting to Instagram by itself after the verdict* (Post to Instagram below sets the AI label); carousels and
+  images: *Post by hand.*
 
 **YouTube Shorts** (reels only)
 - the title, in a fenced `txt` block, with its character count after the block;
@@ -321,16 +334,65 @@ Then record the verdict. Write `~/teach-run/verdict.json`; every post sent today
 Run `python3 ~/tb/reels/remotion/tools/teach_sql.py verdict <date> ~/teach-run/verdict.json`, `Read` the output and run
 it with `execute_sql` exactly as printed. It stores the Instagram caption and hashtags in their usual columns, and the
 whole set in `platforms` once that column exists (`platforms_column` in its result says whether it does; either way is fine).
+For a reel, the verdict's Instagram `caption` is `ig-<n>.txt` without its hashtags line (sources included), and its
+YouTube `description` is the one in `yt-<n>.json`.
+
+### Post to Instagram
+Each **reel** approved for Instagram is posted by you, now, once its verdict is recorded (the database refuses a post that
+isn't approved). Carousels and images stay manual: Armaan posts them by hand. The database holds the Instagram key and
+makes every Instagram call; you only stage the files. Every post goes up as a reel on the grid with the AI label
+("AI info") on: that's fixed in the database, not up to you.
+
+`G` is `python3 ~/tb/reels/remotion/tools/ig_post.py`, `H` is `~/teach-run`, `<mp4>` is
+`~/teach-run/out/deliver/<date>-post <n>.mp4` and `<cover>` is `~/teach-run/out/deliver/<date>-post <n>-thumbnail.jpg`
+(`-thumbnail-alt.jpg` if Armaan asked for no spoiler); quote both, they have spaces.
+
+0. Once per run: get the project's publishable key with the Supabase connector (`get_publishable_keys`, project
+   `dtyiuknezuzqohdxicbg`; the `sb_publishable_…` key, or the legacy `anon` key if that's all there is) and write it to
+   `~/.ig-key` with the file tool, then `chmod 600 ~/.ig-key`. It is a public key that can only touch the files of an open
+   reservation, but don't print or quote it anyway.
+1. `$G reserve-sql --bot teaching --date <date> --post <n> --slug <slug> --caption-file $H/ig-<n>.txt`, run the printed
+   SQL with `execute_sql` exactly as printed. It returns the staging name `S` (a uuid).
+   - `already posted: <link>`: it's on Instagram already; say so and move on.
+   - `…still processing; check the profile…`: an earlier try may have gone live. Don't post; tell Armaan to check
+     the profile (instagram.com/get_memora).
+   - `not approved`: the verdict wasn't recorded; record it first. Any other error: don't post this reel; say why.
+2. `$G put S "<mp4>" --cover "<cover>" --key-file ~/.ig-key --out $H/ig-urls-<n>.json` (prints only `uploaded`; the
+   URLs file is private: never print or quote it). Exit 5 (it kept failing): run it once more. Exit 4 (Storage
+   refused), a second exit 5, or exit 6 (this environment doesn't allow `dtyiuknezuzqohdxicbg.supabase.co`: tell Armaan
+   to add it to the allowed hosts): `fail-sql` with the reason (step 6), then `delete` (step 4), and stop for this reel.
+3. `$G start-sql S $H/ig-urls-<n>.json`, run it with `execute_sql` (it checks the daily quota, then hands Instagram the
+   file). It returns the container id. An error: `fail-sql`, `delete`, stop for this reel.
+   Then `$G status-sql S` with `execute_sql`, about once a minute (`sleep 60` between), at most 5 times, until
+   `status_code` is `FINISHED` or `ERROR`.
+4. **Always** `$G delete S --key-file ~/.ig-key` now, whatever happened (Instagram has the file once it's `FINISHED`). It
+   prints `deleted`. If it fails, carry on, and say in the reply that a staged file is left over.
+5. `FINISHED`: `$G publish-sql S` with `execute_sql` → `{media_id, permalink}`. If publishing errors, **don't** run
+   `fail-sql` and don't try again: it may be live. Tell Armaan to check the profile.
+6. `ERROR`, or still not finished after 5 checks: `$G fail-sql S --note "<status, or 'still processing after 5 minutes'>"`
+   with `execute_sql`. Nothing was posted. Never reserve this reel again in this run.
+
+After the last reel: `$G leftovers-sql` with `execute_sql`. If it lists any names, tell Armaan to delete them from the
+`ig-staging` bucket in the Supabase dashboard.
+
+Then add a line per reel to the chat: *Posted to Instagram: <permalink>*, or *Instagram failed: <reason>; nothing was
+posted* (or *posted, but a staged file was left over*). Instagram can't be told it's AI after posting, so a failed reel
+is posted by hand with "AI info" on.
 
 ## Hard limits
 - **Repository:** write reel folders under `~/tb/reels/remotion/src/reels/` only. Never edit the kit, the tools or the
   pilots. Never run git or commit or push, except `plan.sh archive` (stage 4).
-- **Database:** only stage 0's `get_project`, stage 1's `select`, and the SQL `teach_sql.py` and `yt_upload.py` print. No DDL (never create
+- **Database:** only stage 0's `get_project`, stage 1's `select`, the SQL `teach_sql.py`, `yt_upload.py` and `ig_post.py`
+  print, and Post to Instagram's `get_publishable_keys`. No DDL (never create
   the table yourself), no DELETE, nothing on any other table or project.
-- **Secrets:** never read, print or write one. Never print the environment.
-- **Shell:** the lookup above; `bash ~/tb/reels/plan.sh …`; `python3 ~/tb/reels/remotion/tools/history.py|teach_sql.py|yt_meta.py|yt_upload.py|voice_lint.py …`;
+- **Secrets:** never read, print or write one. Never print the environment. (The publishable key in `~/.ig-key` is not
+  a secret, but it is never printed either.)
+- **Shell:** the lookup above; `bash ~/tb/reels/plan.sh …`; `python3 ~/tb/reels/remotion/tools/history.py|teach_sql.py|yt_meta.py|yt_upload.py|ig_post.py|sources.py|voice_lint.py …`;
+  `chmod 600 ~/.ig-key`; `sleep 60` between Instagram status checks;
   `node ~/tb/reels/voice/check.mjs`; `python3 compute.py` inside a reel folder; `cp` into your scratchpad; `ls`, `cat`,
   `mkdir`, `readlink`. No curl, wget or package installs. Write files with the file tools.
-- **Posting:** none, except After review's private YouTube uploads with `yt_upload.py`. Never make a video public or
-  unlisted; never post to Instagram. Armaan posts Instagram by hand, and `/publish-shorts` makes the Shorts public.
+- **Posting:** none, except After review's: it uploads approved Shorts as private with `yt_upload.py` and posts approved
+  reels to Instagram with `ig_post.py` (Post to Instagram). Never make a video public or unlisted; never post anything
+  else to Instagram (carousels and images are Armaan's, by hand), and never post a reel twice. `/publish-shorts` makes
+  the Shorts public.
 - **Schema:** never apply `supabase/*.sql`: Armaan runs schema changes himself.
