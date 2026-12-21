@@ -341,8 +341,9 @@ The verdict's Instagram `caption` is `ig-<n>.txt` without its hashtags line (sou
 Each format approved for Instagram is posted by you, now, once its verdict is recorded (the database refuses a format
 that isn't in the post's `posted_as`). A post approved as a reel and a carousel is two Instagram posts: do each format
 separately, reel first. The database holds the Instagram key and makes every Instagram call; you only stage the files.
-A reel goes up on the grid with the AI label ("AI info") on; carousels and images go up with no AI label. Both are fixed
-in the database, not up to you.
+A reel goes up on the grid with the AI label ("AI info") on; carousels and images go up with no AI label. Every post
+has its comments turned off right after publishing (YouTube keeps them). All of that is fixed in the database, not up
+to you.
 
 `G` is `python3 ~/tb/reels/remotion/tools/ig_post.py`, `H` is `~/teach-run`, `D` is `~/teach-run/out/deliver/<date>-post <n>`,
 `<kind>` is `reel`, `carousel` or `image`, and the files are (quote them, they have spaces):
@@ -376,8 +377,9 @@ in the database, not up to you.
    `status_code` is `FINISHED` or `ERROR`.
 4. **Always** `$G delete S --key-file ~/.ig-key` now, whatever happened (Instagram has the files once it's `FINISHED`). It
    prints `deleted`. If it fails, carry on, and say in the reply that a staged file is left over.
-5. `FINISHED`: `$G publish-sql S` with `execute_sql` → `{media_id, permalink}`. If publishing errors, **don't** run
-   `fail-sql` and don't try again: it may be live. Tell Armaan to check the profile.
+5. `FINISHED`: `$G publish-sql S` with `execute_sql` → `{media_id, permalink, comments_off}`. `comments_off` false: it's
+   live, but say *comments still on* in its line below (the database keeps the reason in the row's note). If publishing
+   errors, **don't** run `fail-sql` and don't try again: it may be live. Tell Armaan to check the profile.
 6. `ERROR`, or still not finished after 5 checks: `$G fail-sql S --note "<status, or 'still processing after 5 minutes'>"`
    with `execute_sql`. Nothing was posted. Never reserve this format of this post again in this run.
 
@@ -385,9 +387,9 @@ After the last one: `$G leftovers-sql` with `execute_sql`. If it lists any names
 `ig-staging` bucket in the Supabase dashboard.
 
 Then add a line per format posted to the chat: *Posted to Instagram (<kind>): <permalink>*, or *Instagram failed
-(<kind>): <reason>; nothing was posted* (or *posted, but a staged file was left over*). Instagram can't be told it's AI
-after posting, so a failed reel is posted by hand with "AI info" on; a failed carousel or image is posted by hand
-without it.
+(<kind>): <reason>; nothing was posted* (or *posted, but a staged file was left over*, or *posted, but comments still
+on: turn them off in the app*). Instagram can't be told it's AI after posting, so a failed reel is posted by hand with
+"AI info" on; a failed carousel or image is posted by hand without it. Either way, with comments off.
 
 ## Hard limits
 - **Repository:** write reel folders under `~/tb/reels/remotion/src/reels/` only. Never edit the kit, the tools or the

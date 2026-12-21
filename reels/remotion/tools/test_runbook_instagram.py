@@ -46,6 +46,12 @@ def test_carousels_and_images_are_posted_without_the_ai_label():
     assert 'Post by hand.*' not in RUNBOOK
 
 
+def test_comments_go_off_on_every_instagram_post():
+    s = section('Post to Instagram')
+    assert 'comments_off' in s and 'comments still on' in s.lower()
+    assert re.search(r'comments off', s, re.I)
+
+
 def test_every_instagram_post_gets_its_text_file():
     after = section('After review: Instagram and YouTube text')
     assert 'For each **reel** approved for Instagram, write' not in after
