@@ -1,0 +1,81 @@
+{
+ "slug": "light-wave-fields-2",
+ "topic": "light-wave-fields",
+ "subject": "Physics",
+ "level": "upper",
+ "shape": "puzzle",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "A light wave",
+ "title": "This light never *wiggles* the way it goes",
+ "subtitle": "two fields, and both swing sideways",
+ "reveal": "Both fields at *right angles* to the travel",
+ "lines": [
+  {
+   "id": "hook",
+   "text": "This light wave is two fields. Neither one *wiggles* the way it's going."
+  },
+  {
+   "id": "electric",
+   "text": "The blue one's the electric field. This one swings up and down."
+  },
+  {
+   "id": "ask",
+   "text": "Which way does the magnetic field wiggle?"
+  },
+  {
+   "id": "answer",
+   "text": "[short pause] *Sideways*. Left and right."
+  },
+  {
+   "id": "together",
+   "text": "Their peaks line up, all the way along."
+  },
+  {
+   "id": "size",
+   "text": "Blue peaks at three hundred volts a metre. Divide by light's speed. Violet peaks at one microtesla."
+  },
+  {
+   "id": "endon",
+   "text": "Look straight down the beam. A *cross*."
+  },
+  {
+   "id": "payoff",
+   "text": "Both fields *wiggle* sideways, at right angles. The light goes straight on."
+  }
+ ],
+ "carousel": [
+  {
+   "line": "electric",
+   "at": 0.98
+  },
+  {
+   "line": "ask",
+   "at": 0.98
+  },
+  {
+   "line": "answer",
+   "at": 0.98
+  },
+  {
+   "line": "together",
+   "at": 0.98
+  },
+  {
+   "line": "endon",
+   "at": 0.98
+  }
+ ],
+ "image": {
+  "line": "together",
+  "at": 0.98
+ },
+ "thumbnail": {
+  "line": "together",
+  "at": 0.98
+ },
+ "thumbnail_alt": {
+  "line": "ask",
+  "at": 0.98
+ }
+}
