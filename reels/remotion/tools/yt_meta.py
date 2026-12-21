@@ -9,6 +9,7 @@ yt.json (write it with the file tool, exactly what will be pasted):
 Fails (exit 1) if:
   - the title is over 100 characters (hashtags included), or has a hashtag anywhere but at the end, or doesn't end
     with #shorts plus 1–2 more hashtags (2–3 in all);
+  - the description is over 5,000 bytes (YouTube's cap; a sources.py "Sources:" block counts, but isn't linted);
   - the description doesn't have exactly 3 hashtags, all on its last line, the last one #memora, or lacks the
     "Learn it, then actually remember it: the-memora.com" line ("Link in bio" means nothing on YouTube);
   - any hashtag appears in both the title and the description (YouTube shows the title's above the title instead of
@@ -25,6 +26,7 @@ from voice_lint import lint   # the written-not-said habits (contrast framing, b
 
 SITE_LINE = "Learn it, then actually remember it: the-memora.com"
 HASHTAG = re.compile(r"(?<!\w)#[\w]+", re.UNICODE)
+SOURCES = re.compile(r"Sources:\n(?:– [^\n]*\n?)+")
 
 def tag_list(t):
     if isinstance(t, list): return [x.strip() for x in t if x.strip()]
@@ -73,7 +75,9 @@ def main(path):
                      (r"\bsmash\b|\bsubscribe\b", "no begging for subscribes/likes")]:
         for x in re.finditer(pat, copy, re.I): p.append(f'"{x.group(0)}": {why}')
     p += lint([title], spoken=False, label=lambda i: "title")
-    p += lint([desc.replace(SITE_LINE, "")], spoken=False, label=lambda i: "description")
+    if len(desc.encode("utf-8")) > 5000: p.append(f"description is {len(desc.encode('utf-8'))} bytes (YouTube allows 5000)")
+    # the Sources block (sources.py) is citations, not prose: counted in the length above, not linted
+    p += lint([SOURCES.sub("", desc).replace(SITE_LINE, "")], spoken=False, label=lambda i: "description")
     print(f"title: {len(title)}/100 characters, {len(trailing)} trailing hashtags ({' '.join(trailing)})")
     print(f"description: {len(desc)} characters, {len(d_tags)} hashtags ({' '.join(d_tags)})")
     print(f"tags: {len(tags)} tags, {n}/500 as YouTube counts (limit here 480)")
