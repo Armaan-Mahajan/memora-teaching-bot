@@ -340,7 +340,10 @@ The verdict's Instagram `caption` is `ig-<n>.txt` without its hashtags line (sou
 ### Post to Instagram
 Each format approved for Instagram is posted by you, now, once its verdict is recorded (the database refuses a format
 that isn't in the post's `posted_as`). A post approved as a reel and a carousel is two Instagram posts: do each format
-separately, reel first. The database holds the Instagram key and makes every Instagram call; you only stage the files.
+separately. Post in this order across the whole run: **reels first, then carousels, then images** (every approved reel before
+any carousel). Instagram takes at most **12 posts a day** (the IST calendar day) across both Memora bots and the old-Shorts
+backlog, counted as each post is reserved, so on a full day the order decides what goes up. The database holds the
+Instagram key and makes every Instagram call; you only stage the files.
 A reel goes up on the grid with the AI label ("AI info") on; carousels and images go up with no AI label. Every post
 has its comments turned off right after publishing (YouTube keeps them). All of that is fixed in the database, not up
 to you.
@@ -356,7 +359,11 @@ to you.
    `~/.ig-key` with the file tool, then `chmod 600 ~/.ig-key`. It is a public key that can only touch the files of an open
    reservation, but don't print or quote it anyway.
 1. `$G reserve-sql --bot teaching --date <date> --post <n> --slug <slug> --kind <kind> --caption-file $H/ig-<n>.txt`, run
-   the printed SQL with `execute_sql` exactly as printed. It returns the staging name `S` (a uuid).
+   the printed SQL with `execute_sql` exactly as printed. It returns the staging name `S` (a uuid), or `dropped`.
+   - `dropped`: today's 12 Instagram posts are used up. The database has recorded this format as dropped and it is never
+     posted: skip the rest of the steps for it (nothing to put, fail or delete) and don't try it again. Its line says
+     *Dropped: over today's limit of 12*. YouTube is unaffected. (The error `dropped: over today's limit` means the same:
+     it was dropped earlier.)
    - `already posted: <link>`: it's on Instagram already; say so and move on.
    - `…still processing; check the profile…`: an earlier try may have gone live. Don't post; tell Armaan to check
      the profile (instagram.com/get_memora).
@@ -386,8 +393,8 @@ to you.
 After the last one: `$G leftovers-sql` with `execute_sql`. If it lists any names (other than `.emptyFolderPlaceholder`, which the dashboard leaves; ignore it), tell Armaan to delete them from the
 `ig-staging` bucket in the Supabase dashboard.
 
-Then add a line per format posted to the chat: *Posted to Instagram (<kind>): <permalink>*, or *Instagram failed
-(<kind>): <reason>; nothing was posted* (or *posted, but a staged file was left over*, or *posted, but comments still
+Then add a line per format posted to the chat: *Posted to Instagram (<kind>): <permalink>*, *Dropped: over today's limit
+of 12 (<kind>)*, or *Instagram failed (<kind>): <reason>; nothing was posted* (or *posted, but a staged file was left over*, or *posted, but comments still
 on: turn them off in the app*). Instagram can't be told it's AI after posting, so a failed reel is posted by hand with
 "AI info" on; a failed carousel or image is posted by hand without it. Either way, with comments off.
 

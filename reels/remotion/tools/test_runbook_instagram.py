@@ -70,3 +70,10 @@ def test_hard_limits_allow_the_tools_and_instagram_posting():
     assert 'never post to Instagram' not in s
     assert re.search(r'posts?\s+approved\s+reels,\s+carousels\s+and\s+images\s+to\s+Instagram', s)
     assert 'carousels and images are Armaan' not in s
+
+
+def test_posting_order_and_the_daily_limit():
+    s = section('Post to Instagram')
+    assert 'reels first, then carousels, then images' in s
+    assert '`dropped`' in s and "Dropped: over today's limit of 12" in s
+    assert re.search(r'12 (Instagram )?posts a day', s)
