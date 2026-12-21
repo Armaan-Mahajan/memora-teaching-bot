@@ -16,8 +16,8 @@ something wrong.**
 
 **2 posts** a run, one run a day (unless the routine's prompt says otherwise; `history.py assign` gives 2 by default). A post is one topic, made once and exported three ways from the
 same code: a **reel** (1080×1920, 25–40 s short or, about one post in four, 60–125 s long, ElevenLabs voice) with its **thumbnail** (Instagram cover and YouTube Shorts
-thumbnail), a **carousel** (1080×1350 slides) and a **single image**. Approved reels go to Instagram and YouTube Shorts.
-They're delivered in this session's chat for Armaan to review. Nothing is posted anywhere: Armaan posts himself.
+thumbnail), a **carousel** (1080×1350 slides) and a **single image**. Approved reels go to Instagram and YouTube Shorts; approved carousels and images to Instagram.
+They're delivered in this session's chat for Armaan to review. Nothing is posted until he approves it (After review).
 
 ## Where you are
 
@@ -260,8 +260,8 @@ counts, no urgency, minor-safe.
 Before replying, write each Instagram caption to `~/teach-run/caption-<n>.txt` and run
 `python3 ~/tb/reels/remotion/tools/voice_lint.py caption ~/teach-run/caption-<n>.txt`; rewrite until it passes (the same
 written-not-said habits as the scripts, FORMAT.md "How it should sound").
-For each **reel** approved for Instagram, write `~/teach-run/ig-<n>.txt`: the caption, a blank line, then the 5 hashtags
-on one line (exactly what gets posted). Then add its sources:
+For each post approved for Instagram (reel, carousel or image), write `~/teach-run/ig-<n>.txt`: the caption, a blank
+line, then the 5 hashtags on one line (exactly what gets posted; a post approved in two formats uses it for both). Then add its sources:
 `python3 ~/tb/reels/remotion/tools/sources.py ig ~/tb/reels/remotion/src/reels/<slug>/script.json ~/teach-run/ig-<n>.txt`.
 Then write each reel's YouTube text to `~/teach-run/yt-<n>.json`
 (`{"title": "…", "description": "…", "tags": "a, b, …, memora"}`, exactly what will be pasted), add its sources with
@@ -305,10 +305,10 @@ Reply in the chat, not as a file. For each approved post, a one-line heading wit
 
 **Instagram**
 - the cover title (reels), in its own fenced `txt` block;
-- the caption, a blank line, then the 5 hashtags on one line, all in one fenced `txt` block (a reel: the text of
+- the caption, a blank line, then the 5 hashtags on one line, all in one fenced `txt` block (the text of
   `ig-<n>.txt`, sources included);
-- reels: *Posting to Instagram by itself after the verdict* (Post to Instagram below sets the AI label); carousels and
-  images: *Post by hand.*
+- *Posting to Instagram by itself after the verdict* (Post to Instagram below: reels with the AI label, carousels and
+  images without).
 
 **YouTube Shorts** (reels only)
 - the title, in a fenced `txt` block, with its character count after the block;
@@ -334,50 +334,60 @@ Then record the verdict. Write `~/teach-run/verdict.json`; every post sent today
 Run `python3 ~/tb/reels/remotion/tools/teach_sql.py verdict <date> ~/teach-run/verdict.json`, `Read` the output and run
 it with `execute_sql` exactly as printed. It stores the Instagram caption and hashtags in their usual columns, and the
 whole set in `platforms` once that column exists (`platforms_column` in its result says whether it does; either way is fine).
-For a reel, the verdict's Instagram `caption` is `ig-<n>.txt` without its hashtags line (sources included), and its
-YouTube `description` is the one in `yt-<n>.json`.
+The verdict's Instagram `caption` is `ig-<n>.txt` without its hashtags line (sources included), and a reel's YouTube
+`description` is the one in `yt-<n>.json`.
 
 ### Post to Instagram
-Each **reel** approved for Instagram is posted by you, now, once its verdict is recorded (the database refuses a post that
-isn't approved). Carousels and images stay manual: Armaan posts them by hand. The database holds the Instagram key and
-makes every Instagram call; you only stage the files. Every post goes up as a reel on the grid with the AI label
-("AI info") on: that's fixed in the database, not up to you.
+Each format approved for Instagram is posted by you, now, once its verdict is recorded (the database refuses a format
+that isn't in the post's `posted_as`). A post approved as a reel and a carousel is two Instagram posts: do each format
+separately, reel first. The database holds the Instagram key and makes every Instagram call; you only stage the files.
+A reel goes up on the grid with the AI label ("AI info") on; carousels and images go up with no AI label. Both are fixed
+in the database, not up to you.
 
-`G` is `python3 ~/tb/reels/remotion/tools/ig_post.py`, `H` is `~/teach-run`, `<mp4>` is
-`~/teach-run/out/deliver/<date>-post <n>.mp4` and `<cover>` is `~/teach-run/out/deliver/<date>-post <n>-thumbnail.jpg`
-(`-thumbnail-alt.jpg` if Armaan asked for no spoiler); quote both, they have spaces.
+`G` is `python3 ~/tb/reels/remotion/tools/ig_post.py`, `H` is `~/teach-run`, `D` is `~/teach-run/out/deliver/<date>-post <n>`,
+`<kind>` is `reel`, `carousel` or `image`, and the files are (quote them, they have spaces):
+- reel: `<mp4>` = `D.mp4` and `<cover>` = `D-thumbnail.jpg` (`-thumbnail-alt.jpg` if Armaan asked for no spoiler);
+- carousel: `<zip>` = `D-carousel.zip` (the slides in posting order; `ig_post.py` makes them JPEGs);
+- image: `<image>` = `D-image.png`.
 
 0. Once per run: get the project's publishable key with the Supabase connector (`get_publishable_keys`, project
    `dtyiuknezuzqohdxicbg`; the `sb_publishable_…` key, or the legacy `anon` key if that's all there is) and write it to
    `~/.ig-key` with the file tool, then `chmod 600 ~/.ig-key`. It is a public key that can only touch the files of an open
    reservation, but don't print or quote it anyway.
-1. `$G reserve-sql --bot teaching --date <date> --post <n> --slug <slug> --caption-file $H/ig-<n>.txt`, run the printed
-   SQL with `execute_sql` exactly as printed. It returns the staging name `S` (a uuid).
+1. `$G reserve-sql --bot teaching --date <date> --post <n> --slug <slug> --kind <kind> --caption-file $H/ig-<n>.txt`, run
+   the printed SQL with `execute_sql` exactly as printed. It returns the staging name `S` (a uuid).
    - `already posted: <link>`: it's on Instagram already; say so and move on.
    - `…still processing; check the profile…`: an earlier try may have gone live. Don't post; tell Armaan to check
      the profile (instagram.com/get_memora).
-   - `not approved`: the verdict wasn't recorded; record it first. Any other error: don't post this reel; say why.
-2. `$G put S "<mp4>" --cover "<cover>" --key-file ~/.ig-key --out $H/ig-urls-<n>.json` (prints only `uploaded`; the
-   URLs file is private: never print or quote it). Exit 5 (it kept failing): run it once more. Exit 4 (Storage
+   - `not approved…`: the verdict wasn't recorded, or doesn't list this format; record it first. Any other error: don't
+     post this format; say why.
+2. Stage the files (each prints only `uploaded`; the URLs file is private: never print or quote it):
+   - reel: `$G put S "<mp4>" --cover "<cover>" --key-file ~/.ig-key --out $H/ig-urls-<n>-reel.json`;
+   - carousel: `$G put-photos S --zip "<zip>" --key-file ~/.ig-key --out $H/ig-urls-<n>-carousel.json`;
+   - image: `$G put-photos S --image "<image>" --key-file ~/.ig-key --out $H/ig-urls-<n>-image.json`.
+
+   Exit 5 (it kept failing): run it once more. Exit 2 (a bad file: e.g. not 2–10 slides, or over 8 MB), exit 4 (Storage
    refused), a second exit 5, or exit 6 (this environment doesn't allow `dtyiuknezuzqohdxicbg.supabase.co`: tell Armaan
-   to add it to the allowed hosts): `fail-sql` with the reason (step 6), then `delete` (step 4), and stop for this reel.
-3. `$G start-sql S $H/ig-urls-<n>.json`, run it with `execute_sql` (it checks the daily quota, then hands Instagram the
-   file). It returns the container id. An error: `fail-sql`, `delete`, stop for this reel.
+   to add it to the allowed hosts): `fail-sql` with the reason (step 6), then `delete` (step 4), and stop for this format.
+3. Reel: `$G start-sql S $H/ig-urls-<n>-reel.json`. Carousel or image: `$G start-photos-sql S $H/ig-urls-<n>-<kind>.json`.
+   Run it with `execute_sql` (it checks the daily quota, then hands Instagram the files). It returns the container id. An
+   error: `fail-sql`, `delete`, stop for this format.
    Then `$G status-sql S` with `execute_sql`, about once a minute (`sleep 60` between), at most 5 times, until
    `status_code` is `FINISHED` or `ERROR`.
-4. **Always** `$G delete S --key-file ~/.ig-key` now, whatever happened (Instagram has the file once it's `FINISHED`). It
+4. **Always** `$G delete S --key-file ~/.ig-key` now, whatever happened (Instagram has the files once it's `FINISHED`). It
    prints `deleted`. If it fails, carry on, and say in the reply that a staged file is left over.
 5. `FINISHED`: `$G publish-sql S` with `execute_sql` → `{media_id, permalink}`. If publishing errors, **don't** run
    `fail-sql` and don't try again: it may be live. Tell Armaan to check the profile.
 6. `ERROR`, or still not finished after 5 checks: `$G fail-sql S --note "<status, or 'still processing after 5 minutes'>"`
-   with `execute_sql`. Nothing was posted. Never reserve this reel again in this run.
+   with `execute_sql`. Nothing was posted. Never reserve this format of this post again in this run.
 
-After the last reel: `$G leftovers-sql` with `execute_sql`. If it lists any names (other than `.emptyFolderPlaceholder`, which the dashboard leaves; ignore it), tell Armaan to delete them from the
+After the last one: `$G leftovers-sql` with `execute_sql`. If it lists any names (other than `.emptyFolderPlaceholder`, which the dashboard leaves; ignore it), tell Armaan to delete them from the
 `ig-staging` bucket in the Supabase dashboard.
 
-Then add a line per reel to the chat: *Posted to Instagram: <permalink>*, or *Instagram failed: <reason>; nothing was
-posted* (or *posted, but a staged file was left over*). Instagram can't be told it's AI after posting, so a failed reel
-is posted by hand with "AI info" on.
+Then add a line per format posted to the chat: *Posted to Instagram (<kind>): <permalink>*, or *Instagram failed
+(<kind>): <reason>; nothing was posted* (or *posted, but a staged file was left over*). Instagram can't be told it's AI
+after posting, so a failed reel is posted by hand with "AI info" on; a failed carousel or image is posted by hand
+without it.
 
 ## Hard limits
 - **Repository:** write reel folders under `~/tb/reels/remotion/src/reels/` only. Never edit the kit, the tools or the
@@ -392,7 +402,7 @@ is posted by hand with "AI info" on.
   `node ~/tb/reels/voice/check.mjs`; `python3 compute.py` inside a reel folder; `cp` into your scratchpad; `ls`, `cat`,
   `mkdir`, `readlink`. No curl, wget or package installs. Write files with the file tools.
 - **Posting:** none, except After review's: it uploads approved Shorts as private with `yt_upload.py` and posts approved
-  reels to Instagram with `ig_post.py` (Post to Instagram). Never make a video public or unlisted; never post anything
-  else to Instagram (carousels and images are Armaan's, by hand), and never post a reel twice. `/publish-shorts` makes
+  reels, carousels and images to Instagram with `ig_post.py` (Post to Instagram). Never make a video public or unlisted;
+  never post anything else to Instagram (a format the verdict didn't approve), and never post anything twice. `/publish-shorts` makes
   the Shorts public.
 - **Schema:** never apply `supabase/*.sql`: Armaan runs schema changes himself.

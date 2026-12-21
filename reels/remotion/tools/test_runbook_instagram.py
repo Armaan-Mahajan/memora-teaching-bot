@@ -1,4 +1,4 @@
-"""RUNBOOK.md: approved reels are posted to Instagram after the verdict is recorded, the staged files are always
+"""RUNBOOK.md: approved reels, carousels and images are posted to Instagram after the verdict is recorded, the staged files are always
 deleted, and sources are added before the YouTube and Instagram text is checked."""
 import os
 import re
@@ -29,7 +29,27 @@ def test_instagram_steps_in_order():
     assert '-thumbnail.jpg' in s and 'ig-<n>.txt' in s
     assert 'Posted to Instagram' in s and 'Instagram failed' in s
     assert 'check the profile' in s
-    assert 'carousel' in s.lower()
+    assert 'Carousels and images stay manual' not in s
+
+
+def test_carousels_and_images_are_posted_without_the_ai_label():
+    s = section('Post to Instagram')
+    for kind, put in (('carousel', '$G put-photos S --zip "<zip>"'), ('image', '$G put-photos S --image "<image>"')):
+        assert f'--kind {kind}' in s or '--kind <kind>' in s, kind
+        assert put in s, put
+    assert '-carousel.zip' in s and '-image.png' in s
+    order = ['$G reserve-sql', '$G put-photos S', '$G start-photos-sql S', '$G status-sql S', '$G delete S',
+             '$G publish-sql S']
+    pos = [s.index(x) for x in order]
+    assert pos == sorted(pos), dict(zip(order, pos))
+    assert re.search(r'carousels? and images?[^.]*no AI label', s, re.I)
+    assert 'Post by hand.*' not in RUNBOOK
+
+
+def test_every_instagram_post_gets_its_text_file():
+    after = section('After review: Instagram and YouTube text')
+    assert 'For each **reel** approved for Instagram, write' not in after
+    assert re.search(r'For each post approved for Instagram[^.]*write `~/teach-run/ig-<n>\.txt`', after)
 
 
 def test_sources_added_before_the_checks():
@@ -42,4 +62,5 @@ def test_hard_limits_allow_the_tools_and_instagram_posting():
     s = section('Hard limits')
     assert 'ig_post.py' in s and 'sources.py' in s and 'get_publishable_keys' in s
     assert 'never post to Instagram' not in s
-    assert re.search(r'posts?\s+approved\s+reels\s+to\s+Instagram', s)
+    assert re.search(r'posts?\s+approved\s+reels,\s+carousels\s+and\s+images\s+to\s+Instagram', s)
+    assert 'carousels and images are Armaan' not in s
