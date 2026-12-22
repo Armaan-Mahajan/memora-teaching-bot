@@ -376,17 +376,20 @@ to you.
 
    Exit 5 (it kept failing): run it once more. Exit 2 (a bad file: e.g. not 2–10 slides, or over 8 MB), exit 4 (Storage
    refused), a second exit 5, or exit 6 (this environment doesn't allow `dtyiuknezuzqohdxicbg.supabase.co`: tell Armaan
-   to add it to the allowed hosts): `fail-sql` with the reason (step 6), then `delete` (step 4), and stop for this format.
+   to add it to the allowed hosts): `delete` (step 4), then `fail-sql` with the reason (step 6), and stop for this format.
 3. Reel: `$G start-sql S $H/ig-urls-<n>-reel.json`. Carousel or image: `$G start-photos-sql S $H/ig-urls-<n>-<kind>.json`.
    Run it with `execute_sql` (it checks the daily quota, then hands Instagram the files). It returns the container id. An
-   error: `fail-sql`, `delete`, stop for this format.
+   error: `delete`, then `fail-sql` (in that order: once the post is marked failed, its staged files can't be deleted
+   from here), stop for this format.
    Then `$G status-sql S` with `execute_sql`, about once a minute (`sleep 60` between), at most 5 times, until
    `status_code` is `FINISHED` or `ERROR`.
 4. **Always** `$G delete S --key-file ~/.ig-key` now, whatever happened (Instagram has the files once it's `FINISHED`). It
    prints `deleted`. If it fails, carry on, and say in the reply that a staged file is left over.
 5. `FINISHED`: `$G publish-sql S` with `execute_sql` → `{media_id, permalink, comments_off}`. `comments_off` false: it's
-   live, but say *comments still on* in its line below (the database keeps the reason in the row's note). If publishing
-   errors, **don't** run `fail-sql` and don't try again: it may be live. Tell Armaan to check the profile.
+   live, but say *comments still on* in its line below (the database keeps the reason in the row's note). If publishing errors, it may be live, so
+   **don't** run `fail-sql`: `sleep 60`, then `$G status-sql S`. `PUBLISHED` or `FINISHED`: run `$G publish-sql S` once more
+   (if the first try went live, the database records that post instead of posting again). Anything else, or a second
+   error: stop for this format and tell Armaan to check the profile.
 6. `ERROR`, or still not finished after 5 checks: `$G fail-sql S --note "<status, or 'still processing after 5 minutes'>"`
    with `execute_sql`. Nothing was posted. Never reserve this format of this post again in this run.
 

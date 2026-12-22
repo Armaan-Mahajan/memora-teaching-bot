@@ -77,3 +77,18 @@ def test_posting_order_and_the_daily_limit():
     assert 'reels first, then carousels, then images' in s
     assert '`dropped`' in s and "Dropped: over today's limit of 12" in s
     assert re.search(r'12 (Instagram )?posts a day', s)
+
+
+def assert_safe_after_errors(s, times=1):
+    """A publish that errors may have gone live: check, then run publish-sql once more (it records a live post instead of
+    posting again). Staged files go before fail-sql, which closes the reservation the delete needs."""
+    flat = re.sub(r'\s+', ' ', s)
+    assert "don't try again: it may be live" not in flat and "don't retry (it may be live)" not in flat
+    assert flat.count('`PUBLISHED` or `FINISHED`: run `$G publish-sql S` once more') == times
+    assert not re.search(r'`fail-sql`[^.:]{0,40}(, then|,) `delete`', flat), 'fail-sql before delete leaves files behind'
+
+
+def test_publish_errors_and_deletes_are_safe():
+    s = section('Post to Instagram')
+    assert_safe_after_errors(s)
+    assert '`delete` (step 4), then `fail-sql`' in re.sub(r'\s+', ' ', s)
