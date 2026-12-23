@@ -1,7 +1,12 @@
 """RUNBOOK.md: approved reels, carousels and images are posted to Instagram after the verdict is recorded, the staged files are always
 deleted, and sources are added before the YouTube and Instagram text is checked."""
+import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from voice_lint import alt_problems
 
 RUNBOOK = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'RUNBOOK.md'),
                encoding='utf-8').read()
@@ -99,3 +104,15 @@ def test_every_caption_check_names_its_kind_and_topic():
     cmds = [c for c in re.findall(r"voice_lint\.py caption [^`]*", RUNBOOK) if ".txt" in c]
     assert cmds
     for c in cmds: assert "--kind" in c and "--topic" in c, c
+
+
+def test_the_runbooks_alt_text_passes_its_own_check():
+    after = section('After review: Instagram and YouTube text')
+    bullet = after[after.index('- *Alt text*'):after.index('**YouTube Shorts**')]
+    examples = re.findall(r'`([^`]*"[^`]*)`', bullet)
+    assert len(examples) == 2 and alt_problems(examples, 2) == [], examples
+    approved = json.loads(re.search(r'```json\n(.*?)```', after, re.S)[1])['approved']
+    for a in approved:
+        stills = [k for k in ('carousel', 'image') if k in a['posted_as']]
+        assert sorted((a.get('instagram') or {}).get('alt_text', {})) == sorted(stills), a['post_no']
+    assert any('carousel' in a['posted_as'] for a in approved)

@@ -251,7 +251,7 @@ Scene code never uses hand-picked seconds for story beats. It asks the voiceover
 ## Platforms
 
 One render, two homes for a reel, plus Instagram for the stills. The limits the routine writes to
-(tools/yt_meta.py checks YouTube; teach_sql.py checks the Instagram hashtags):
+(tools/yt_meta.py checks YouTube; teach_sql.py checks the Instagram hashtags and alt text):
 
 | | Instagram | YouTube Shorts |
 |---|---|---|
@@ -260,6 +260,7 @@ One render, two homes for a reel, plus Instagram for the stills. The limits the 
 | Title | cover title = the hook title as shown, markup stripped | ≤ **100 characters including hashtags**; ends with **#shorts plus 1–2** content hashtags (subject + topic), never hashtags mid-text |
 | Text | caption: a short opening sentence (a reel shows ~44 characters, the feed ~125), the topic's name in the words, 2–4 short paragraphs, a couple of emoji, "Link in bio."; never asks for comments (they're off) | description: 2 short paragraphs, then `Learn it, then actually remember it: the-memora.com` ("link in bio" means nothing there) |
 | Hashtags | exactly **5**, `#memora` last | exactly **3** on the description's last line, `#memora` last, **none repeating the title's** (YouTube shows title hashtags above the title instead) |
+| Alt text | carousels and images: one text per slide (≤ 1,000 characters), what it shows and the words on it; reels can't have any | — |
 | Tags | — | one comma-separated line, specific first, `memora` last; **≤ 500 as YouTube counts** (each tag's characters, +2 for the quotes around a tag with a space, + the commas); we stop at 480 |
 | AI label | "AI info" on (AI voice) | "altered or synthetic content" = yes |
 

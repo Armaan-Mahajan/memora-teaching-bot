@@ -14,13 +14,18 @@ these statements: titles, voice lines and captions contain apostrophes and symbo
                           "hashtags": ["#physics", "#mathtok", "#studytok", "#stem", "#memora"]},
             "youtube":   {"title": "... #shorts #physics #brachistochrone", "description": "...",
                           "hashtags": ["#cycloid", "#stem", "#memora"], "tags": ["brachistochrone", ..., "memora"]}},
-           {"post_no": 2, "posted_as": ["carousel"], "instagram": {"caption": "...", "hashtags": [...]}}],
+           {"post_no": 2, "posted_as": ["carousel", "image"],
+            "instagram": {"caption": "...", "hashtags": [...], "alt_text": {"carousel": ["...", ...], "image": ["..."]}}}],
          "rejected": [3]}
       A post posted as a reel needs both blocks (and an Instagram cover_title); static posts only "instagram".
+      A carousel or an image on Instagram needs its alt_text: one text per slide, the end card too (counted against the
+      delivered slides when they are there). The database hands them to Instagram with the pictures.
       caption / hashtags get the Instagram ones (history.py reads those). The whole set goes in the platforms jsonb
       column (supabase/teaching_posts_platforms.sql) when that column exists; until then it's skipped, not an error.
 """
-import json, sys
+import json, os, sys, zipfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from voice_lint import alt_problems
 
 
 def q(v, dollar=False):
@@ -70,6 +75,16 @@ def if_column(col, stmt, *args):
             " using " + ", ".join(args) + "; end if; end $tp$;")
 
 
+def slide_count(verdict_path, date, n):
+    """How many slides post n's delivered carousel has, or None when the files aren't there (a verdict given later)."""
+    d = os.path.join(os.path.dirname(os.path.abspath(verdict_path)), "out", "deliver")
+    try:
+        m = json.load(open(os.path.join(d, "manifest.json"), encoding="utf-8"))
+        name = next(p["files"]["carousel"] for p in m["posts"] if m["date"] == date and p["post_no"] == n)
+        with zipfile.ZipFile(os.path.join(d, name)) as z: return len(z.namelist())
+    except (OSError, ValueError, KeyError, StopIteration, zipfile.BadZipFile): return None
+
+
 def verdict(date, path):
     v = json.load(open(path)); out = []
     for a in v.get("approved", []):
@@ -87,6 +102,11 @@ def verdict(date, path):
             if not (ig.get("caption") or "").strip(): sys.exit(f"post {n}: Instagram caption missing")
             if "reel" in pa and not (ig.get("cover_title") or "").strip(): sys.exit(f"post {n}: a reel on Instagram needs the cover_title")
             platforms["instagram"] = {k: ig.get(k) for k in ("cover_title", "caption", "hashtags") if ig.get(k) is not None}
+            for kind in (k for k in ("carousel", "image") if k in pa):
+                given = ig.get("alt_text"); texts = given.get(kind) if isinstance(given, dict) else None
+                probs = alt_problems(texts, slide_count(path, date, n) if kind == "carousel" else 1)
+                if probs: sys.exit(f"post {n}: instagram.alt_text.{kind} isn't ready:\n  - " + "\n  - ".join(probs))
+                platforms["instagram"].setdefault("alt_text", {})[kind] = texts
         if "youtube" in on:
             yt = a.get("youtube") or {}
             for k in ("title", "description", "hashtags", "tags"):

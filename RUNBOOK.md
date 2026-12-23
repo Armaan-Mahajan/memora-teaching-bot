@@ -252,6 +252,15 @@ counts, no urgency, minor-safe.
     A question to think about is fine.
 - *Hashtags:* exactly 5. Four are tied to the content (one subject-specific, one study-culture, one broader), plus
   `#memora` last.
+- *Alt text* (a carousel or an image; reels can't have any): one text per slide in posting order, the end card too.
+  Instagram reads it out to people who can't see the picture, so it gives them what everyone else gets: what the picture
+  shows, then the words on it. `Read` each slide while you write it.
+  - For example: `A solid blue triangle with a glowing gold edge. "Start with a triangle. Each side is one long."`
+  - The title goes in slide 1's text, and again where it changes to the answer; no need to repeat it on every slide. The
+    end card is always `Memora logo. "Learn it. Then actually remember it." the-memora.com`
+  - Say maths and symbols as words, the way the voice does ("i times i is minus one"). Don't start with "Image of" or a
+    slide number, and add nothing that isn't on the slide.
+  - One or two sentences plus the words is normal; 1,000 characters is Instagram's limit for one slide.
 
 **YouTube Shorts** (reels approved for YouTube):
 - *Title:* ≤ 100 characters including hashtags; specific and true. It ends with 2–3 hashtags: `#shorts` plus 1–2 tied
@@ -337,7 +346,9 @@ Then record the verdict. Write `~/teach-run/verdict.json`; every post sent today
    {"post_no": 1, "posted_as": ["reel"],
     "instagram": {"cover_title": "…", "caption": "…", "hashtags": ["#…", "#…", "#…", "#…", "#memora"]},
     "youtube":   {"title": "…", "description": "…", "hashtags": ["#…", "#…", "#memora"], "tags": ["…", "memora"]}},
-   {"post_no": 2, "posted_as": ["carousel"], "instagram": {"caption": "…", "hashtags": ["#…", "#…", "#…", "#…", "#memora"]}},
+   {"post_no": 2, "posted_as": ["carousel", "image"],
+    "instagram": {"caption": "…", "hashtags": ["#…", "#…", "#…", "#…", "#memora"],
+                  "alt_text": {"carousel": ["<slide 1>", "<slide 2>", "…", "<end card>"], "image": ["<the image>"]}}},
    {"post_no": 3, "posted_as": ["reel"], "platforms": ["youtube"],
     "youtube": {"title": "…", "description": "…", "hashtags": ["#…", "#…", "#memora"], "tags": ["…", "memora"]}}],
  "rejected": [4]}
@@ -345,6 +356,8 @@ Then record the verdict. Write `~/teach-run/verdict.json`; every post sent today
 Run `python3 ~/tb/reels/remotion/tools/teach_sql.py verdict <date> ~/teach-run/verdict.json`, `Read` the output and run
 it with `execute_sql` exactly as printed. It stores the Instagram caption and hashtags in their usual columns, and the
 whole set in `platforms` once that column exists (`platforms_column` in its result says whether it does; either way is fine).
+A carousel or an image without its `alt_text`, or with more or fewer texts than slides, is refused: fix the verdict file and
+run it again. The database gives the texts to Instagram with the pictures when you post them; there is nothing else to do.
 The verdict's Instagram `caption` is `ig-<n>.txt` without its hashtags line (sources included), and a reel's YouTube
 `description` is the one in `yt-<n>.json`.
 
