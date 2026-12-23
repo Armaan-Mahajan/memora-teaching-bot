@@ -1,0 +1,34 @@
+{
+ "slug": "geostationary-height-2",
+ "topic": "geostationary-height",
+ "subject": "Physics",
+ "level": "upper",
+ "shape": "wrong-guess",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Geostationary orbit",
+ "title": "It hangs still at *three kilometres a second*",
+ "reveal": "One lap takes *one turn* of the Earth",
+ "lines": [
+  {"id": "hook", "text": "This satellite hangs *still* over the equator, doing three kilometres a second."},
+  {"id": "guess", "text": "Surely it's just ~parked~ up there."},
+  {"id": "fall", "text": "Take away that speed, and it drops. Down in about four hours."},
+  {"id": "orbit", "text": "So it has to keep circling."},
+  {"id": "low", "text": "Low down, a lap takes about ninety minutes. It outruns the ground."},
+  {"id": "high", "text": "Higher up, laps take longer."},
+  {"id": "match", "text": "Near thirty-six thousand kilometres, a lap takes *one turn* of the Earth."},
+  {"id": "payoff", "text": "Same way round, over the equator. So it hangs *still*, over one spot."}
+ ],
+ "carousel": [
+  {"line": "guess", "at": 0.98},
+  {"line": "fall", "at": 0.6},
+  {"line": "orbit", "at": 0.6},
+  {"line": "low", "at": 0.9},
+  {"line": "high", "at": 0.98},
+  {"line": "match", "at": 0.98},
+  {"line": "payoff", "at": 0.98}
+ ],
+ "image": {"line": "match", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "guess", "at": 0.98}
+}

@@ -1,0 +1,36 @@
+{
+ "slug": "buffon-needle-2",
+ "topic": "buffon-needle",
+ "subject": "Math",
+ "level": "upper",
+ "shape": "build-up",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Buffon's needle",
+ "title": "Dropped needles can work out *pi*",
+ "reveal": "Needles over crossings heads to *pi*",
+ "lines": [
+  {"id": "hook", "text": "Drop needles on a lined floor, and they'll give you *pi*."},
+  {"id": "half", "text": "Each one's half as long as the gap."},
+  {"id": "one", "text": "Drop one. It misses."},
+  {"id": "two", "text": "The seventh one lands *across* a line."},
+  {"id": "many", "text": "Keep going, to two thousand."},
+  {"id": "count", "text": "Six hundred and fifty-nine *cross*."},
+  {"id": "divide", "text": "Two thousand over that. [short pause] Three point oh three."},
+  {"id": "why", "text": "No circle on this floor. So why pi?"},
+  {"id": "spin", "text": "A needle can land at any angle. There's the *circle*."},
+  {"id": "payoff", "text": "This run's first million needles give three point one four. That's *pi*."}
+ ],
+ "carousel": [
+  {"line": "half", "at": 0.98},
+  {"line": "one", "at": 0.98},
+  {"line": "two", "at": 0.98},
+  {"line": "count", "at": 0.98},
+  {"line": "divide", "at": 0.98},
+  {"line": "spin", "at": 0.9},
+  {"line": "payoff", "at": 0.7}
+ ],
+ "image": {"line": "divide", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "count", "at": 0.98}
+}
