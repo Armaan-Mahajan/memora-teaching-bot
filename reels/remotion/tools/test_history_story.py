@@ -139,3 +139,11 @@ def test_prev_part_is_empty_for_part_one_and_non_series(tmp_path):
 
 def test_prev_part_refuses_an_unknown_topic():
     assert prev_part("no-such-topic").returncode == 2
+
+
+def test_steering_names_are_the_shapes_in_use():
+    """memora-improvement-bot steers exactly the names in steering.json, so a renamed shape is renamed there too."""
+    sys.path.insert(0, HERE)
+    from history import SHAPES
+    w = json.load(open(os.path.join(HERE, "..", "..", "..", "steering.json")))["weights"]
+    assert {d: list(v) for d, v in w.items()} == {"shape": SHAPES}
