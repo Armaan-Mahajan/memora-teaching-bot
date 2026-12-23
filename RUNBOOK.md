@@ -241,6 +241,12 @@ counts, no urgency, minor-safe.
   `-thumbnail.jpg` (or the alt, if Armaan prefers no spoiler).
 - *Caption:* 2–4 short paragraphs in a curious, peer-to-peer voice with the script's dry edge (FORMAT.md "Attitude"):
   what you just saw, why it's surprising, one line that makes you think. A couple of emoji where a real study account would. End with "Link in bio."
+  - **Open with a short sentence that stands on its own.** A reel shows about 44 characters before "more"; a carousel or
+    image about 125, so its whole first line has to fit (a reel's too: reels are shown in the feed as well).
+  - **Call the topic by its name in the words**, once is enough: the name a student would type into search
+    ("Newton's third law", "a solenoid", "the Möbius strip"). Instagram search reads the caption; a hashtag alone doesn't count.
+  - **Never ask for an answer** ("tell us…", "comment…", "what do you think?"): comments are off on every Instagram post.
+    A question to think about is fine.
 - *Hashtags:* exactly 5. Four are tied to the content (one subject-specific, one study-culture, one broader), plus
   `#memora` last.
 
@@ -257,9 +263,11 @@ counts, no urgency, minor-safe.
 - *Tags:* one comma-separated line, specific tags first, broader ones after, `memora` last. At most 480 as YouTube
   counts them (YouTube's limit is 500).
 
-Before replying, write each Instagram caption to `~/teach-run/caption-<n>.txt` and run
-`python3 ~/tb/reels/remotion/tools/voice_lint.py caption ~/teach-run/caption-<n>.txt`; rewrite until it passes (the same
-written-not-said habits as the scripts, FORMAT.md "How it should sound").
+Before replying, write each Instagram caption (without its hashtags) to `~/teach-run/caption-<n>.txt` and run
+`python3 ~/tb/reels/remotion/tools/voice_lint.py caption ~/teach-run/caption-<n>.txt --kind <reel|carousel|image> --topic "<the topic's name, as a student would search for it>"`
+(a post approved as a reel and a carousel: `--kind reel`). Rewrite until it passes: it holds the three rules above and the
+same written-not-said habits as the scripts (FORMAT.md "How it should sound"). Pick the name from the topic, not from what
+the caption already says.
 For each post approved for Instagram (reel, carousel or image), write `~/teach-run/ig-<n>.txt`: the caption, a blank
 line, then the 5 hashtags on one line (exactly what gets posted; a post approved in two formats uses it for both). Then add its sources:
 `python3 ~/tb/reels/remotion/tools/sources.py ig ~/tb/reels/remotion/src/reels/<slug>/script.json ~/teach-run/ig-<n>.txt`.

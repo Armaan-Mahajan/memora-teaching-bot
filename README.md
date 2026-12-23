@@ -73,7 +73,7 @@ Tools (`reels/remotion/tools/`):
 - `deliver.py`: files for review.
 - `history.py`: topic and shape assignment, and the repeat check.
 - `plan.sh archive`: each run's reel folders and voice takes go to a `claude/posts-<date>` branch, so a post can be re-rendered after its session is gone.
-- `voice_lint.py`: refuses the habits that make a script read as LLM-written (FORMAT.md "How it should sound"); used on scripts, captions and YouTube text.
+- `voice_lint.py`: refuses the habits that make a script read as LLM-written (FORMAT.md "How it should sound"); used on scripts, captions and YouTube text. For an Instagram caption it also checks the opening's length, that the topic is named in the words, and that nothing asks for comments.
 - `teach_sql.py`: the history SQL, including the per-platform text of approved posts.
 - `yt_meta.py`: checks a reel's YouTube Shorts title, description and tags against the limits.
 - `synth_sfx.py`: the four sound effects.

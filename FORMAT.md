@@ -257,7 +257,7 @@ One render, two homes for a reel, plus Instagram for the stills. The limits the 
 | Video | 1080×1920 reel | the same MP4 |
 | Cover / thumbnail | `thumbnail.jpg` (1080×1920). The **profile grid crops it to 3:4** (1080×1440, centred: y 240–1680), so the thumbnail puts the hook title inside that crop and `thumb_check.py` fails anything cut off | the same image |
 | Title | cover title = the hook title as shown, markup stripped | ≤ **100 characters including hashtags**; ends with **#shorts plus 1–2** content hashtags (subject + topic), never hashtags mid-text |
-| Text | caption: 2–4 short paragraphs, a couple of emoji, "Link in bio." | description: 2 short paragraphs, then `Learn it, then actually remember it: the-memora.com` ("link in bio" means nothing there) |
+| Text | caption: a short opening sentence (a reel shows ~44 characters, the feed ~125), the topic's name in the words, 2–4 short paragraphs, a couple of emoji, "Link in bio."; never asks for comments (they're off) | description: 2 short paragraphs, then `Learn it, then actually remember it: the-memora.com` ("link in bio" means nothing there) |
 | Hashtags | exactly **5**, `#memora` last | exactly **3** on the description's last line, `#memora` last, **none repeating the title's** (YouTube shows title hashtags above the title instead) |
 | Tags | — | one comma-separated line, specific first, `memora` last; **≤ 500 as YouTube counts** (each tag's characters, +2 for the quotes around a tag with a space, + the commas); we stop at 480 |
 | AI label | "AI info" on (AI voice) | "altered or synthetic content" = yes |

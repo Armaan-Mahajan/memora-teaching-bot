@@ -92,3 +92,10 @@ def test_publish_errors_and_deletes_are_safe():
     s = section('Post to Instagram')
     assert_safe_after_errors(s)
     assert '`delete` (step 4), then `fail-sql`' in re.sub(r'\s+', ' ', s)
+
+
+def test_every_caption_check_names_its_kind_and_topic():
+    """voice_lint.py caption stops without --kind and --topic, so no command in the runbook may leave them out."""
+    cmds = [c for c in re.findall(r"voice_lint\.py caption [^`]*", RUNBOOK) if ".txt" in c]
+    assert cmds
+    for c in cmds: assert "--kind" in c and "--topic" in c, c
