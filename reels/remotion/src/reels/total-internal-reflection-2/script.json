@@ -1,0 +1,35 @@
+{
+ "slug": "total-internal-reflection-2",
+ "topic": "total-internal-reflection",
+ "subject": "Physics",
+ "level": "upper",
+ "shape": "backwards",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Total internal reflection",
+ "title": "This clear *glass* won't let this beam out",
+ "subtitle": "nothing is coated, nothing is painted",
+ "reveal": "Past the _critical angle_, it *all* bounces back",
+ "lines": [
+  {"id": "hook", "text": "This glass is perfectly clear. This beam inside *can't get out*."},
+  {"id": "straight", "text": "Send a beam straight up. Out it goes."},
+  {"id": "tilt", "text": "Tilt it. Outside, it leans over even further."},
+  {"id": "forty", "text": "Forty degrees inside comes out at about seventy-five."},
+  {"id": "edge", "text": "At nearly forty-two, it skims *flat* along the glass."},
+  {"id": "past", "text": "Go past that. There's nowhere left to lean."},
+  {"id": "back", "text": "So it all bounces back in."},
+  {"id": "payoff", "text": "It hits both walls past that angle. So the beam *can't get out*."}
+ ],
+ "carousel": [
+  {"line": "hook", "at": 0.6},
+  {"line": "straight", "at": 0.98},
+  {"line": "tilt", "at": 0.98},
+  {"line": "forty", "at": 0.98},
+  {"line": "edge", "at": 0.98},
+  {"line": "back", "at": 0.98},
+  {"line": "payoff", "at": 0.25}
+ ],
+ "image": {"line": "edge", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "forty", "at": 0.98}
+}

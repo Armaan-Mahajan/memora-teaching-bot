@@ -1,0 +1,50 @@
+{
+ "slug": "galton-board-2",
+ "topic": "galton-board",
+ "subject": "Math",
+ "level": "both",
+ "shape": "picture-first",
+ "length": "long",
+ "tone": "matter-of-fact",
+ "kicker": "The Galton board",
+ "title": "You can draw this *pile* before it falls",
+ "subtitle": "even though every bounce is random",
+ "reveal": "Random bounces build a *bell curve*",
+ "lines": [
+  {"id": "hook", "text": "Every bounce is *random*. You can still draw the pile before it falls."},
+  {"id": "drop", "text": "A thousand balls. Ten rows of pegs."},
+  {"id": "pour", "text": "[short pause] Let them all go."},
+  {"id": "result", "text": "Tall in the middle, thin at the edges. Nobody aimed."},
+  {"id": "law", "text": "This *line* never saw the balls. It's worked out from the pegs."},
+  {"id": "one", "text": "So watch one ball. On this ideal board, every peg is a coin toss. Left or right."},
+  {"id": "small", "text": "Shrink the board to four rows."},
+  {"id": "left", "text": "To reach the far left, it has to go left four times. *One* route."},
+  {"id": "middle", "text": "The middle needs two lefts and two rights, any order. *Six* routes."},
+  {"id": "routes", "text": "One, four, six, four, one. Sixteen routes, all equally likely."},
+  {"id": "average", "text": "On average, the middle gets *six* balls for every one at the edge."},
+  {"id": "grow", "text": "Add rows and squeeze them to the same width. The steps smooth out."},
+  {"id": "name", "text": "That's the *bell curve*."},
+  {"id": "again", "text": "So run it again, with the curve up first. New bounces, every one. They fill the same line, near enough."},
+  {"id": "history", "text": "Francis Galton had one built in eighteen seventy-three. His used lead shot."},
+  {"id": "height", "text": "Among women, or among men, height comes out close to a bell too. Over twelve thousand spots in our DNA are linked to it. Most are a tiny nudge."},
+  {"id": "payoff", "text": "Every bounce is random. The pile still follows the *bell curve*."}
+ ],
+ "story": {"example": "middle", "history": "history", "real_world": "height"},
+ "sources": [
+  {"line": "history", "url": "https://collections.ucl.ac.uk/Details/science/60000062", "claim": "Quincunx made to Galton's design, 1873 (UCL Galton Collection): kept with its lead shot"},
+  {"line": "height", "url": "https://doi.org/10.1038/s41586-022-05275-y", "claim": "Yengo et al. 2022, A saturated map of common genetic variants associated with human height (Nature 610): 12,111 independent SNPs significantly associated with height"}
+ ],
+ "carousel": [
+  {"line": "hook", "at": 0.6},
+  {"line": "result", "at": 0.98},
+  {"line": "law", "at": 0.98},
+  {"line": "left", "at": 0.98},
+  {"line": "middle", "at": 0.98},
+  {"line": "routes", "at": 0.98},
+  {"line": "grow", "at": 0.98},
+  {"line": "payoff", "at": 0.25}
+ ],
+ "image": {"line": "routes", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "routes", "at": 0.98}
+}
