@@ -3,7 +3,7 @@
 Checks: required fields; the topic (script "topic", default the slug) is in topics.json; unique, lowercase line ids; the
 word count and estimated length for the script's "length" (config.json: short 55–80 words / 25–40 s, long 150–260 words /
 60–125 s, at the 2.4 words/s budget); title and reveal ≤ 52 characters with at least one highlighted word; markup balanced;
-carousel and image and thumbnail refer to real lines (a thumbnail is required); numbers spoken as words ("minus three",
+carousel and image and thumbnail refer to real lines (a thumbnail is required), and the carousel ends on the payoff line; numbers spoken as words ("minus three",
 not "-3") so captions match the voice; a "shape" from FORMAT.md with its visible signature; voice_lint.py (written-not-said
 habits) on the lines, title and reveal.
 The hook (FORMAT.md "The hook"): a "kicker" (the name over the title); the title and line 1 are claims, never questions;
@@ -135,6 +135,13 @@ for c in s.get("carousel", []) + ([s["image"]] if s.get("image") else []):
     if L and len(untag(re.sub(r"[*_~]", "", L["text"]))) > 72:
         p.append(f"line '{L['id']}' is a carousel/image slide: {len(untag(re.sub(r'[*_~]', '', L['text'])))} characters, max 72 (its whole-line caption must stay at 2 lines)")
 if s.get("carousel") and not 5 <= len(s["carousel"]) + 1 <= 10: p.append("carousel: 5–10 slides including the end card")
+# the carousel's last slide is the one people save: the payoff line, with the finished picture under the answer title
+# (stills.mjs checks the title has changed by then)
+if s.get("carousel") and ids:
+    payoff = ids[-2] if ids[-1] == "next" and len(ids) > 1 else ids[-1]
+    if s["carousel"][-1].get("line") != payoff:
+        p.append(f"carousel: it ends on line '{s['carousel'][-1].get('line')}'; end it on the payoff line '{payoff}' "
+                 "(≤ 72 characters), the finished picture under the answer: that's the slide people save")
 # shape (FORMAT.md "Shapes"): the ones with a visible signature are checked here; history.py check holds it to the assignment
 shape, L = s.get("shape"), [untag(re.sub(r"[*_~]", "", l.get("text", ""))) for l in s.get("lines", [])]
 if shape not in SHAPES: p.append(f"shape must be one of {SHAPES} (today's assignment names it)")

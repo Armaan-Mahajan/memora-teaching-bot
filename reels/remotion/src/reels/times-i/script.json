@@ -86,7 +86,8 @@
   {
    "line": "any",
    "at": 0.98
-  }
+  },
+  {"line": "close", "at": 1.0, "plus": 0.7}
  ],
  "image": {
   "line": "so",

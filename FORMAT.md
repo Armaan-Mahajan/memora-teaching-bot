@@ -75,7 +75,8 @@ Every reel draws its subject as lit 3D objects (kit/three.tsx, on three.js). A r
   point `(x, y, 0)` lands on exactly the pixel `P.p(x, y)` and 2D labels stay aligned; it drifts very slightly.
   **Exactly one 3D moment** per reel: `export const MOMENT = { at, dur }` (from beats, 2–3 s) and
   `<Stage3D moment={MOMENT} end={END_AT}>`. The camera swings to an oblique view and back. Put it where nothing is read
-  off the picture: on the payoff line once the answer is shown, never while a number, angle or label is being said.
+  off the picture: on the payoff line once the answer is shown, never while a number, angle or label is being said. Start
+  it about 1.4 s into that line, so a clean frame is left under the answer for the carousel's last slide.
   2D labels fade while it runs: `const flat = 1 - useMoment(MOMENT, END_AT)` and multiply their opacity by `flat`.
   Stills (carousel, image, thumbnails) are refused inside the moment, like the title change and the end fade.
 - **3D topics** (`visual: "3d"`): an orbit camera, `cam={(t) => orbitCam({ az, el, fov, framing })}`, moving slowly and
@@ -271,6 +272,11 @@ refuses such frames.
 ## Formats from the same code
 
 - **Reel:** the composition.
-- **Carousel (7–10 slides):** stills of the same scene at its beats, one idea per slide; the cover is the hook title over the first diagram; the last slide is the end card. A slide's caption is its **whole line**, so a line used for a slide (or the image) is at most **72 characters** (two caption lines); longer, and it grows up into the diagram. `check_script.py` and `caption_check.py` enforce this.
+- **Carousel (7–10 slides):** stills of the same scene at its beats, one idea per slide, then the end card.
+  - **Slide 1 is the cover**, in the feed and on the grid: the hook line over the finished picture (the reel's own opening frame), when that line is ≤ 72 characters; otherwise the first beat with a complete picture. Never an empty or half-drawn stage.
+  - **Slide 2** is shown on its own to people who scrolled past the cover. It still carries the hook title, so it only has to make sense without slide 1.
+  - **The slide before the end card is the one people save:** the payoff line, once the title has changed to the answer, with the finished, labelled picture. `check_script.py` wants that line last, and `stills.mjs` checks the answer is up and names a clean frame when it isn't.
+
+  A slide's caption is its **whole line**, so a line used for a slide (or the image) is at most **72 characters** (two caption lines); longer, and it grows up into the diagram. `check_script.py` and `caption_check.py` enforce this.
 - **Single image:** one still, typically a proof without words or the final frame.
 - **Thumbnail:** the cover and Shorts thumbnail (see Platforms).

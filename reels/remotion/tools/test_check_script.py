@@ -141,3 +141,38 @@ def test_old_short_length_is_now_too_long(tmp_path):
     s = base(lines=lines(100, "This snowflake has an edge that never ends.", "So the edge never ends, and the paint runs out."))
     rc, out = run(tmp_path, s)
     assert rc == 1 and "55–80" in out
+
+
+# ── the carousel ends on the answer (FORMAT.md "Formats from the same code") ─────────────────────────────────────────
+def carousel(*ids): return [{"line": i, "at": 0.95} for i in ids]
+
+
+def test_a_carousel_ends_on_the_payoff_line(tmp_path):
+    s = base(); last = s["lines"][-1]["id"]
+    s["carousel"] = carousel("l1", "l2", "l3", "l4", "l5")
+    rc, out = run(tmp_path, s)
+    assert rc == 1 and f"payoff line '{last}'" in out and "'l5'" in out
+    s["slug"] = "koch-snowflake-8"; s["carousel"] = carousel("l1", "l2", "l3", "l4", last)
+    rc, out = run(tmp_path, s)
+    assert rc == 0, out
+
+
+def test_in_a_series_part_the_payoff_is_the_line_before_next(tmp_path):
+    """The "next" line asks for the follow; it isn't a slide to save."""
+    s = json.load(open(os.path.join(HERE, "..", "src", "reels", "koch-snowflake", "script.json")))
+    assert [l["id"] for l in s["lines"]][-2:] == ["payoff", "next"]
+    s["slug"] = "koch-snowflake-7"; s["topic"] = "koch-snowflake"
+    s["carousel"] = carousel("triangle", "bumps", "fifty", "area-sum", "payoff")
+    assert "carousel" not in run(tmp_path, s)[1]
+
+
+def test_a_post_without_a_carousel_is_fine(tmp_path):
+    assert run(tmp_path, base())[0] == 0
+
+
+def test_the_reference_reels_follow_the_rule():
+    """The bot copies these."""
+    for r in ("brachistochrone", "koch-snowflake", "mobius-one-side", "times-i"):
+        out = subprocess.run([sys.executable, os.path.join(HERE, "check_script.py"), os.path.join(HERE, "..", "src", "reels", r)],
+                             capture_output=True, text=True).stdout
+        assert "carousel" not in out, f"{r}: {out}"

@@ -66,7 +66,8 @@ Tools (`reels/remotion/tools/`):
 - `check_script.py`, `lint_reel.py`: the rules.
 - `estimate_vo.py`, `align_vo.py`: voice timing.
 - `register_reels.py`: compositions from folders.
-- `stills.mjs`: the contact sheet, carousel, image and thumbnails. It refuses any frame caught mid-transition.
+- `stills.mjs`: the contact sheet, carousel, image and thumbnails. It refuses any frame caught mid-transition, and a
+  carousel that ends before the answer is up (`still_clashes.mjs`).
 - `thumb_check.py`: the thumbnail must survive Instagram's 3:4 grid crop.
 - `caption_check.py`: no label, formula or readout on or crowding a caption (sheet frames and every carousel/image slide).
 - `finish_render.py`: render checks and loudness.

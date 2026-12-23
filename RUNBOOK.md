@@ -124,13 +124,15 @@ Rules (FORMAT.md has the full grammar):
     track (kit/Music.tsx: ducked under the voice, its last chord on the end card). Never pass `music={false}` or change
     the track or its levels; if the music seems to fight a reel, say so in the report.
   - You may add files next to `Reel.tsx`. You may not import anything else (the lint lists what's allowed).
-- **Carousel:** 5–9 beats where the picture is complete on its own. The end card is added as the last slide. **Image:**
+- **Carousel:** 5–9 beats where the picture is complete on its own; the end card is added after them. Start on the cover
+  (the hook line over the finished picture when it's ≤ 72 characters, otherwise the first complete picture) and end on the
+  payoff line, under the answer: that's the slide people save, so keep the payoff line to 72 characters too. **Image:**
   the single frame that teaches the idea best.
 - **Thumbnail** (required): the frame that becomes the Instagram cover and the YouTube Shorts thumbnail, rendered with
   the title block (kicker, claim, subtitle; never the answer) inside Instagram's 3:4 grid crop and no caption. Pick a complete, labelled diagram.
   Add **`thumbnail_alt`** when the main one shows the answer: a frame before the answer appears, for a no-spoiler option.
 - Never put a carousel, image or thumbnail frame on the title's change to the answer or the fade into the end card:
-  `plan.sh` refuses it and names the entry to move. Pick a frame a little before the line ends (`"at": 0.98`) rather
+  `plan.sh` refuses it and names the entry to move (for the carousel's last slide, also a clean frame to use). Pick a frame a little before the line ends (`"at": 0.98`) rather
   than past it with `plus`.
 
 Then run a **fact check**: a fresh `Agent` call with `model: "sonnet"` per post (never one subagent for two posts). Hand it
@@ -185,7 +187,8 @@ bash ~/tb/reels/plan.sh deliver <slug> <post no>
 - the 3:4 grid crop: it prints where the title and the diagram sit on each thumbnail, and fails if either would be cut off.
 
 Then look:
-- **Carousel:** read each slide in `~/teach-run/out/<slug>/carousel/` once. Each must make sense on its own, and none
+- **Carousel:** read each slide in `~/teach-run/out/<slug>/carousel/` once. Slide 1 must be worth stopping for (never an
+  empty or half-drawn stage), the last one before the end card worth saving. Each must make sense on its own, and none
   may be caught mid-change: two titles overlapping, a half-faded stage, a label still fading in.
 - **Thumbnails:** read `thumbnail.jpg` (and `thumbnail-alt.jpg`). The hook title must be readable and the diagram
   complete and labelled; the alt must not give the answer away.

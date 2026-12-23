@@ -17,7 +17,8 @@
 // Before rendering anything, in every mode, each planned carousel / image / thumbnail frame is checked against the
 // shell's transition windows (the title swapping to the answer, the fade into the end card, a flat topic's 3D moment;
 // composition props, from kit shellWindows). A frame inside one catches two states at once (e.g. hook and answer titles overlapping), so the
-// tool stops and names the entry to move. Stills render the whole line as a static caption, so caption phrase changes
+// tool stops and names the entry to move. So does a carousel whose last slide comes before the title has changed to the
+// answer (still_clashes.mjs). Stills render the whole line as a static caption, so caption phrase changes
 // can't appear in them.
 //
 // The 1080×1350 crop is y 200…1550 of the 1080×1920 frame: title, stage, caption and corner mark all fit (FORMAT.md).
@@ -26,6 +27,7 @@ import { bundle } from '@remotion/bundler';
 import { selectComposition, renderStill } from '@remotion/renderer';
 import { execFileSync } from 'child_process';
 import fs from 'fs'; import path from 'path'; import url from 'url';
+import { clashes, timeOf as timeIn } from './still_clashes.mjs';
 
 const MODES = ['sheet', 'carousel', 'image', 'thumbnail', 'all'];
 const [slug, outDir, mode = 'all'] = process.argv.slice(2);
@@ -34,8 +36,7 @@ const root = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'src', 'reels', slug);
 const script = JSON.parse(fs.readFileSync(path.join(dir, 'script.json'), 'utf8'));
 const vo = JSON.parse(fs.readFileSync(path.join(dir, 'vo.json'), 'utf8'));
-const line = id => { const l = vo.lines.find(l => l.id === id); if (!l) throw new Error(`script has no line "${id}"`); return l; };
-const timeOf = s => line(s.line).at + (s.at ?? 0.95) * line(s.line).dur + (s.plus ?? 0);
+const timeOf = s => timeIn(vo, s);
 fs.mkdirSync(outDir, { recursive: true });
 
 const browserExecutable = process.env.REMOTION_BROWSER || null;
@@ -49,21 +50,8 @@ const frameAt = s => Math.max(0, Math.min(last, Math.round(s * 30)));
 // ── every planned still frame vs the shell's transition windows ──────────────────────────────────────────────────────
 const windows = comp.props.windows;
 if (!Array.isArray(windows)) throw new Error('composition has no transition windows (Root.tsx / register_reels.py out of date?)');
-const planned = [
-  ...(script.carousel ?? []).map((s, i) => ({ what: `carousel slide ${i + 1} (line "${s.line}")`, s })),
-  ...(script.image ? [{ what: `image (line "${script.image.line}")`, s: script.image }] : []),
-  ...(script.thumbnail ? [{ what: `thumbnail (line "${script.thumbnail.line}")`, s: script.thumbnail }] : []),
-  ...(script.thumbnail_alt ? [{ what: `thumbnail_alt (line "${script.thumbnail_alt.line}")`, s: script.thumbnail_alt }] : []),
-];
-const NAME = { title: 'the title changing to the answer', end: 'the fade into the end card', moment: 'the 3D moment (camera off flat, labels hidden)',
-  cold: "the cold open's rewind to the story" };
-const clashes = [];
-for (const p of planned) {
-  const t = frameAt(timeOf(p.s)) / 30;
-  for (const w of windows) if (t >= w.from && t <= w.to)
-    clashes.push(`${p.what} at ${t.toFixed(2)} s lands in ${NAME[w.kind]} (${w.from.toFixed(2)}–${w.to.toFixed(2)} s): move its "at"/"plus" out of that window`);
-}
-if (clashes.length) { console.error('STILL FRAME IN A TRANSITION'); clashes.forEach(c => console.error('  - ' + c)); process.exit(1); }
+const wrong = clashes(script, vo, windows, last / 30);
+if (wrong.length) { console.error('STILL FRAME AT THE WRONG MOMENT'); wrong.forEach(c => console.error('  - ' + c)); process.exit(1); }
 
 const shot = async (frame, file, inputProps = {}) => {
   const jpeg = file.endsWith('.jpg');

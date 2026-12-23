@@ -25,7 +25,8 @@
   {"line": "again", "at": 1.0},
   {"line": "never", "at": 1.0},
   {"line": "why", "at": 1.0},
-  {"line": "twice", "at": 1.0}
+  {"line": "twice", "at": 1.0},
+  {"line": "close", "at": 0.95}
  ],
  "image": {"line": "never", "at": 1.0},
  "thumbnail": {"line": "never", "at": 1.0},

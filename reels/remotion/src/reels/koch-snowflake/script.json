@@ -43,7 +43,8 @@
   {"line": "fifty", "at": 0.98},
   {"line": "area-nums", "at": 0.98},
   {"line": "area-sum", "at": 0.98},
-  {"line": "coast", "at": 0.98}
+  {"line": "coast", "at": 0.98},
+  {"line": "payoff", "at": 0.95}
  ],
  "image": {"line": "area-sum", "at": 0.98},
  "thumbnail": {"line": "hook", "at": 0.6},
