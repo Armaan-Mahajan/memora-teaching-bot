@@ -24,6 +24,10 @@ Rules (why each exists):
     looks at the last WINDOW − 1 posts plus today's earlier picks and takes 3D while that keeps 3D at or under 60% of the
     window, so any 10 posts in a row hold 6 3D ones, whatever the cadence. Subject outranks it, it outranks tier; with no
     free topic of the wanted kind the pick falls back rather than skipping the post (the next picks make up for it).
+  - Picked topics (topics.json "research": the day Armaan picked it from memora-improvement-bot's weekly topic research) go
+    first until they've been used once, one a day at most. Subject balance and the no-repeat windows still hold; a picked
+    topic outranks the 3D share, tier and the famous-topic rule, and the next picks bring those back. It's made short even
+    when it's famous: only Shorts up to 45 s are compared, and the picks are there to be compared.
   - Shapes rotate by date (SHAPES order, FORMAT.md "Shapes"): each post gets a "shape" and a fallback "shape_alt", never
     the same as another post's today, so the feed doesn't settle into one arc. `check --assignment` holds the script to them.
   - Steering (steering.json at the repo root, written weekly by memora-improvement-bot from how posted reels performed):
@@ -75,6 +79,11 @@ def feedback_lines(path=FEEDBACK):
 
 def day(s): return dt.date.fromisoformat(str(s)[:10])
 
+def research_day(t):
+    """the day Armaan picked this topic from the weekly topic research ("research" in topics.json), or None"""
+    try: return day(t["research"])
+    except (KeyError, TypeError, ValueError): return None
+
 def long_day(d):
     """dates with an even ordinal get today's long post (one every other day with daily runs)"""
     return d.toordinal() % 2 == 0
@@ -94,6 +103,9 @@ def assign(a):
             if age < SENT_DAYS: return True
         return False
     def recency(t): return max((d for d, _ in last.get(t["slug"], [])), default=dt.date.min)
+    def picked(t):   # by Armaan, from the weekly topic research, and not used since
+        d = research_day(t)
+        return d is not None and not any(used >= d for used, _ in last.get(t["slug"], []))
     approved = {r.get("topic_slug") for r in posts if r.get("status") == "approved"}
     started = {r.get("topic_slug") for r in posts}
     series = {}                                                  # series id → {part: topic}
@@ -131,18 +143,21 @@ def assign(a):
     # one long post every other day (Armaan, 2026-12-19: short by default, the odd long one); a due series part is
     # always long, since it continues a long story
     n_long = min(a.n, 1 if long_day(today) or any(t.get("series") and t["series"]["part"] > 1 for t in picks) else 0)
+    research = next((t for t in picks if picked(t)), None)       # today's topic from the weekly research: one at most
     for i in range(len(picks), a.n):
         want_s, want_t = subj[(i + off) % 2], tier[(i + off) % 2]
         want_v = want_3d([vis[t["slug"]] for t in reversed(picks)] + recent)
-        want_f = sum(1 for t in picks if t.get("famous") or t.get("series")) < n_long   # famous topics fill the long slots
-        cands = [t for t in pool if t not in picks and not (t.get("series") and t["series"]["id"] in seen_series)]
+        want_f = sum(1 for t in picks if (t.get("famous") or t.get("series")) and t is not research) < n_long   # famous topics fill the long slots
+        free = [t for t in pool if t not in picks and not (t.get("series") and t["series"]["id"] in seen_series)]
+        cands = [t for t in free if research is None or not picked(t)] or free      # the other picked ones wait for their day
         if not cands: break
-        best = min(cands, key=lambda t: (t["subject"] != want_s, (t.get("visual") == "3d") != want_v,
+        best = min(cands, key=lambda t: (t["subject"] != want_s, not picked(t), (t.get("visual") == "3d") != want_v,
                                          want_f and not t.get("famous"), t["tier"] != want_t, pool.index(t)))
         picks.append(best)
+        if research is None and picked(best): research = best
         if best.get("series"): seen_series.add(best["series"]["id"])
-    # the long post (if any): series parts first, then famous topics, then the earliest picks
-    order = sorted(range(len(picks)), key=lambda i: (not picks[i].get("series"), not picks[i].get("famous"), i))
+    # the long post (if any): series parts first, then famous topics, then the earliest picks; a picked topic last
+    order = sorted(range(len(picks)), key=lambda i: (not picks[i].get("series"), picks[i] is research, not picks[i].get("famous"), i))
     long_ = set(order[:n_long])
     w = steering_weights("shape", SHAPES); cyc = shape_cycle(w); pos = (today.toordinal() * max(1, a.n)) % len(cyc)
     def take(avoid):   # next shape round the cycle not in avoid (or, if every shape is, simply the next one)
@@ -160,7 +175,8 @@ def assign(a):
     out = [{"n": i + 1, **{k: t[k] for k in ("slug", "subject", "tier", "level", "visual", "formats", "topic", "claim")},
             "shape": shapes[i], "shape_alt": alts[i], "length": "long" if i in long_ else "short",
             **({"famous": True} if t.get("famous") else {}), **({"series": t["series"]} if t.get("series") else {}),
-            **({"seen": t["seen"]} if t.get("seen") else {})} for i, t in enumerate(picks)]
+            **({"seen": t["seen"]} if t.get("seen") else {}),
+            **({"research": research_day(t).isoformat()} if t is research else {})} for i, t in enumerate(picks)]
     tilt = {k: v for k, v in w.items() if v != 1}; feedback = feedback_lines()
     print(json.dumps({"date": a.date, "assignments": out,
                       "feedback": feedback,                         # read before writing: measured adjustments (RUNBOOK.md)

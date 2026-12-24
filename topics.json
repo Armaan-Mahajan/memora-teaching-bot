@@ -8,6 +8,7 @@
    "formats": "which outputs suit it: reel, carousel, image",
    "claim": "the core claim compute.py must assert (or that the fact-checker must source)",
    "seen": "a well-known Short already covers this exact angle; find a different one",
+   "research": "the day Armaan picked it from memora-improvement-bot's weekly topic research; history.py assign uses it first, one a day at most",
    "famous": "a famous object (π, e, i, a named paradox or shape): history.py assign prefers these for the long posts",
    "series": "{id, name, part, of}: parts of one story told over several posts; assign gives part n+1 once part n is approved (FORMAT.md \"Series\")"
   },
