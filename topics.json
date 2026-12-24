@@ -7,7 +7,7 @@
    "visual": "2d = SVG diagram; sim = numerically simulated motion (physics); 3d = three.js scene (slow to render, use sparingly)",
    "formats": "which outputs suit it: reel, carousel, image",
    "claim": "the core claim compute.py must assert (or that the fact-checker must source)",
-   "seen": "a well-known Short already covers this exact angle; find a different one",
+   "seen": "well-known Shorts that already cover this, or how popular ones tell it; find a different angle",
    "research": "the day Armaan picked it from memora-improvement-bot's weekly topic research; history.py assign uses it first, one a day at most",
    "famous": "a famous object (π, e, i, a named paradox or shape): history.py assign prefers these for the long posts",
    "series": "{id, name, part, of}: parts of one story told over several posts; assign gives part n+1 once part n is approved (FORMAT.md \"Series\")"

@@ -70,9 +70,9 @@ restore it in the Supabase dashboard, then run again." Never restore it yourself
    **Use the assignment as given.** It skips recent topics, alternates Math and Physics, hook and curriculum, keeps about
    60% of posts on `visual: "3d"` topics (built like `mobius-one-side`, FORMAT.md "3D"), and gives each
    post a `shape` (FORMAT.md "Shapes"). Write that shape; use `shape_alt` only if the topic truly can't take it, and say why
-   in the report. A topic with `seen` is already covered by the Shorts it names, by other people: take a different angle, with
-   a title, a script and pictures of your own. A topic with `research` is one Armaan picked from the weekly topic research
-   (memora-improvement-bot), so it goes out first, one a day at most.
+   in the report. A topic with `seen` is already covered by other people's Shorts, which it names or describes: take a different
+   angle, with a title, a script and pictures of your own. A topic with `research` is one Armaan picked from the weekly topic
+   research (memora-improvement-bot), so it goes out first, one a day at most.
    Then read its `feedback` lines (from `feedback.md`): adjustments measured on how earlier posts actually did, kept current
    weekly by memora-improvement-bot. Apply each one that fits today's posts when you write the script and build the scenes.
    FORMAT.md's rules and the accuracy contract still win over any of them; if a line clashes with one, follow the rule and
