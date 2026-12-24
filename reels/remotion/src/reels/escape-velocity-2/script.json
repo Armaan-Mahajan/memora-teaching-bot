@@ -1,0 +1,33 @@
+{
+ "slug": "escape-velocity-2",
+ "topic": "escape-velocity",
+ "subject": "Physics",
+ "level": "upper",
+ "shape": "build-up",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Escape velocity",
+ "title": "Always pulled back, *never* comes back",
+ "subtitle": "no air, and only Earth pulling",
+ "reveal": "Earth's _escape velocity_ is *11.2 km/s*",
+ "lines": [
+  {"id": "hook", "text": "Earth pulls this ball back forever. It still *never* comes back."},
+  {"id": "eight", "text": "Straight up, no air. At eight kilometres a second, it climbs about one Earth radius. Down it comes."},
+  {"id": "ten", "text": "Ten gets it about four up. Still falls."},
+  {"id": "fade", "text": "Twice as far from the centre, a quarter of the pull."},
+  {"id": "cost", "text": "It fades so fast, climbing forever only takes so much *energy*."},
+  {"id": "set", "text": "Give it that much at launch. *Eleven point two*."},
+  {"id": "payoff", "text": "That's escape velocity. The slowest launch that *never* comes back."}
+ ],
+ "carousel": [
+  {"line": "hook", "at": 0.6},
+  {"line": "ten", "at": 0.6},
+  {"line": "fade", "at": 0.98},
+  {"line": "cost", "at": 0.98},
+  {"line": "set", "at": 0.98},
+  {"line": "payoff", "at": 0.98}
+ ],
+ "image": {"line": "cost", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "fade", "at": 0.98}
+}

@@ -1,0 +1,34 @@
+{
+ "slug": "hyperboloid-lines-2",
+ "topic": "hyperboloid-lines",
+ "subject": "Math",
+ "level": "both",
+ "shape": "puzzle",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "The hyperboloid",
+ "title": "Every stick in this curvy tower is *straight*",
+ "subtitle": "it has a waist and no bent sticks",
+ "reveal": "This _hyperboloid_ is all *straight sticks*",
+ "lines": [
+  {"id": "hook", "text": "Every stick in this curvy tower is dead *straight*."},
+  {"id": "ask", "text": "They start upright, between two rings. So where's the waist from?"},
+  {"id": "twist", "text": "Twist the top ring. The middle pulls in. Nobody bent a stick."},
+  {"id": "above", "text": "Look down from above. Each stick cuts across the circle."},
+  {"id": "middle", "text": "Its middle is the closest bit to the centre. That's the *waist*."},
+  {"id": "other", "text": "Lean a second set the other way. Same curve, same waist."},
+  {"id": "payoff", "text": "A curved tower, and every stick is *straight*. It's a _hyperboloid_."}
+ ],
+ "carousel": [
+  {"line": "hook", "at": 0.6},
+  {"line": "ask", "at": 0.98},
+  {"line": "twist", "at": 0.98},
+  {"line": "above", "at": 0.98},
+  {"line": "middle", "at": 0.98},
+  {"line": "other", "at": 0.98},
+  {"line": "payoff", "at": 0.98}
+ ],
+ "image": {"line": "middle", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "ask", "at": 0.98}
+}
