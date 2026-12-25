@@ -1,0 +1,41 @@
+{
+ "slug": "penrose-dark-room",
+ "topic": "penrose-dark-room",
+ "subject": "Math",
+ "level": "both",
+ "shape": "wrong-guess",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "A Penrose room",
+ "title": "One lamp can't light this *mirrored room*",
+ "subtitle": "wherever you put it",
+ "reveal": "Every spot leaves some _nooks_ *dark*",
+ "lines": [
+  {"id": "hook", "text": "Every wall here is a mirror. One lamp still *can't light it all*."},
+  {"id": "guess", "text": "Switch it on. Surely it ~reaches everywhere~."},
+  {"id": "fail", "text": "It keeps bouncing. Four nooks stay _black_."},
+  {"id": "ellipse", "text": "Each end is half an ellipse, with two foci."},
+  {"id": "rule", "text": "Light that comes in *between them* goes back out between them."},
+  {"id": "trap", "text": "The nooks sit outside the foci. Nothing gets there."},
+  {"id": "nook", "text": "Put it in a nook. The middle goes _black_."},
+  {"id": "dome", "text": "Out here, the far nooks do."},
+  {"id": "payoff", "text": "Wherever it stands, one lamp *can't light it all*."}
+ ],
+ "sources": [
+  {"line": "payoff", "url": "https://mathworld.wolfram.com/IlluminationProblem.html", "claim": "In 1958 Roger Penrose used half-ellipses to design a mirrored room that always has dark regions, wherever the single light source stands"}
+ ],
+ "carousel": [
+  {"line": "hook", "at": 0.6},
+  {"line": "guess", "at": 0.98},
+  {"line": "fail", "at": 0.98},
+  {"line": "ellipse", "at": 0.98},
+  {"line": "rule", "at": 0.98},
+  {"line": "trap", "at": 0.98},
+  {"line": "nook", "at": 0.98},
+  {"line": "dome", "at": 0.98},
+  {"line": "payoff", "at": 0.4}
+ ],
+ "image": {"line": "rule", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "ellipse", "at": 0.98}
+}

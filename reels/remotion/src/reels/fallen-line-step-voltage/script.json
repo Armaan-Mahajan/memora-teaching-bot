@@ -1,0 +1,37 @@
+{
+ "slug": "fallen-line-step-voltage",
+ "topic": "fallen-line-step-voltage",
+ "subject": "Physics",
+ "level": "both",
+ "shape": "picture-first",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Step voltage",
+ "title": "This *ground* can shock you",
+ "subtitle": "near a fallen line: stay at least 35 feet back",
+ "reveal": "Here, the *step* is what shocks you",
+ "lines": [
+  {"id": "hook", "text": "This ground can shock you, and you *never touch the wire*."},
+  {"id": "lands", "text": "A live wire lands."},
+  {"id": "step", "text": "One big step."},
+  {"id": "gap", "text": "Here, that's *two hundred and twenty-seven volts*, foot to foot."},
+  {"id": "why", "text": "Current spreads through the soil, so the voltage drops with distance."},
+  {"id": "feet", "text": "This foot's at about eight hundred. That one's under six hundred."},
+  {"id": "legs", "text": "That gap drives current *up one leg* and down the other."},
+  {"id": "together", "text": "Feet together, there's almost no gap."},
+  {"id": "payoff", "text": "Here, the *step* shocks you. You never touched the wire."}
+ ],
+ "carousel": [
+  {"line": "hook", "at": 0.6},
+  {"line": "lands", "at": 1.0, "plus": 0.2},
+  {"line": "gap", "at": 0.98},
+  {"line": "why", "at": 0.98},
+  {"line": "feet", "at": 0.98},
+  {"line": "legs", "at": 0.98},
+  {"line": "together", "at": 0.98},
+  {"line": "payoff", "at": 0.95}
+ ],
+ "image": {"line": "feet", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "why", "at": 0.98}
+}

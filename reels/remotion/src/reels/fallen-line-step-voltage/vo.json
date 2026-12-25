@@ -1,0 +1,482 @@
+{
+ "source": "elevenlabs",
+ "voice": "Clyde",
+ "model": "eleven_v4",
+ "lines": [
+  {
+   "id": "hook",
+   "at": 0.43,
+   "dur": 3.44,
+   "text": "This ground can shock you, and you never touch the wire.",
+   "words": [
+    {
+     "w": "This",
+     "s": 0.43,
+     "e": 0.59
+    },
+    {
+     "w": "ground",
+     "s": 0.75,
+     "e": 0.91
+    },
+    {
+     "w": "can",
+     "s": 1.03,
+     "e": 1.15
+    },
+    {
+     "w": "shock",
+     "s": 1.19,
+     "e": 1.47
+    },
+    {
+     "w": "you,",
+     "s": 1.55,
+     "e": 1.87
+    },
+    {
+     "w": "and",
+     "s": 1.95,
+     "e": 2.03
+    },
+    {
+     "w": "you",
+     "s": 2.11,
+     "e": 2.27
+    },
+    {
+     "w": "never",
+     "hl": "accent",
+     "s": 2.35,
+     "e": 2.59
+    },
+    {
+     "w": "touch",
+     "hl": "accent",
+     "s": 2.71,
+     "e": 2.83
+    },
+    {
+     "w": "the",
+     "hl": "accent",
+     "s": 2.91,
+     "e": 2.99
+    },
+    {
+     "w": "wire.",
+     "hl": "accent",
+     "s": 3.15,
+     "e": 3.87
+    }
+   ]
+  },
+  {
+   "id": "lands",
+   "at": 3.95,
+   "dur": 1.76,
+   "text": "A live wire lands.",
+   "words": [
+    {
+     "w": "A",
+     "s": 3.95,
+     "e": 4.03
+    },
+    {
+     "w": "live",
+     "s": 4.19,
+     "e": 4.35
+    },
+    {
+     "w": "wire",
+     "s": 4.43,
+     "e": 4.75
+    },
+    {
+     "w": "lands.",
+     "s": 4.83,
+     "e": 5.71
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "at": 5.79,
+   "dur": 1.52,
+   "text": "One big step.",
+   "words": [
+    {
+     "w": "One",
+     "s": 5.79,
+     "e": 6.03
+    },
+    {
+     "w": "big",
+     "s": 6.19,
+     "e": 6.43
+    },
+    {
+     "w": "step.",
+     "s": 6.51,
+     "e": 7.31
+    }
+   ]
+  },
+  {
+   "id": "gap",
+   "at": 7.59,
+   "dur": 3.48,
+   "text": "Here, that's two hundred and twenty-seven volts, foot to foot.",
+   "words": [
+    {
+     "w": "Here,",
+     "s": 7.59,
+     "e": 7.91
+    },
+    {
+     "w": "that's",
+     "s": 7.95,
+     "e": 8.27
+    },
+    {
+     "w": "two",
+     "hl": "accent",
+     "s": 8.31,
+     "e": 8.35
+    },
+    {
+     "w": "hundred",
+     "hl": "accent",
+     "s": 8.43,
+     "e": 8.67
+    },
+    {
+     "w": "and",
+     "hl": "accent",
+     "s": 8.75,
+     "e": 8.83
+    },
+    {
+     "w": "twenty-seven",
+     "hl": "accent",
+     "s": 8.95,
+     "e": 9.39
+    },
+    {
+     "w": "volts,",
+     "hl": "accent",
+     "s": 9.47,
+     "e": 10.03
+    },
+    {
+     "w": "foot",
+     "s": 10.11,
+     "e": 10.19
+    },
+    {
+     "w": "to",
+     "s": 10.27,
+     "e": 10.35
+    },
+    {
+     "w": "foot.",
+     "s": 10.47,
+     "e": 11.07
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "at": 11.23,
+   "dur": 3.84,
+   "text": "Current spreads through the soil, so the voltage drops with distance.",
+   "words": [
+    {
+     "w": "Current",
+     "s": 11.23,
+     "e": 11.39
+    },
+    {
+     "w": "spreads",
+     "s": 11.47,
+     "e": 11.87
+    },
+    {
+     "w": "through",
+     "s": 11.95,
+     "e": 12.03
+    },
+    {
+     "w": "the",
+     "s": 12.11,
+     "e": 12.19
+    },
+    {
+     "w": "soil,",
+     "s": 12.27,
+     "e": 12.75
+    },
+    {
+     "w": "so",
+     "s": 12.83,
+     "e": 12.91
+    },
+    {
+     "w": "the",
+     "s": 12.99,
+     "e": 13.07
+    },
+    {
+     "w": "voltage",
+     "s": 13.11,
+     "e": 13.47
+    },
+    {
+     "w": "drops",
+     "s": 13.55,
+     "e": 13.87
+    },
+    {
+     "w": "with",
+     "s": 13.99,
+     "e": 14.11
+    },
+    {
+     "w": "distance.",
+     "s": 14.39,
+     "e": 15.07
+    }
+   ]
+  },
+  {
+   "id": "feet",
+   "at": 15.19,
+   "dur": 3.64,
+   "text": "This foot's at about eight hundred. That one's under six hundred.",
+   "words": [
+    {
+     "w": "This",
+     "s": 15.19,
+     "e": 15.31
+    },
+    {
+     "w": "foot's",
+     "s": 15.43,
+     "e": 15.63
+    },
+    {
+     "w": "at",
+     "s": 15.67,
+     "e": 15.71
+    },
+    {
+     "w": "about",
+     "s": 15.87,
+     "e": 16.03
+    },
+    {
+     "w": "eight",
+     "s": 16.11,
+     "e": 16.27
+    },
+    {
+     "w": "hundred.",
+     "s": 16.31,
+     "e": 17.07
+    },
+    {
+     "w": "That",
+     "s": 17.15,
+     "e": 17.23
+    },
+    {
+     "w": "one's",
+     "s": 17.31,
+     "e": 17.55
+    },
+    {
+     "w": "under",
+     "s": 17.63,
+     "e": 17.87
+    },
+    {
+     "w": "six",
+     "s": 17.95,
+     "e": 18.03
+    },
+    {
+     "w": "hundred.",
+     "s": 18.11,
+     "e": 18.83
+    }
+   ]
+  },
+  {
+   "id": "legs",
+   "at": 18.91,
+   "dur": 3.36,
+   "text": "That gap drives current up one leg and down the other.",
+   "words": [
+    {
+     "w": "That",
+     "s": 18.91,
+     "e": 19.15
+    },
+    {
+     "w": "gap",
+     "s": 19.31,
+     "e": 19.47
+    },
+    {
+     "w": "drives",
+     "s": 19.51,
+     "e": 19.87
+    },
+    {
+     "w": "current",
+     "s": 20.03,
+     "e": 20.19
+    },
+    {
+     "w": "up",
+     "hl": "accent",
+     "s": 20.27,
+     "e": 20.43
+    },
+    {
+     "w": "one",
+     "hl": "accent",
+     "s": 20.51,
+     "e": 20.67
+    },
+    {
+     "w": "leg",
+     "hl": "accent",
+     "s": 20.83,
+     "e": 20.99
+    },
+    {
+     "w": "and",
+     "s": 21.11,
+     "e": 21.23
+    },
+    {
+     "w": "down",
+     "s": 21.35,
+     "e": 21.47
+    },
+    {
+     "w": "the",
+     "s": 21.51,
+     "e": 21.55
+    },
+    {
+     "w": "other.",
+     "s": 21.63,
+     "e": 22.27
+    }
+   ]
+  },
+  {
+   "id": "together",
+   "at": 22.31,
+   "dur": 2.36,
+   "text": "Feet together, there's almost no gap.",
+   "words": [
+    {
+     "w": "Feet",
+     "s": 22.31,
+     "e": 22.51
+    },
+    {
+     "w": "together,",
+     "s": 22.59,
+     "e": 23.15
+    },
+    {
+     "w": "there's",
+     "s": 23.19,
+     "e": 23.31
+    },
+    {
+     "w": "almost",
+     "s": 23.51,
+     "e": 23.71
+    },
+    {
+     "w": "no",
+     "s": 23.79,
+     "e": 23.87
+    },
+    {
+     "w": "gap.",
+     "s": 23.95,
+     "e": 24.67
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "at": 24.91,
+   "dur": 3.2,
+   "text": "Here, the step shocks you. You never touched the wire.",
+   "words": [
+    {
+     "w": "Here,",
+     "s": 24.91,
+     "e": 25.19
+    },
+    {
+     "w": "the",
+     "s": 25.23,
+     "e": 25.31
+    },
+    {
+     "w": "step",
+     "hl": "accent",
+     "s": 25.47,
+     "e": 25.63
+    },
+    {
+     "w": "shocks",
+     "s": 25.71,
+     "e": 26.03
+    },
+    {
+     "w": "you.",
+     "s": 26.11,
+     "e": 26.59
+    },
+    {
+     "w": "You",
+     "s": 26.67,
+     "e": 26.75
+    },
+    {
+     "w": "never",
+     "s": 26.83,
+     "e": 27.07
+    },
+    {
+     "w": "touched",
+     "s": 27.11,
+     "e": 27.39
+    },
+    {
+     "w": "the",
+     "s": 27.43,
+     "e": 27.47
+    },
+    {
+     "w": "wire.",
+     "s": 27.55,
+     "e": 28.11
+    }
+   ]
+  }
+ ],
+ "end": 28.11,
+ "audio": {
+  "file": "vo/fallen-line-step-voltage.mp3",
+  "at": 0.35
+ }
+}
