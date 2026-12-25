@@ -112,8 +112,8 @@ The first second decides whether anyone stays. Three rules, all checked:
 
 Every post is `"length": "short"` or `"long"`, from the assignment. Short is the default: `history.py assign` makes one
 long post every other day (on even-numbered dates by ordinal), giving it to a series part or a famous topic first, and a
-due series part is always long. Short means short: on YouTube the early 34–45 s reels were watched much further through
-than the longer ones, and views fell the week everything ran 45–86 s (Armaan, 2026-12-19):
+due series part is always long. Short means short: on YouTube our 34–45 s reels are the best performing ones (Armaan,
+2026-12-19):
 
 | length | spoken words | the whole reel | what it holds |
 |---|---|---|---|
