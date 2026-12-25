@@ -71,8 +71,9 @@ restore it in the Supabase dashboard, then run again." Never restore it yourself
    60% of posts on `visual: "3d"` topics (built like `mobius-one-side`, FORMAT.md "3D"), and gives each
    post a `shape` (FORMAT.md "Shapes"). Write that shape; use `shape_alt` only if the topic truly can't take it, and say why
    in the report. A topic with `seen` is already covered by other people's Shorts, which it names or describes: take a different
-   angle, with a title, a script and pictures of your own. A topic with `research` is one Armaan picked from the weekly topic
-   research (memora-improvement-bot), so it goes out first, one a day at most.
+   angle, with a title, a script and pictures of your own. A topic with `research` comes from popular videos: the weekly run
+   of memora-improvement-bot added it, and such topics are the next ones made, always as short posts. On some days that's
+   both posts, whatever the balance or a series had due.
    Then read its `feedback` lines (from `feedback.md`): adjustments measured on how earlier posts actually did, kept current
    weekly by memora-improvement-bot. Apply each one that fits today's posts when you write the script and build the scenes.
    FORMAT.md's rules and the accuracy contract still win over any of them; if a line clashes with one, follow the rule and
@@ -229,7 +230,7 @@ report; it doesn't stop the run.
 
 ### 5. Report
 Your final message is what Armaan reads:
-1. One line per post: `post <n>`: topic (and "from the topic research" if its assignment has `research`), subject, voice,
+1. One line per post: `post <n>`: topic (and "from popular videos" if its assignment has `research`), subject, voice,
    length, and either OK, or FLAGGED (what the fact check or your look found), or DROPPED (the stage and why). Then retries
    (from `retries.txt`, or "no retries").
 2. For each post, the 3:4 grid line from `render` (title and diagram inside the crop, or what's cut off).

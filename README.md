@@ -21,7 +21,8 @@ What's here:
 - **`FORMAT.md`**: the post grammar: frame layout, colors, script rules, timing, the accuracy contract, and honest physics.
 - **`RESEARCH.md`**: how the channels we sit beside make their Shorts, tools, platform rules, and the engine tests.
 - **`topics.json`**: an allowlist of about 220 maths and physics topics (hook and curriculum tiers; ages 13–18). Armaan
-  approves additions. Topics marked `research` were picked from memora-improvement-bot's weekly topic research and go first.
+  approves additions, except those marked `research`: memora-improvement-bot's weekly run adds them itself, from popular
+  videos, and they're the next ones made.
 - **`reels/`**: `plan.sh` (the phases), `config.json` (voices, length, loudness), `voice/` (ElevenLabs check and one-take
   synthesis), and `remotion/` (the kit, the reels and the tools).
 - **`supabase/teaching_posts_platforms.sql`**: adds a `platforms` column for each approved post's Instagram and YouTube

@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "description": "Starter allowlist for teaching reels, carousels and images. A run picks from here; additions are proposed by the bot and approved by a human, as in the outreach bot.",
+  "description": "Starter allowlist for teaching reels, carousels and images. A run picks from here; additions are proposed by the bot and approved by a human, as in the outreach bot, except those marked \"research\".",
   "fields": {
    "tier": "hook = curiosity-first (paradoxes, famous problems); curriculum = something on a real syllabus, taught visually",
    "level": "younger (13-15) | upper (16-18) | both",
@@ -8,7 +8,7 @@
    "formats": "which outputs suit it: reel, carousel, image",
    "claim": "the core claim compute.py must assert (or that the fact-checker must source)",
    "seen": "well-known Shorts that already cover this, or how popular ones tell it; find a different angle",
-   "research": "the day Armaan picked it from memora-improvement-bot's weekly topic research; history.py assign uses it first, one a day at most",
+   "research": "the day memora-improvement-bot's weekly run added it from popular videos, which it may do by itself (Armaan, 2026-12-25); history.py assign makes these next",
    "famous": "a famous object (π, e, i, a named paradox or shape): history.py assign prefers these for the long posts",
    "series": "{id, name, part, of}: parts of one story told over several posts; assign gives part n+1 once part n is approved (FORMAT.md \"Series\")"
   },
