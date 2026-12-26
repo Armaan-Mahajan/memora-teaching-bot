@@ -1,0 +1,36 @@
+{
+ "slug": "prime-spirals-44-2",
+ "topic": "prime-spirals-44",
+ "subject": "Math",
+ "level": "both",
+ "shape": "backwards",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Prime spirals",
+ "title": "The primes didn't make these *spirals*",
+ "subtitle": "every whole number does the same thing",
+ "reveal": "*44* makes the spirals",
+ "lines": [
+  {"id": "hook", "text": "These dots are all primes. The primes didn't make the *spirals*."},
+  {"id": "rule", "text": "Seven goes seven steps out, turned seven radians."},
+  {"id": "all", "text": "Now every whole number, prime or not."},
+  {"id": "arms", "text": "Spirals anyway. *Forty-four* of them."},
+  {"id": "turn", "text": "Go up forty-four, and you turn forty-four radians."},
+  {"id": "degree", "text": "Seven full turns, and about *one degree*."},
+  {"id": "arm", "text": "So seven, fifty-one, ninety-five nearly line up. That's an arm."},
+  {"id": "skip", "text": "Past eleven, primes skip the even arms and the multiples of eleven."},
+  {"id": "payoff", "text": "*Forty-four* makes the spirals. The primes only use twenty."}
+ ],
+ "carousel": [
+  {"line": "hook", "at": 0.6},
+  {"line": "rule", "at": 0.98},
+  {"line": "arms", "at": 0.98},
+  {"line": "degree", "at": 0.98},
+  {"line": "arm", "at": 0.7},
+  {"line": "skip", "at": 0.98},
+  {"line": "payoff", "at": 0.95}
+ ],
+ "image": {"line": "skip", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "all", "at": 1.0, "plus": 0.03}
+}

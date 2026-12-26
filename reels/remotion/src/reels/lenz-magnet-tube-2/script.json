@@ -1,0 +1,35 @@
+{
+ "slug": "lenz-magnet-tube-2",
+ "topic": "lenz-magnet-tube",
+ "subject": "Physics",
+ "level": "upper",
+ "shape": "puzzle",
+ "length": "short",
+ "tone": "matter-of-fact",
+ "kicker": "Lenz's law",
+ "title": "Copper can *brake* a falling magnet",
+ "subtitle": "and a magnet won't even stick to it",
+ "reveal": "Its own fall makes the *brake*",
+ "lines": [
+  {"id": "hook", "text": "A magnet won't stick to copper. A copper pipe still *brakes* it."},
+  {"id": "slug", "text": "Drop a plain slug. About a quarter of a second."},
+  {"id": "ask", "text": "Same weight, same pipe. How long does the magnet take?"},
+  {"id": "answer", "text": "Still going. [pause] *About three seconds.*"},
+  {"id": "ring", "text": "Each copper ring feels the field change, so current flows round it."},
+  {"id": "push", "text": "Below, that pushes the magnet up. Above, it pulls."},
+  {"id": "level", "text": "Almost at once, that balances the weight. Steady speed."},
+  {"id": "payoff", "text": "Its fall makes a current that *brakes* the fall. That's _Lenz's law_."}
+ ],
+ "carousel": [
+  {"line": "hook", "at": 0.6},
+  {"line": "slug", "at": 0.98},
+  {"line": "answer", "at": 0.98},
+  {"line": "ring", "at": 0.98},
+  {"line": "push", "at": 0.98},
+  {"line": "level", "at": 0.98},
+  {"line": "payoff", "at": 0.95}
+ ],
+ "image": {"line": "push", "at": 0.98},
+ "thumbnail": {"line": "hook", "at": 0.6},
+ "thumbnail_alt": {"line": "ask", "at": 0.35}
+}
