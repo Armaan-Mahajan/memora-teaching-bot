@@ -1,5 +1,9 @@
 # memora-teaching-bot
 
+> **Retired on 28 December 2026.** Nothing runs from this repository anymore. Its topics and everything it had already
+> covered moved to [memora-outreach-bot](https://github.com/Armaan-Mahajan/memora-outreach-bot), which makes all of Memora's
+> posts now, in a new 3D style. The rest of this page describes the bot as it was.
+
 The sister of [memora-outreach-bot](https://github.com/Armaan-Mahajan/memora-outreach-bot). Same job: reels, carousels and single images that grow Memora's Instagram. Different approach: instead of showing the app, each post **teaches one genuinely cool, visual idea in math or physics**, with Memora's mark in the corner and an end card at the close. 
 
 Nothing here posts anything. Like the outreach bot, every output stops at a human for review.
